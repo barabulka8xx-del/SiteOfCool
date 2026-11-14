@@ -396,11 +396,11 @@
   <div class="toast" id="toast">Уведомление</div>
 
   <script>
-    // ==========================================
+      // ==========================================
   // 1. КОНСТАНТЫ И ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
   // ==========================================
   
-  const SAVE_KEY = 'tech_empire_v28_1';
+  const SAVE_KEY = 'tech_empire_v29_0'; // 🔥 FIX v29 — новая версия
   
   const OFFICES = [
     { name: "Гараж", slots: 3, cost: 0 },
@@ -866,7 +866,22 @@
       // Проверяем наличие кофемашины/кулера в интерьере
       let hasCoffee = state.interior.some(obj => obj.item.id === 'rest_1' || obj.item.id === 'rest_2');
 
+      // 🔥 FIX v29 — Авто-посадка сотрудников без места
       state.employees.forEach(emp => {
+        if (!emp.deskId) {
+          let freeDesk = state.workstations.find(ws => ws.pc && ws.chair && !ws.employeeId);
+          if (freeDesk) {
+            emp.deskId = freeDesk.id;
+            freeDesk.employeeId = emp.id;
+            showToast(`${emp.name} сел за свободный стол!`, 'green');
+          }
+        }
+      });
+
+      state.employees.forEach(emp => {
+        // 🔥 FIX v29 — Без стола не работает
+        if (!emp.deskId) return;
+
         // Логика смены статуса
         if (hasCoffee && Math.random() > 0.95) {
           emp.status = emp.status === 'Работает' ? 'Пьет кофе' : 'Работает';
@@ -916,14 +931,17 @@
     
     const office = OFFICES[state.officeLvl];
     document.getElementById('ui-office-name').innerText = office.name;
-    document.getElementById('ui-slots').innerText = `${state.workstations.filter(w => w.desk).length} / ${office.slots}`;
+    let deskCount = state.workstations.filter(w => w.desk).length;
+    let readyDesks = state.workstations.filter(w => w.pc && w.chair).length;
+    document.getElementById('ui-slots').innerText = `Столов: ${deskCount} / ${office.slots} | Готово: ${readyDesks}`;
     
     document.getElementById('team-slots').innerText = `${state.employees.length} / ${office.slots}`;
     let totalSal = state.employees.reduce((acc, e) => acc + e.salary, 0);
     document.getElementById('team-salary').innerText = '$' + totalSal.toLocaleString();
-    let totalRp = state.employees.filter(e => e.role === 'researcher').reduce((acc, e) => acc + (e.stars * 2), 0);
+    // 🔥 FIX v29 — Считаем RP только у посаженных
+    let totalRp = state.employees.filter(e => e.role === 'researcher' && e.deskId).reduce((acc, e) => acc + (e.stars * 2), 0);
     document.getElementById('team-rp').innerText = totalRp + ' / день';
-    let totalBugs = state.employees.filter(e => e.role === 'fixer').reduce((acc, e) => acc + (e.stars * 1.5), 0);
+    let totalBugs = state.employees.filter(e => e.role === 'fixer' && e.deskId).reduce((acc, e) => acc + (e.stars * 1.5), 0);
     document.getElementById('team-bugs').innerText = totalBugs + ' / день';
 
     let unlocked = RESEARCH_TREE.filter(t => t.unlocked).length;
@@ -1103,21 +1121,45 @@
       const el = document.createElement('div');
       el.className = 'emp-card';
       let starsStr = '★'.repeat(emp.stars) + '☆'.repeat(5 - emp.stars);
+      // 🔥 FIX v29 — Статус зависит от наличия стола
+      let statusText = emp.deskId ? emp.status : '<span style="color:var(--red);">Без места ⚠️</span>';
+      
+      let placeBtn = '';
+      if (!emp.deskId) {
+        let freeDesk = state.workstations.find(ws => ws.pc && ws.chair && !ws.employeeId);
+        if (freeDesk) {
+          placeBtn = `<button class="btn" style="background:var(--green); color:#000;" onclick="placeEmployee(${emp.id})">Посадить</button>`;
+        }
+      }
+      
       el.innerHTML = `
         <div class="emp-avatar ${emp.role}">${emp.name[0]}</div>
         <div class="emp-info">
           <div class="emp-name">${emp.name} <span style="font-size:10px; color:#666;">возраст ${emp.age}</span></div>
-          <div class="emp-role">${emp.role === 'researcher' ? 'Исследователь' : 'Исправитель ошибок'} • Статус: ${emp.status}</div>
+          <div class="emp-role">${emp.role === 'researcher' ? 'Исследователь' : 'Исправитель ошибок'} • Статус: ${statusText}</div>
           <div class="emp-stars">${starsStr}</div>
           <div style="font-size:10px; color:var(--gold); margin-top:3px;">$${emp.salary.toLocaleString()} / мес</div>
         </div>
         <div class="emp-actions">
+          ${placeBtn}
           <button class="btn btn-gold" onclick="upgradeEmployee(${emp.id})">Мастер</button>
           <button class="btn btn-red" onclick="fireEmployee(${emp.id})">Огонь</button>
         </div>
       `;
       list.appendChild(el);
     });
+  }
+
+  // 🔥 FIX v29 — Ручная посадка сотрудника
+  function placeEmployee(id) {
+    let emp = state.employees.find(e => e.id === id);
+    if (!emp) return;
+    let freeDesk = state.workstations.find(ws => ws.pc && ws.chair && !ws.employeeId);
+    if (!freeDesk) { showToast("Нет свободных мест!", 'red'); return; }
+    emp.deskId = freeDesk.id;
+    freeDesk.employeeId = emp.id;
+    playSound('buy'); updateUI(); save();
+    showToast(`${emp.name} сел за стол!`, 'green');
   }
 
   function openHireModal() {
@@ -1131,6 +1173,13 @@
       showToast("Офис переполнен! Купите новый.", 'red');
       return;
     }
+    // 🔥 FIX v29 — Проверяем наличие свободного готового стола
+    let hasFreeDesk = state.workstations.some(ws => ws.pc && ws.chair && !ws.employeeId);
+    if (!hasFreeDesk) {
+      showToast("Нет свободного стола с ПК и стулом! Сначала купи мебель.", 'red');
+      return;
+    }
+
     playSound('click');
     const list = document.getElementById('hire-candidates-list');
     list.innerHTML = '';
@@ -1190,30 +1239,26 @@
   function hireEmployee(name, role, stars, salary) {
     if (state.money < salary) { showToast("Не хватает на первый оклад!", 'red'); return; }
     
-    // Ищем свободный стол (где есть ПК и стул, и нет сотрудника)
-    let freeDesk = null;
-    if (state.workstations) {
-      freeDesk = state.workstations.find(ws => ws.pc && ws.chair && !ws.employeeId);
+    // 🔥 FIX v29 — Ищем свободный готовый стол
+    let freeDesk = state.workstations.find(ws => ws.pc && ws.chair && !ws.employeeId);
+    if (!freeDesk) {
+      showToast("Нет свободного стола с ПК и стулом!", 'red');
+      return;
     }
 
     let newEmp = { 
       id: Date.now() + Math.random(), 
       name, role, stars, salary, age: 25,
-      deskId: freeDesk ? freeDesk.id : null, // ID стола, за которым сидит
-      status: 'Работает' // 'Работает' или 'Пьет кофе'
+      deskId: freeDesk.id,
+      status: 'Работает'
     };
 
-    if (freeDesk) {
-      freeDesk.employeeId = newEmp.id; // Привязываем стол к сотруднику
-    } else {
-      showToast("Нет свободных мест! Нужен стол с ПК и стулом.", 'red');
-    }
-
+    freeDesk.employeeId = newEmp.id;
     state.employees.push(newEmp);
     playSound('buy');
     updateUI(); save();
     closeModal('modal-hire');
-    showToast(`${name} принят на работу!`, 'green');
+    showToast(`${name} принят и сел за стол!`, 'green');
   }
 
   function upgradeEmployee(id) {
@@ -1234,7 +1279,6 @@
     if (idx === -1) return;
     let emp = state.employees[idx];
     
-    // Освобождаем стол
     if (emp.deskId) {
       let desk = state.workstations.find(w => w.id === emp.deskId);
       if (desk) desk.employeeId = null;
@@ -1305,7 +1349,6 @@
       state.money -= item.price;
     }
     else {
-      // Покупка ИНТЕРЬЕРА
       state.interior.push({ id: Date.now() + Math.random(), item: item, category: category });
       state.money -= item.price;
     }
@@ -1511,14 +1554,14 @@
     ]},
     { title: "Шаг 2. Шасси", type: 'list', options: [
       {name: "Пластик", cost: 0, q: 0, reqId: 't_8'}, 
-      {name: "Стекло", cost: 3, q: 1, reqId: 't_9'}, 
-      {name: "Титан", cost: 12, q: 3, reqId: 't_10'}
+      {name: "Стекло", cost: 3, q: 1, reqId: 't_19'}, 
+      {name: "Титан", cost: 12, q: 3, reqId: 't_41'}
     ]},
     { title: "Шаг 3. Размер", type: 'slider', min: 3.5, max: 7.5, step: 0.1, defaultVal: 5.5 },
     { title: "Шаг 4. Экран", type: 'list', options: [
       {name: "LCD", cost: 1, q: 0, reqId: 't_0'}, 
       {name: "OLED", cost: 3, q: 2, reqId: 't_18'},
-      {name: "AMOLED", cost: 9, q: 3, reqId: 't_26'}
+      {name: "AMOLED", cost: 9, q: 3, reqId: 't_27'}
     ]},
     { title: "Шаг 5. Селфи", type: 'list', options: [
       {name: "Нет", cost: 0, q: 0}, 
@@ -1702,8 +1745,6 @@
   function skipDesignStep() { currentStep++; renderDesignStep(); }
 
   function finishRelease(price, dailyCost) {
-    let score = parseFloat(Math.min(9.9, (5 + currentDesign.quality / 2)).toFixed(1));
-    
     state.activeDevelopment = {
       name: currentDesign.name + " " + (state.releasedPhones.length + 1),
       quality: currentDesign.quality,
