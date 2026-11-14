@@ -59,11 +59,14 @@
     .workstation { background: var(--panel); border: 2px solid var(--border); border-radius: 12px; padding: 10px; width: 85px; height: 95px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; transform-style: preserve-3d; }
     .workstation:hover { transform: translateY(-5px) rotateX(5deg); }
     .workstation.selected { border-color: var(--gold); box-shadow: 0 0 15px rgba(255, 215, 0, 0.4); transform: scale(1.05) rotateX(10deg); }
+    .workstation.occupied { border-color: var(--green); }
     .workstation .icon { font-size: 30px; }
     .workstation .name { font-size: 8px; color: #aaa; text-align: center; margin-top: 5px; font-weight: bold; }
     .workstation .attachment { position: absolute; font-size: 18px; z-index: 2; }
     .workstation .chair { bottom: 5px; right: 5px; }
     .workstation .pc { top: 5px; left: 5px; }
+    .workstation .emp-avatar { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; font-weight: bold; z-index: 3; border: 2px solid #fff; }
+    .workstation .status-icon { position: absolute; bottom: -5px; right: -5px; font-size: 14px; z-index: 4; }
 
     /* МЕНЮ */
     .bottom-nav { height: 65px; background: var(--panel); border-top: 2px solid var(--border); display: flex; align-items: center; z-index: 10; flex-shrink: 0; overflow-x: auto; }
@@ -190,28 +193,41 @@
         <div class="card-desc">Репутация: <span id="ui-reputation" style="color:var(--gold);">0</span></div>
       </div>
     </div>
-    <div class="team-stats">
-      <div class="team-stat-box">Деньги <span id="ui-money-2" style="color:var(--green);">$200 000</span></div>
-      <div class="team-stat-box">Устройства <span id="ui-devices">0</span></div>
-      <div class="team-stat-box">Продано <span id="ui-sold">0</span></div>
-      <div class="team-stat-box">Лучший рейтинг <span id="ui-best-score">0 / 10</span></div>
+    
+    <div style="display:flex; gap:5px; margin-bottom:10px;">
+      <button class="btn" onclick="switchCompanyTab('stats')" id="comp-tab-stats" style="flex:1;">Статистика</button>
+      <button class="btn" onclick="switchCompanyTab('devices')" id="comp-tab-devices" style="flex:1; background:#333;">Устройства</button>
     </div>
-    <div class="card" style="flex-direction: column; align-items: stretch;">
-      <div class="card-title" style="margin-bottom: 10px;">Акции компании</div>
-      <canvas id="stock-chart" width="600" height="150" style="width:100%; height:150px; background:#000; border-radius:8px;"></canvas>
-      <div style="display:flex; justify-content:space-between; margin-top:10px; font-size:12px;">
-        <span>Цена: <span id="stock-price" style="color:var(--green);">$0.00</span></span>
-        <button class="btn" onclick="goPublic()" id="btn-ipo">Выйти на IPO</button>
+
+    <div id="company-stats-view">
+      <div class="team-stats">
+        <div class="team-stat-box">Деньги <span id="ui-money-2" style="color:var(--green);">$200 000</span></div>
+        <div class="team-stat-box">Устройства <span id="ui-devices">0</span></div>
+        <div class="team-stat-box">Продано <span id="ui-sold">0</span></div>
+        <div class="team-stat-box">Лучший рейтинг <span id="ui-best-score">0 / 10</span></div>
+      </div>
+      <div class="card" style="flex-direction: column; align-items: stretch;">
+        <div class="card-title" style="margin-bottom: 10px;">Акции компании</div>
+        <canvas id="stock-chart" width="600" height="150" style="width:100%; height:150px; background:#000; border-radius:8px;"></canvas>
+        <div style="display:flex; justify-content:space-between; margin-top:10px; font-size:12px;">
+          <span>Цена: <span id="stock-price" style="color:var(--green);">$0.00</span></span>
+          <button class="btn" onclick="goPublic()" id="btn-ipo">Выйти на IPO</button>
+        </div>
+      </div>
+      <div class="card" style="flex-direction: column; align-items: stretch;">
+        <div class="card-title">Банк (Кредиты)</div>
+        <div class="card-desc" style="margin-top:5px;">Доступно: <span id="bank-limit" style="color:var(--gold);">$0</span></div>
+        <div style="display:flex; gap:5px; margin-top:10px;">
+          <button class="btn btn-research" style="flex:1;" onclick="takeLoan(6)">6 мес (6%)</button>
+          <button class="btn btn-research" style="flex:1;" onclick="takeLoan(12)">12 мес (8%)</button>
+          <button class="btn btn-research" style="flex:1;" onclick="takeLoan(24)">24 мес (12%)</button>
+        </div>
       </div>
     </div>
-    <div class="card" style="flex-direction: column; align-items: stretch;">
-      <div class="card-title">Банк (Кредиты)</div>
-      <div class="card-desc" style="margin-top:5px;">Доступно: <span id="bank-limit" style="color:var(--gold);">$0</span></div>
-      <div style="display:flex; gap:5px; margin-top:10px;">
-        <button class="btn btn-research" style="flex:1;" onclick="takeLoan(6)">6 мес (6%)</button>
-        <button class="btn btn-research" style="flex:1;" onclick="takeLoan(12)">12 мес (8%)</button>
-        <button class="btn btn-research" style="flex:1;" onclick="takeLoan(24)">24 мес (12%)</button>
-      </div>
+
+    <div id="company-devices-view" style="display:none;">
+      <div class="card-desc" style="margin-bottom:10px;">Ваши выпущенные устройства</div>
+      <div id="devices-list"></div>
     </div>
   </div>
 
@@ -380,11 +396,11 @@
   <div class="toast" id="toast">Уведомление</div>
 
   <script>
-  // ==========================================
+    // ==========================================
   // 1. КОНСТАНТЫ И ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
   // ==========================================
   
-  const SAVE_KEY = 'tech_empire_v24_1';
+  const SAVE_KEY = 'tech_empire_v28_1';
   
   const OFFICES = [
     { name: "Гараж", slots: 3, cost: 0 },
@@ -433,6 +449,7 @@
   let RESEARCH_TREE = [];
   let currentDeviceMode = 'phone';
   let currentEmpireTab = 'services';
+  let currentCompTab = 'stats';
 
   // ==========================================
   // 2. ГЕНЕРАЦИЯ ДЕРЕВА
@@ -817,7 +834,6 @@
         state.activeDevelopment.daysLeft -= daysPassed;
         
         if (state.activeDevelopment.daysLeft <= 0) {
-          // РАЗРАБОТКА ЗАВЕРШЕНА - ТЕЛЕФОН ВЫХОДИТ В ПРОДАЖУ
           let score = parseFloat(Math.min(9.9, (5 + state.activeDevelopment.quality / 2)).toFixed(1));
           let profit = Math.floor(state.activeDevelopment.recommendedPrice * 0.4);
           let demand = Math.floor(500 + (score * 800));
@@ -844,8 +860,24 @@
       // 4. ОБНОВЛЕНИЕ БАЛАНСА
       state.money += (dailyIncome - dailyExpense) * daysPassed;
 
-      // 5. ИССЛЕДОВАНИЯ (RP)
-      let rpPerDay = state.employees.filter(e => e.role === 'researcher').reduce((acc, e) => acc + (e.stars * 2), 0);
+      // 5. ИССЛЕДОВАНИЯ (RP) И СТАТУСЫ СОТРУДНИКОВ
+      let rpPerDay = 0;
+      
+      // Проверяем наличие кофемашины/кулера в интерьере
+      let hasCoffee = state.interior.some(obj => obj.item.id === 'rest_1' || obj.item.id === 'rest_2');
+
+      state.employees.forEach(emp => {
+        // Логика смены статуса
+        if (hasCoffee && Math.random() > 0.95) {
+          emp.status = emp.status === 'Работает' ? 'Пьет кофе' : 'Работает';
+        }
+
+        // Если работает — дает очки
+        if (emp.status === 'Работает') {
+          if (emp.role === 'researcher') rpPerDay += (emp.stars * 2);
+        }
+      });
+      
       let labBonus = state.workstations.filter(w => w.lab).length * 5;
       state.rp += (rpPerDay + labBonus) * daysPassed;
 
@@ -919,7 +951,10 @@
       let totalProfit = activeDevice.totalSold * activeDevice.profitPerUnit;
       
       phoneBadge.innerHTML = `
-        <div style="font-size:10px; color:#aaa;">Сейчас в продаже:</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+          <span style="font-size:10px; color:#aaa;">Сейчас в продаже:</span>
+          <span onclick="document.getElementById('active-phone-badge').style.display='none'" style="cursor:pointer; color:var(--red); font-weight:bold;">✖</span>
+        </div>
         <div style="font-weight:900; font-size:12px; color:#fff; margin-bottom:5px;">${activeDevice.name}</div>
         <div style="display:flex; justify-content:space-between; font-size:10px; color:#aaa;">
           <span>Доход:</span>
@@ -985,17 +1020,43 @@
     const area = document.getElementById('placed-area');
     area.innerHTML = '';
     
+    let totalComfort = 0;
+    state.workstations.forEach(ws => {
+      if (ws.chair) totalComfort += ws.chair.bonus;
+      if (ws.pc) totalComfort += ws.pc.bonus;
+    });
+    if (state.interior) {
+        state.interior.forEach(obj => totalComfort += obj.item.bonus);
+    }
+    let comfortSpan = document.getElementById('ui-comfort');
+    if (comfortSpan) comfortSpan.innerText = `⭐ Комфорт: ${totalComfort.toFixed(1)}`;
+
     // 1. Отрисовка Столов
     state.workstations.forEach(ws => {
       if (!ws.desk) return;
-      const el = document.createElement('div');
-      el.className = `workstation ${state.selectedDeskId === ws.id ? 'selected' : ''}`;
       
+      // Ищем сотрудника за этим столом
+      let emp = state.employees.find(e => e.deskId === ws.id);
+      
+      const el = document.createElement('div');
+      el.className = `workstation ${state.selectedDeskId === ws.id ? 'selected' : ''} ${emp ? 'occupied' : ''}`;
+      
+      let empHtml = '';
+      if (emp) {
+        let roleColor = emp.role === 'researcher' ? 'var(--blue)' : 'var(--red)';
+        let statusIcon = emp.status === 'Пьет кофе' ? '☕' : '💻';
+        empHtml = `
+          <div class="emp-avatar" style="background:${roleColor}">${emp.name[0]}</div>
+          <div class="status-icon">${statusIcon}</div>
+        `;
+      }
+
       let chairHtml = ws.chair ? `<div class="attachment chair">${ws.chair.icon}</div>` : '';
       let pcHtml = ws.pc ? `<div class="attachment pc">${ws.pc.icon}</div>` : '';
       let labHtml = ws.lab ? `<div class="attachment" style="left:auto; right:5px; color:var(--purple); font-size:14px; top:5px;">${ws.lab.icon}</div>` : '';
       
       el.innerHTML = `
+        ${empHtml}
         ${pcHtml}${labHtml}
         <div class="icon">${ws.desk.icon}</div>
         ${chairHtml}
@@ -1046,7 +1107,7 @@
         <div class="emp-avatar ${emp.role}">${emp.name[0]}</div>
         <div class="emp-info">
           <div class="emp-name">${emp.name} <span style="font-size:10px; color:#666;">возраст ${emp.age}</span></div>
-          <div class="emp-role">${emp.role === 'researcher' ? 'Исследователь' : 'Исправитель ошибок'}</div>
+          <div class="emp-role">${emp.role === 'researcher' ? 'Исследователь' : 'Исправитель ошибок'} • Статус: ${emp.status}</div>
           <div class="emp-stars">${starsStr}</div>
           <div style="font-size:10px; color:var(--gold); margin-top:3px;">$${emp.salary.toLocaleString()} / мес</div>
         </div>
@@ -1128,7 +1189,27 @@
 
   function hireEmployee(name, role, stars, salary) {
     if (state.money < salary) { showToast("Не хватает на первый оклад!", 'red'); return; }
-    state.employees.push({ id: Date.now() + Math.random(), name, role, stars, salary, age: 25 });
+    
+    // Ищем свободный стол (где есть ПК и стул, и нет сотрудника)
+    let freeDesk = null;
+    if (state.workstations) {
+      freeDesk = state.workstations.find(ws => ws.pc && ws.chair && !ws.employeeId);
+    }
+
+    let newEmp = { 
+      id: Date.now() + Math.random(), 
+      name, role, stars, salary, age: 25,
+      deskId: freeDesk ? freeDesk.id : null, // ID стола, за которым сидит
+      status: 'Работает' // 'Работает' или 'Пьет кофе'
+    };
+
+    if (freeDesk) {
+      freeDesk.employeeId = newEmp.id; // Привязываем стол к сотруднику
+    } else {
+      showToast("Нет свободных мест! Нужен стол с ПК и стулом.", 'red');
+    }
+
+    state.employees.push(newEmp);
     playSound('buy');
     updateUI(); save();
     closeModal('modal-hire');
@@ -1151,6 +1232,14 @@
   function fireEmployee(id) {
     let idx = state.employees.findIndex(e => e.id === id);
     if (idx === -1) return;
+    let emp = state.employees[idx];
+    
+    // Освобождаем стол
+    if (emp.deskId) {
+      let desk = state.workstations.find(w => w.id === emp.deskId);
+      if (desk) desk.employeeId = null;
+    }
+
     state.employees.splice(idx, 1);
     playSound('click'); updateUI(); save();
     showToast(`Сотрудник уволен.`, 'red');
@@ -1690,4 +1779,4 @@
 
   </script>
 </body>
-  </html>
+</html>
