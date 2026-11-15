@@ -47,7 +47,22 @@
     .btn-info { width: 32px; height: 32px; border-radius: 50%; background: rgba(79, 172, 254, 0.2); border: 1px solid #4facfe; color: #4facfe; font-size: 18px; font-weight: bold; font-family: serif; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; margin-left: 5px; }
     .btn-info:active { transform: scale(0.9); background: #4facfe; color: #000; }
 
-    .site-title { font-size: 28px; font-weight: 900; margin-bottom: 5px; margin-top: 10px; color: #fff; text-shadow: 0 0 20px #4facfe; text-align: center; letter-spacing: 1px; }
+    /* 🔥 КРАСИВЫЙ ГРАДИЕНТ ДЛЯ НАЗВАНИЯ САЙТА */
+    .site-title { 
+        font-size: 34px; 
+        font-weight: 900; 
+        margin-bottom: 5px; 
+        margin-top: 10px; 
+        text-align: center; 
+        letter-spacing: 2px;
+        background: linear-gradient(90deg, #00f2fe 0%, #4facfe 30%, #8E2DE2 70%, #ff0055 100%);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: gradientMove 4s linear infinite;
+        filter: drop-shadow(0 0 15px rgba(79, 172, 254, 0.4));
+    }
     .alpha-badge { background: rgba(79, 172, 254, 0.15); border: 1px solid #4facfe; color: #4facfe; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 5px; animation: pulseBlue 2s infinite; }
     @keyframes pulseBlue { 0% { box-shadow: 0 0 0 0 rgba(79, 172, 254, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(79, 172, 254, 0); } 100% { box-shadow: 0 0 0 0 rgba(79, 172, 254, 0); } }
 
@@ -382,16 +397,34 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА ДРУЗЕЙ -->
+  <!-- МОДАЛКА ДРУЗЕЙ (В СТИЛЕ ROBLOX) -->
   <div class="modal-overlay" id="friends-modal" onclick="closeFriends(event)">
-    <div class="modal-content" onclick="event.stopPropagation()" style="border-color: #4facfe; max-width: 400px;">
-        <div class="modal-title" style="margin-bottom: 15px;">👥 Друзья</div>
-        <div style="display: flex; gap: 5px; margin-bottom: 15px;">
-            <input type="text" id="friend-input" class="settings-input" placeholder="Введите ник друга..." style="margin:0;">
-            <button class="btn" onclick="addFriend()" style="padding: 0 15px;">Добавить</button>
+    <div class="modal-content" onclick="event.stopPropagation()" style="border-color: #4facfe; max-width: 400px; height: 80vh; padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+      
+      <!-- ШАПКА С ВКЛАДКАМИ -->
+      <div style="display: flex; border-bottom: 1px solid #333; background: #1a2a33;">
+        <div id="tab-add-btn" onclick="switchFriendTab('add')" style="flex: 1; text-align: center; padding: 15px; font-weight: bold; color: #888; cursor: pointer; border-bottom: 2px solid transparent;">Добавить в друзья</div>
+        <div id="tab-list-btn" onclick="switchFriendTab('list')" style="flex: 1; text-align: center; padding: 15px; font-weight: bold; color: #4facfe; cursor: pointer; border-bottom: 2px solid #4facfe;">Друзья <span id="friends-count" style="font-size: 12px; opacity: 0.7;"></span></div>
+      </div>
+
+      <!-- ВКЛАДКА: ДОБАВИТЬ -->
+      <div id="tab-content-add" style="display: none; flex-direction: column; padding: 20px; gap: 15px; flex: 1; overflow-y: auto;">
+        <div style="font-size: 12px; color: #aaa;">Введите @username игрока, чтобы отправить заявку.</div>
+        <div style="display: flex; gap: 10px;">
+            <input type="text" id="friend-input" class="settings-input" placeholder="Поиск по @username..." style="margin:0; background: #0f2027;">
+            <button class="btn" onclick="addFriend()" style="padding: 0 20px; border-radius: 8px;">Найти</button>
         </div>
-        <div id="friends-list" style="width: 100%; display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto;"></div>
-        <button class="btn-close-modal" onclick="closeFriends()" style="margin-top: 15px;">Закрыть</button>
+        
+        <div style="margin-top: 10px; font-weight: bold; color: #ffd700;">Входящие заявки:</div>
+        <div id="incoming-requests-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+
+      <!-- ВКЛАДКА: СПИСОК ДРУЗЕЙ -->
+      <div id="tab-content-list" style="display: flex; flex-direction: column; padding: 10px; gap: 8px; flex: 1; overflow-y: auto;">
+        <!-- Сюда будут падать друзья -->
+      </div>
+
+      <button class="btn-close-modal" onclick="closeFriends()" style="border-radius: 0; border: none; border-top: 1px solid #333; padding: 15px; margin: 0; background: #0f2027;">Закрыть</button>
     </div>
   </div>
 
@@ -455,7 +488,10 @@
             <span id="dialog-user-name" style="font-weight: bold; color: #fff;">Друг</span>
         </div>
         <div id="chat-messages" style="flex: 1; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
-        <div style="display: flex; padding: 10px; border-top: 1px solid #333; background: #0f2027;">
+        <div id="chat-blocked-notice" style="display: none; padding: 15px; text-align: center; background: #1a2a33; border-top: 1px solid #333; font-size: 13px; color: #ff0055; font-weight: bold;">
+            🚫 Вы заблокированы и не можете писать сообщения.
+        </div>
+        <div id="chat-input-area" style="display: flex; padding: 10px; border-top: 1px solid #333; background: #0f2027;">
             <input type="text" id="chat-input" placeholder="Сообщение..." style="flex: 1; padding: 10px; border: none; border-radius: 8px; background: #1a2a33; color: #fff; outline: none;" onkeypress="if(event.key==='Enter') sendMessage()">
             <button onclick="sendMessage()" style="background: #4facfe; color: #000; border: none; padding: 0 15px; margin-left: 8px; border-radius: 8px; cursor: pointer; font-weight: bold;">➤</button>
         </div>
@@ -1213,40 +1249,134 @@
     function openAbout() { document.getElementById('about-modal').classList.add('active'); }
     function closeAbout(event) { if (event) { if (event.target.id !== 'about-modal' && !event.target.closest('.btn-close-modal')) return; } document.getElementById('about-modal').classList.remove('active'); }
 
-    // --- 8. ЧАТ И ДРУЗЬЯ (ROBLOX STYLE) ---
+    // --- 8. ЧАТ И ДРУЗЬЯ (В СТИЛЕ ROBLOX) ---
     let currentFriendId = null;
     let currentFriendName = "";
     let chatPollInterval = null;
-    let currentPollRate = 20000; // Стартуем с 20 сек
+    let currentPollRate = 5000; // Стартуем с 5 сек
 
-    function openFriends() { document.getElementById('friends-modal').classList.add('active'); loadFriendsList(); }
-    function closeFriends(e) { if (e && e.target.id !== 'friends-modal') return; document.getElementById('friends-modal').classList.remove('active'); }
+    // Переключение вкладок
+    function switchFriendTab(tab) {
+        const btnAdd = document.getElementById('tab-add-btn');
+        const btnList = document.getElementById('tab-list-btn');
+        const contentAdd = document.getElementById('tab-content-add');
+        const contentList = document.getElementById('tab-content-list');
+
+        if (tab === 'add') {
+            btnAdd.style.color = '#4facfe'; btnAdd.style.borderBottomColor = '#4facfe';
+            btnList.style.color = '#888'; btnList.style.borderBottomColor = 'transparent';
+            contentAdd.style.display = 'flex';
+            contentList.style.display = 'none';
+        } else {
+            btnList.style.color = '#4facfe'; btnList.style.borderBottomColor = '#4facfe';
+            btnAdd.style.color = '#888'; btnAdd.style.borderBottomColor = 'transparent';
+            contentAdd.style.display = 'none';
+            contentList.style.display = 'flex';
+        }
+    }
+
+    function openFriends() { 
+        document.getElementById('friends-modal').classList.add('active'); 
+        switchFriendTab('list'); // По умолчанию открываем список друзей
+        loadFriendsList(); 
+    }
+    
+    function closeFriends(e) { 
+        if (e && e.target.id !== 'friends-modal') return; 
+        document.getElementById('friends-modal').classList.remove('active'); 
+    }
 
     async function loadFriendsList() {
-        const list = document.getElementById('friends-list');
+        const list = document.getElementById('tab-content-list');
+        const incomingList = document.getElementById('incoming-requests-list');
+        const countSpan = document.getElementById('friends-count');
+        
         list.innerHTML = '<div style="text-align:center; color:#888;">Загрузка...</div>';
+        incomingList.innerHTML = '<div style="text-align:center; color:#666; font-size:12px;">Нет входящих заявок</div>';
+
         try {
             const res = await fetch(`${API_URL}/friends/list`, { headers: { 'Authorization': `Bearer ${token}` } });
             const data = await res.json();
-            list.innerHTML = '';
-            if (data.friends.length === 0) { list.innerHTML = '<div style="text-align:center; color:#666;">У вас нет друзей</div>'; return; }
+            
+            let friendsCount = 0;
+            let friendsHtml = '';
+            let incomingHtml = '';
+
             data.friends.forEach(f => {
+                let isOnline = f.isOnline;
+                let statusColor = isOnline ? '#00ff88' : '#666';
+                let gameText = isOnline ? f.game : 'Офлайн';
+                
+                // Карточка друга (Вкладка "Друзья")
                 if (f.status === 'accepted') {
-                    let statusColor = f.isOnline ? '#00ff88' : '#666';
-                    let el = document.createElement('div');
-                    el.style.cssText = `display:flex; align-items:center; gap:10px; background:rgba(0,0,0,0.3); padding:10px; border-radius:10px; border-left: 3px solid ${statusColor};`;
-                    el.innerHTML = `
-                        <span style="font-size:20px;">${f.avatar}</span>
-                        <div>
-                            <div style="font-weight:bold; font-size:14px; color:#fff;">${f.displayName}</div>
-                            <div style="font-size:10px; color:#888;">@${f.username}</div>
-                            <div style="font-size:10px; color:${statusColor};">${f.isOnline ? '🟢 В сети: ' + f.game : '⚪ Офлайн'}</div>
+                    friendsCount++;
+                    friendsHtml += `
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 10px; background: rgba(0,0,0,0.3); border-left: 3px solid ${statusColor}; margin-bottom: 8px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="position: relative;">
+                                    <span style="font-size: 28px;">${f.avatar}</span>
+                                    <div style="position: absolute; bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background: ${statusColor}; border: 1px solid #000;"></div>
+                                </div>
+                                <div>
+                                    <div style="font-weight: bold; color: #fff; font-size: 14px; display: flex; align-items: center; gap: 5px;">
+                                        ${f.displayName} 
+                                        <span style="font-size: 10px; color: #ffd700; background: rgba(255,215,0,0.1); padding: 1px 4px; border-radius: 4px;">${f.rankText}</span>
+                                    </div>
+                                    
+                                    <!-- Новая инфа: Мемкоины и Ачивки -->
+                                    <div style="font-size: 11px; color: #ccc; margin-top: 2px; display: flex; gap: 10px;">
+                                        <span style="color: #ffd700;">💰 ${f.coins}</span>
+                                        <span style="color: #4facfe;">🏆 ${f.achievementsCount}</span>
+                                    </div>
+                                    
+                                    <div style="font-size: 10px; color: #888; margin-top: 2px;">${gameText}</div>
+                                </div>
+                            </div>
+                            <button class="btn" style="background: #4facfe; color: #000; padding: 6px 12px; font-size: 12px; border-radius: 8px; flex-shrink: 0;" onclick="openDialog(${f.id}, '${f.displayName}', '${f.avatar}'); closeFriends();">Чат</button>
                         </div>
                     `;
-                    list.appendChild(el);
+                }
+                
+                // Карточка входящей заявки (Вкладка "Добавить")
+                if (f.status === 'pending' && f.isIncoming) {
+                    incomingHtml += `
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); margin-bottom: 5px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span style="font-size: 22px;">${f.avatar}</span>
+                                <div>
+                                    <div style="font-weight: bold; color: #fff; font-size: 13px;">${f.displayName}</div>
+                                    <div style="font-size: 10px; color: #888;">@${f.username}</div>
+                                </div>
+                            </div>
+                            <button class="btn" style="background: #00ff88; color: #000; padding: 5px 10px; font-size: 11px;" onclick="acceptFriend(${f.id})">Принять</button>
+                        </div>
+                    `;
                 }
             });
-        } catch(e) { list.innerHTML = '<div style="color:#ff0055;">Ошибка загрузки</div>'; }
+
+            list.innerHTML = friendsHtml || '<div style="text-align:center; color:#666; margin-top:20px;">У вас пока нет друзей</div>';
+            incomingList.innerHTML = incomingHtml || '<div style="text-align:center; color:#666; font-size:12px;">Нет входящих заявок</div>';
+            countSpan.innerText = `(${friendsCount})`;
+
+        } catch(e) { 
+            list.innerHTML = '<div style="color:#ff0055;">Ошибка загрузки</div>'; 
+        }
+    }
+
+    async function acceptFriend(friendId) {
+        try {
+            const res = await fetch(`${API_URL}/friends/accept`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ friendId: friendId })
+            });
+            if (res.ok) {
+                alert('Теперь вы друзья!');
+                loadFriendsList(); // Обновляем список
+            } else {
+                alert('Ошибка при принятии заявки');
+            }
+        } catch(e) { alert('Ошибка сети'); }
     }
 
     async function addFriend() {
@@ -1260,7 +1390,7 @@
                 body: JSON.stringify({ friendUsername: name })
             });
             const data = await res.json();
-            if (res.ok) { alert('Заявка отправлена!'); input.value = ''; } else { alert(data.error); }
+            if (res.ok) { alert('Заявка отправлена!'); input.value = ''; loadFriendsList(); } else { alert(data.error); }
         } catch(e) { alert('Ошибка сервера'); }
     }
 
@@ -1312,14 +1442,26 @@
         document.getElementById('dialog-user-name').innerText = friendName;
         document.getElementById('chat-settings-btn').style.display = 'block';
         document.getElementById('chat-settings-menu').style.display = 'none';
-        renderLocalHistory();
         
-        // Отмечаем прочитанным
-        fetch(`${API_URL}/chat/mark_read/${currentFriendId}`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } }).catch(()=>{});
-        
-        clearInterval(chatPollInterval);
-        currentPollRate = 20000; // Сбрасываем на 20 сек
-        chatPollInterval = setInterval(fetchNewMessages, currentPollRate);
+        // Проверка на блокировку
+        fetch(`${API_URL}/chat/messages/${currentFriendId}`, { headers: { 'Authorization': `Bearer ${token}` } })
+        .then(async res => {
+            if (res.status === 403) {
+                document.getElementById('chat-input-area').style.display = 'none';
+                document.getElementById('chat-blocked-notice').style.display = 'block';
+            } else {
+                document.getElementById('chat-input-area').style.display = 'flex';
+                document.getElementById('chat-blocked-notice').style.display = 'none';
+                renderLocalHistory();
+                
+                // Отмечаем прочитанным
+                fetch(`${API_URL}/chat/mark_read/${currentFriendId}`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } }).catch(()=>{});
+                
+                clearInterval(chatPollInterval);
+                currentPollRate = 5000; // Сбрасываем на 5 сек (т.к. мало игроков)
+                chatPollInterval = setInterval(fetchNewMessages, currentPollRate);
+            }
+        });
     }
 
     function backToFriendsList() {
@@ -1370,6 +1512,14 @@
         if (!currentFriendId) return;
         try {
             const res = await fetch(`${API_URL}/chat/messages/${currentFriendId}`, { headers: { 'Authorization': `Bearer ${token}` } });
+            
+            if (res.status === 403) {
+                document.getElementById('chat-input-area').style.display = 'none';
+                document.getElementById('chat-blocked-notice').style.display = 'block';
+                clearInterval(chatPollInterval);
+                return;
+            }
+
             const data = await res.json();
             
             if (data.messages && data.messages.length > 0) {
