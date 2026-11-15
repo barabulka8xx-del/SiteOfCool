@@ -81,16 +81,41 @@
     button:hover { transform: translateY(-2px) scale(1.01); filter: brightness(1.08); }
     button:active { transform: scale(0.98); }
     .hint { margin: 16px 0 0; font-size: 13px; opacity: 0.6; }
+    
     .emoji {
-      position: fixed;
-      top: -50px;
-      font-size: 32px;
-      pointer-events: none;
-      animation: fall linear forwards;
-      z-index: 1;
+      position: fixed; top: -50px; font-size: 32px; pointer-events: none;
+      animation: fall linear forwards; z-index: 1;
     }
-    @keyframes fall {
-      to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
+
+    /* МОДАЛКА АЧИВКИ */
+    .achievement-modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; z-index: 5000; padding: 20px;
+    }
+    .achievement-modal.active { display: flex; }
+    .achievement-box {
+      background: linear-gradient(135deg, #1a2a33, #0f2027);
+      border: 3px solid #ffd700; border-radius: 25px; padding: 30px 20px;
+      max-width: 350px; width: 100%; text-align: center;
+      box-shadow: 0 0 60px rgba(255, 215, 0, 0.6);
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn { 0% { transform: scale(0.3) rotate(-10deg); opacity: 0; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+    .ach-icon-big { font-size: 80px; margin-bottom: 15px; animation: bounce 1s infinite alternate; }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+    .ach-title-gold { color: #ffd700; font-size: 14px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 5px; }
+    .ach-name-big { color: #fff; font-size: 24px; font-weight: 900; margin-bottom: 10px; }
+    .ach-desc-small { color: #aaa; font-size: 13px; margin-bottom: 15px; }
+    .ach-reward-big {
+      background: rgba(255, 215, 0, 0.2); border: 1px solid #ffd700;
+      border-radius: 12px; padding: 10px; font-size: 18px; font-weight: bold; color: #ffd700;
+      margin-bottom: 20px;
+    }
+    .btn-claim-ach {
+      background: linear-gradient(90deg, #ffd700, #ff8c00); color: #000;
+      border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: 900;
+      width: 100%; cursor: pointer;
     }
   </style>
 </head>
@@ -123,68 +148,99 @@
     <p class="hint">Чем больше жмёшь, тем абсурднее цена.</p>
   </div>
 
+  <!-- МОДАЛКА АЧИВКИ -->
+  <div class="achievement-modal" id="achievement-modal">
+    <div class="achievement-box">
+      <div class="ach-icon-big" id="ach-icon-big">🤑</div>
+      <div class="ach-title-gold">🏆 Ачивка получена!</div>
+      <div class="ach-name-big" id="ach-name-big">Триллионер</div>
+      <div class="ach-desc-small" id="ach-desc-small">Сгенерировать напитков на 1 триллион ₽</div>
+      <div class="ach-reward-big" id="ach-reward-big">+40 🪙 мемкоинов</div>
+      <button class="btn-claim-ach" onclick="closeAchievementModal()">Забрать награду</button>
+    </div>
+  </div>
+
   <script>
+    // --- 1. НАСТРОЙКИ СЕРВЕРА ---
     const WORKER_URL = 'https://solitary-math-e969.potapivan1999.workers.dev';
     const WAIFLY_SERVER = 'http://node.waifly.com:27490/api'; 
     const API_URL = `${WORKER_URL}/?url=${WAIFLY_SERVER}`;
     const GAME_ID = 'drinks';
+    const FETCH_TIMEOUT = 8000;
 
     let token = localStorage.getItem('auth_token');
-    let totalEarned = 0; // Общая сумма всех напитков
+    let totalEarned = 0;
+    let isGameLoaded = false;
+    let claimedTrillion = false; // Флаг для ачивки
 
     const cocktailEl = document.getElementById("cocktail");
     const priceEl = document.getElementById("price");
     const totalEl = document.getElementById("total-earned");
     const button = document.getElementById("mix");
 
-    // --- БАЗА ИНГРЕДИЕНТОВ (БЕЗ АЛКОГОЛЯ) ---
+    // --- 2. ИНГРЕДИЕНТЫ (БЕЗ АЛКОГОЛЯ) ---
     const bases = [
       "холодный эспрессо", "берёзовый сок", "кокосовая вода", 
       "слёзы инвестора", "настой на биткоинах", "зелёный чай матча",
-      "свежевыжатый апельсин", "тайский чай", "молоко единорога"
+      "свежевыжатый апельсин", "тайский чай", "молоко единорога",
+      "газированная вода", "вишнёвый сок", "клюквенный морс"
     ];
 
     const mixers = [
       "тоник", "кола", "лаймовый сок", "кокосовое молоко",
       "жидкий золотой сироп", "пенка из маршмеллоу",
-      "смузи из зелёных акций", "ледяной чай", "мятный туман"
+      "смузи из зелёных акций", "ледяной чай", "мятный туман",
+      "банановый смузи", "клубничный сироп", "карамельный топпинг"
     ];
 
     const toppings = [
       "веточка мяты", "золотая пыль", "кубик льда из Дубая",
       "съедобный бриллиант", "кружок лайма", "кредитная карта",
-      "печенье с предсказанием курса валют", "попкорн из трюфелей"
+      "печенье с предсказанием курса валют", "попкорн из трюфелей",
+      "взбитые сливки", "шоколадная крошка", "ягодный джем"
     ];
 
     const names = [
-      "Лимонад «Ипотека»", "Смузи «Стартап»", "Мохито «Крипто»",
-      "Чай «Оффшор»", "Дайкири «Дивиденды»", "Космополитен «Налоговый вычет»",
-      "Пина Колада «Пассивный доход»", "Апероль «Швейцарский счёт»",
+      "Лимонад «Ипотека»", "Смузи «Стартап»", "Коктейль «Крипто»",
+      "Чай «Оффшор»", "Лимонад «Дивиденды»", "Морс «Налоговый вычет»",
+      "Пина Колада «Пассивный доход»", "Напиток «Швейцарский счёт»",
       "Молочный коктейль «Кредитный рейтинг»", "Эспрессо-тоник «Юниты»"
     ];
 
-    const emojis = ["🤑", "🍋", "💰", "💸", "🥤", "🥂", "💎", "🪙", "🍹"];
+    const emojis = ["🤑", "🍋", "💰", "💸", "🥤", "🍹", "💎", "🪙"];
 
     function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-    // --- ЗАГРУЗКА ---
-    async function initGame() {
-        if (!token) { showError(); return; }
+    // --- 3. СЕТЬ ---
+    async function fetchWithTimeout(url, opts = {}) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
+        try { return await fetch(url, { ...opts, signal: controller.signal }); } 
+        finally { clearTimeout(timer); }
+    }
 
+    async function loadGameFromServer() {
+        if (!token) { showError(); return; }
         try {
-            const res = await fetch(`${API_URL}/game/load/${GAME_ID}`, {
+            const res = await fetchWithTimeout(`${API_URL}/game/load/${GAME_ID}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (res.status === 401 || res.status === 403) { showError(); return; }
             
             const data = await res.json();
             totalEarned = data.totalEarned || 0;
+            claimedTrillion = data.claimedTrillion || false;
             
+            isGameLoaded = true;
             document.getElementById('loading-screen').style.display = 'none';
             document.getElementById('main-app').style.display = 'block';
             
             updateTotalUI();
             button.addEventListener("click", makeCocktail);
+            setInterval(saveGameToServer, 30000);
+
+            // Проверка ачивки при загрузке (если уже заработал)
+            checkTrillionAchievement();
 
         } catch (error) {
             showError("Ошибка соединения с сервером.");
@@ -199,12 +255,12 @@
     }
 
     async function saveGameToServer() {
-        if (!token) return;
+        if (!token || !isGameLoaded) return;
         try {
-            await fetch(`${API_URL}/game/save/${GAME_ID}`, {
+            await fetchWithTimeout(`${API_URL}/game/save/${GAME_ID}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ totalEarned: totalEarned })
+                body: JSON.stringify({ totalEarned: totalEarned, claimedTrillion: claimedTrillion })
             });
         } catch (e) {}
     }
@@ -213,7 +269,33 @@
         totalEl.textContent = new Intl.NumberFormat("ru-RU").format(totalEarned) + " ₽";
     }
 
-    // --- ЛОГИКА ИГРЫ ---
+    // --- 4. АЧИВКА "ТРИЛЛИОНЕР" ---
+    async function checkTrillionAchievement() {
+        const TRILLION = 1000000000000; // 1 000 000 000 000
+        if (totalEarned >= TRILLION && !claimedTrillion) {
+            claimedTrillion = true;
+            saveGameToServer();
+
+            try {
+                const res = await fetchWithTimeout(`${API_URL}/user/claim_achievement`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ achievementId: 'drinks_trillionaire' })
+                });
+                
+                if (res.ok) {
+                    // Показываем красивую модалку
+                    document.getElementById('achievement-modal').classList.add('active');
+                }
+            } catch (e) { console.error(e); }
+        }
+    }
+
+    function closeAchievementModal() {
+        document.getElementById('achievement-modal').classList.remove('active');
+    }
+
+    // --- 5. ЛОГИКА ИГРЫ ---
     function rain() {
       const count = 15;
       for (let i = 0; i < count; i++) {
@@ -237,26 +319,25 @@
       
       cocktailEl.textContent = `${name}: ${base} + ${mixer} + ${topping}`;
       
-      // Генерируем цену
       const priceValue = Math.floor(Math.random() * 999_999_999) + 1000;
       priceEl.textContent = "Цена: " + new Intl.NumberFormat("ru-RU").format(priceValue) + " ₽";
       
-      // Добавляем в общую сумму
       totalEarned += priceValue;
       updateTotalUI();
       
-      // Сохраняем раз в кликов 10 (чтобы не спамить сервер), либо можно каждый раз
-      if (Math.random() < 0.2) { // Сохраняем с шансом 20% на клик
+      // Проверяем ачивку на триллион
+      checkTrillionAchievement();
+      
+      if (Math.random() < 0.2) {
           saveGameToServer();
       }
       
       rain();
     }
 
-    // Сохраняем при выходе/закрытии
     window.addEventListener('beforeunload', saveGameToServer);
 
-    window.onload = initGame;
+    window.onload = loadGameFromServer;
   </script>
 </body>
 </html>
