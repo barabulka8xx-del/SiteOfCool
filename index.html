@@ -66,7 +66,7 @@
       color: #ffe066;
       margin-bottom: 22px;
     }
-    button {
+    button.mix-btn {
       width: 100%;
       border: 0;
       border-radius: 18px;
@@ -78,8 +78,8 @@
       background: linear-gradient(135deg, #ffe066, #ff9f1c);
       transition: transform 0.15s ease, filter 0.15s ease;
     }
-    button:hover { transform: translateY(-2px) scale(1.01); filter: brightness(1.08); }
-    button:active { transform: scale(0.98); }
+    button.mix-btn:hover { transform: translateY(-2px) scale(1.01); filter: brightness(1.08); }
+    button.mix-btn:active { transform: scale(0.98); }
     .hint { margin: 16px 0 0; font-size: 13px; opacity: 0.6; }
     
     .emoji {
@@ -117,6 +117,16 @@
       border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: 900;
       width: 100%; cursor: pointer;
     }
+
+    /* Кнопка ручного сейва */
+    .manual-save-btn {
+        position: fixed; top: 15px; right: 15px; z-index: 100;
+        background: rgba(0, 0, 0, 0.7); border: 1px solid #00ff88; color: #00ff88;
+        padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold;
+        cursor: pointer; transition: 0.2s; backdrop-filter: blur(5px);
+    }
+    .manual-save-btn:disabled { border-color: #666; color: #666; cursor: not-allowed; }
+    .manual-save-btn:active { transform: scale(0.95); }
   </style>
 </head>
 <body>
@@ -131,6 +141,9 @@
     <a href="menu.html" class="btn-back" id="btn-back" style="display:none;">В меню</a>
   </div>
 
+  <!-- КНОПКА РУЧНОГО СЕЙВА -->
+  <button class="manual-save-btn" id="manual-save-btn" onclick="manualSave()" style="display:none;">☁️ Сохранить</button>
+
   <!-- ИГРА -->
   <div class="card" id="main-app">
     <h1>Лимонад-Миллионер 🤑🍋</h1>
@@ -144,7 +157,7 @@
     <div id="cocktail" class="cocktail">Нажми кнопку — и стань богаче</div>
     <div id="price" class="price">Цена: —</div>
 
-    <button id="mix">Смешать 🍋</button>
+    <button class="mix-btn" id="mix">Смешать 🍋</button>
     <p class="hint">Чем больше жмёшь, тем абсурднее цена.</p>
   </div>
 
@@ -168,10 +181,16 @@
     const GAME_ID = 'drinks';
     const FETCH_TIMEOUT = 8000;
 
+    const SAVE_CONFIG = {
+        AUTO_INTERVAL: 60 * 1000,      // Автосейв раз в 1 минуту
+        MANUAL_COOLDOWN: 3 * 60 * 1000 // Кулдаун ручного сейва 3 минуты
+    };
+
     let token = localStorage.getItem('auth_token');
     let totalEarned = 0;
     let isGameLoaded = false;
-    let claimedTrillion = false; // Флаг для ачивки
+    let claimedTrillion = false;
+    let lastManualSaveTs = 0;
 
     const cocktailEl = document.getElementById("cocktail");
     const priceEl = document.getElementById("price");
@@ -230,16 +249,22 @@
             const data = await res.json();
             totalEarned = data.totalEarned || 0;
             claimedTrillion = data.claimedTrillion || false;
+            lastManualSaveTs = data.lastManualSaveTs || 0;
             
             isGameLoaded = true;
             document.getElementById('loading-screen').style.display = 'none';
             document.getElementById('main-app').style.display = 'block';
+            document.getElementById('manual-save-btn').style.display = 'block';
             
             updateTotalUI();
             button.addEventListener("click", makeCocktail);
-            setInterval(saveGameToServer, 30000);
+            
+            // Автосейв раз в 1 минуту
+            setInterval(() => { if (isGameLoaded) saveGameToServer(false); }, SAVE_CONFIG.AUTO_INTERVAL);
+            setInterval(updateManualSaveBtn, 5000);
+            updateManualSaveBtn();
 
-            // Проверка ачивки при загрузке (если уже заработал)
+            // Проверка ачивки при загрузке
             checkTrillionAchievement();
 
         } catch (error) {
@@ -254,15 +279,41 @@
         document.getElementById('btn-back').style.display = 'inline-block';
     }
 
-    async function saveGameToServer() {
+    async function saveGameToServer(isManual = false) {
         if (!token || !isGameLoaded) return;
         try {
             await fetchWithTimeout(`${API_URL}/game/save/${GAME_ID}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ totalEarned: totalEarned, claimedTrillion: claimedTrillion })
+                body: JSON.stringify({ 
+                    totalEarned: totalEarned, 
+                    claimedTrillion: claimedTrillion, 
+                    lastManualSaveTs: isManual ? Date.now() : lastManualSaveTs 
+                })
             });
-        } catch (e) {}
+            if (isManual) {
+                lastManualSaveTs = Date.now();
+                updateManualSaveBtn();
+            }
+        } catch (e) { console.error('Ошибка сохранения:', e); }
+    }
+
+    function manualSave() {
+        if (Date.now() - lastManualSaveTs < SAVE_CONFIG.MANUAL_COOLDOWN) return;
+        saveGameToServer(true);
+    }
+
+    function updateManualSaveBtn() {
+        const btn = document.getElementById('manual-save-btn');
+        if (!btn) return;
+        const timePassed = Date.now() - lastManualSaveTs;
+        if (timePassed < SAVE_CONFIG.MANUAL_COOLDOWN) {
+            btn.disabled = true;
+            btn.innerText = `⏳ ${Math.ceil((SAVE_CONFIG.MANUAL_COOLDOWN - timePassed) / 60000)} мин`;
+        } else {
+            btn.disabled = false;
+            btn.innerText = '☁️ Сохранить';
+        }
     }
 
     function updateTotalUI() {
@@ -271,10 +322,10 @@
 
     // --- 4. АЧИВКА "ТРИЛЛИОНЕР" ---
     async function checkTrillionAchievement() {
-        const TRILLION = 1000000000000; // 1 000 000 000 000
+        const TRILLION = 1000000000000;
         if (totalEarned >= TRILLION && !claimedTrillion) {
             claimedTrillion = true;
-            saveGameToServer();
+            saveGameToServer(false);
 
             try {
                 const res = await fetchWithTimeout(`${API_URL}/user/claim_achievement`, {
@@ -284,7 +335,6 @@
                 });
                 
                 if (res.ok) {
-                    // Показываем красивую модалку
                     document.getElementById('achievement-modal').classList.add('active');
                 }
             } catch (e) { console.error(e); }
@@ -325,17 +375,16 @@
       totalEarned += priceValue;
       updateTotalUI();
       
-      // Проверяем ачивку на триллион
       checkTrillionAchievement();
       
       if (Math.random() < 0.2) {
-          saveGameToServer();
+          saveGameToServer(false);
       }
       
       rain();
     }
 
-    window.addEventListener('beforeunload', saveGameToServer);
+    window.addEventListener('beforeunload', () => saveGameToServer(false));
 
     window.onload = loadGameFromServer;
   </script>
