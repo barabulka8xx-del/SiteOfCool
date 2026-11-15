@@ -2,1334 +2,1325 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Tech Empire Simulator v31 | Site Of Cool</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🚀 Site Of Cool 🚀</title>
   <style>
-    :root {
-      --bg: #05080a; --panel: #111a22; --border: #2a3b4c; --panel-light: #1a2632;
-      --green: #00ff88; --blue: #4facfe; --purple: #8E2DE2; --red: #ff0055; --gold: #ffd700; --orange: #ff8c00;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: white; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #0f2027; color: white; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 15px; overflow-x: hidden; }
 
-    /* ЗАГРУЗКА */
-    .loading-screen { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; background: var(--bg); }
-    .spinner { width: 50px; height: 50px; border: 4px solid #333; border-top-color: var(--blue); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .save-indicator { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: bold; padding: 5px 15px; border-radius: 20px; background: rgba(0,0,0,0.8); z-index: 100; transition: 0.3s; display: none; }
-    .save-indicator.saving { display: block; color: var(--blue); border: 1px solid var(--blue); }
-    .save-indicator.saved { display: block; color: var(--green); border: 1px solid var(--green); }
-    .save-indicator.error { display: block; color: var(--red); border: 1px solid var(--red); }
-
-    /* ВЕРХНЯЯ ПАНЕЛЬ */
-    .top-bar { height: 55px; background: var(--panel); border-bottom: 2px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 10px; z-index: 10; flex-shrink: 0; font-size: 12px; }
-    .stat-group { display: flex; gap: 10px; font-weight: 900; align-items: center; }
-    .stat.money { color: var(--green); }
-    .stat.rp { color: var(--purple); }
-    .stat.date { color: var(--blue); }
-    .btn-save { background: rgba(79,172,254,0.1); border: 1px solid var(--blue); color: var(--blue); padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; margin-left: 10px; }
-    .btn-save:disabled { background: #333; border-color: #444; color: #666; cursor: not-allowed; }
-    .speed-controls { display: flex; gap: 2px; background: #000; padding: 2px; border-radius: 6px; }
-    .speed-btn { background: transparent; border: none; color: #666; padding: 6px 8px; font-size: 11px; font-weight: bold; cursor: pointer; border-radius: 4px; transition: 0.2s; }
-    .speed-btn.active { background: var(--panel-light); color: var(--blue); box-shadow: 0 0 5px rgba(79, 172, 254, 0.5); }
-
-    /* ЭКРАНЫ */
-    .screen { flex: 1; overflow-y: auto; display: none; flex-direction: column; padding: 10px; gap: 10px; padding-bottom: 15px; }
-    .screen.active { display: flex; }
-    .card { background: var(--panel); border: 1px solid var(--border); padding: 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-    .btn { background: var(--blue); color: #000; border: none; padding: 10px 15px; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; transition: 0.2s; }
-    .btn:active { transform: scale(0.95); }
-    .btn:disabled { background: #333; color: #666; cursor: not-allowed; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-gold { background: var(--gold); color: #000; }
-    .btn-purple { background: var(--purple); color: #fff; }
-
-    /* ОФИС */
-    .office-header { display: flex; justify-content: space-between; align-items: center; background: var(--panel); padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 12px; flex-wrap: wrap; gap: 5px; }
-    .placed-area { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; padding: 20px 10px; perspective: 800px; position: relative; }
-    .workstation { background: var(--panel); border: 2px solid var(--border); border-radius: 12px; padding: 10px; width: 85px; height: 95px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; transform-style: preserve-3d; }
-    .workstation.selected { border-color: var(--gold); box-shadow: 0 0 15px rgba(255, 215, 0, 0.4); }
-    .workstation.occupied { border-color: var(--green); }
-    .workstation .icon { font-size: 30px; }
-    .workstation .name { font-size: 8px; color: #aaa; text-align: center; margin-top: 5px; font-weight: bold; }
-    .workstation .attachment { position: absolute; font-size: 18px; z-index: 2; }
-    .workstation .chair { bottom: 5px; right: 5px; }
-    .workstation .pc { top: 5px; left: 5px; }
+    /* --- ЭКРАН АВТОРИЗАЦИИ --- */
+    #auth-screen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #0f2027; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .auth-box { background: #1a2a33; padding: 25px 20px; border-radius: 20px; width: 100%; max-width: 350px; border: 2px solid #4facfe; box-shadow: 0 10px 30px rgba(0,0,0,0.8); text-align: center; }
+    .auth-box h2 { margin-bottom: 15px; color: #4facfe; }
+    .auth-input { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #0f2027; color: #fff; font-size: 16px; outline: none; }
+    .auth-input:focus { border-color: #4facfe; }
     
-    /* СОТРУДНИКИ */
-    .emp-avatar { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; font-weight: bold; z-index: 10; border: 2px solid #fff; transition: all 2s ease-in-out; }
-    .status-icon { position: absolute; bottom: -5px; right: -5px; font-size: 14px; z-index: 4; }
-    .interior-item { background: var(--panel); border: 2px solid var(--border); border-radius: 12px; padding: 10px; width: 85px; height: 95px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
-    .interior-item .icon { font-size: 30px; }
-    .interior-item .name { font-size: 8px; color: #aaa; text-align: center; margin-top: 5px; font-weight: bold; }
+    #validation-rules { text-align: left; font-size: 12px; color: #888; margin-bottom: 15px; padding: 0 5px; line-height: 1.5; display: none; }
+    .val-item { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; transition: 0.2s; color: #ff0055; }
+    .val-item.valid { color: #00ff00; }
 
-    /* МЕНЮ */
-    .bottom-nav { height: 65px; background: var(--panel); border-top: 2px solid var(--border); display: flex; align-items: center; z-index: 10; flex-shrink: 0; overflow-x: auto; }
-    .bottom-nav::-webkit-scrollbar { display: none; }
-    .nav-btn { flex: 1; min-width: 65px; background: transparent; border: none; color: #6c8196; font-size: 9px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; padding: 5px 0; transition: 0.2s; position: relative; }
-    .nav-btn.active { color: var(--blue); background: rgba(79, 172, 254, 0.1); border-top: 2px solid var(--blue); }
-    .nav-btn .icon { font-size: 22px; transition: 0.2s; }
-    .nav-btn.active .icon { transform: translateY(-2px); }
+    .btn-auth { width: 100%; padding: 15px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; background: linear-gradient(90deg, #00f2fe, #4facfe); color: #000; margin-bottom: 10px; transition: 0.3s; }
+    .btn-auth:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-switch { background: transparent; color: #888; border: none; font-size: 14px; cursor: pointer; text-decoration: underline; }
+    #auth-error { color: #ff0055; font-size: 14px; margin-bottom: 15px; font-weight: bold; display: none; padding: 10px; border: 1px solid #ff0055; border-radius: 8px; background: rgba(255, 0, 85, 0.1); line-height: 1.3; }
 
-    /* МОДАЛКИ */
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; display: none; justify-content: center; align-items: center; padding: 15px; backdrop-filter: blur(5px); }
+    /* --- ОСНОВНОЙ ИНТЕРФЕЙС --- */
+    .top-nav { width: 100%; max-width: 500px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; z-index: 10; }
+    
+    .user-profile { display: flex; align-items: center; gap: 8px; background: rgba(79, 172, 254, 0.1); padding: 5px 12px; border-radius: 20px; border: 1px solid #4facfe; cursor: pointer; transition: 0.2s; max-width: 50%; }
+    .user-profile:active { transform: scale(0.95); }
+    .user-avatar { font-size: 18px; }
+    .user-name-box { display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: bold; color: #4facfe; transition: 0.3s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    
+    .user-title { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); white-space: nowrap;}
+    .neon-text { text-shadow: 0 0 5px currentColor, 0 0 10px currentColor; }
+    .title-bold { font-weight: 900; }
+    .title-italic { font-style: italic; }
+    .title-uppercase { text-transform: uppercase; }
+    .title-outline { -webkit-text-stroke: 1px #000; text-shadow: 2px 2px 0 #000; }
+
+    .title-glitch { position: relative; color: #fff; text-shadow: 2px 0 #ff0055, -2px 0 #00ffff; animation: glitchAnim 2s infinite linear alternate-reverse; }
+    @keyframes glitchAnim { 0% { transform: translate(0); } 20% { transform: translate(-2px, 2px); } 40% { transform: translate(-2px, -2px); } 60% { transform: translate(2px, 2px); } 80% { transform: translate(2px, -2px); } 100% { transform: translate(0); } }
+    .title-hacker { color: #00ff00; text-shadow: 0 0 8px #00ff00; font-family: monospace; letter-spacing: 2px; }
+    .title-gradient { background: linear-gradient(90deg, #ff0055, #ffd700, #00ff88, #00ffff, #ff0055); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientMove 3s linear infinite; font-weight: 900; }
+    @keyframes gradientMove { to { background-position: 200% center; } }
+
+    /* КОШЕЛЕК */
+    .wallet-area { display: flex; align-items: center; gap: 8px; }
+    .wallet { display: flex; align-items: center; gap: 5px; background: rgba(255, 215, 0, 0.1); padding: 5px 10px; border-radius: 20px; border: 1px solid #ffd700; color: #ffd700; font-weight: bold; font-size: 15px; box-shadow: 0 0 10px rgba(255, 215, 0, 0.2); }
+    .wallet img { width: 20px; height: 20px; border-radius: 50%; }
+    
+    .btn-info { width: 32px; height: 32px; border-radius: 50%; background: rgba(79, 172, 254, 0.2); border: 1px solid #4facfe; color: #4facfe; font-size: 18px; font-weight: bold; font-family: serif; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; margin-left: 5px; }
+    .btn-info:active { transform: scale(0.9); background: #4facfe; color: #000; }
+
+    .site-title { font-size: 28px; font-weight: 900; margin-bottom: 5px; margin-top: 10px; color: #fff; text-shadow: 0 0 20px #4facfe; text-align: center; letter-spacing: 1px; }
+    .alpha-badge { background: rgba(79, 172, 254, 0.15); border: 1px solid #4facfe; color: #4facfe; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 5px; animation: pulseBlue 2s infinite; }
+    @keyframes pulseBlue { 0% { box-shadow: 0 0 0 0 rgba(79, 172, 254, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(79, 172, 254, 0); } 100% { box-shadow: 0 0 0 0 rgba(79, 172, 254, 0); } }
+
+    .container { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 15px; padding-bottom: 40px; }
+
+    .banner { width: 100%; border-radius: 20px; padding: 20px; display: flex; align-items: center; justify-content: space-between; text-decoration: none; position: relative; overflow: hidden; transition: 0.3s; cursor: pointer; }
+    .banner:active { transform: scale(0.98); }
+    .banner::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent); transform: rotate(45deg); animation: shine 3s infinite; }
+    @keyframes shine { 0% { transform: translateX(-100%) rotate(45deg); } 100% { transform: translateX(100%) rotate(45deg); } }
+    .banner-info { display: flex; flex-direction: column; z-index: 2; }
+    .banner-badge { font-size: 12px; font-weight: 900; letter-spacing: 1px; margin-bottom: 5px; text-transform: uppercase; }
+    .banner-title { font-size: 22px; font-weight: bold; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+    .banner-desc { font-size: 12px; margin-top: 5px; }
+    .banner-icon-box { width: 70px; height: 70px; border-radius: 16px; display: flex; align-items: center; justify-content: center; z-index: 2; box-shadow: inset 0 0 15px rgba(0,0,0,0.5); }
+    .banner-icon { font-size: 40px; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5)); }
+    
+    .banner-top { background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 50%, #b38728 100%); border: 2px solid #fff; box-shadow: 0 10px 25px rgba(255, 215, 0, 0.3); color: #000; }
+    .banner-top .banner-badge { color: #3e2723; } .banner-top .banner-desc { color: #3e2723; font-weight: 500; } .banner-top .banner-icon-box { background: rgba(255,255,255,0.4); border: 1px solid rgba(0,0,0,0.1); }
+    
+    .banner-new { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); border: 2px solid #4facfe; box-shadow: 0 10px 25px rgba(79, 172, 254, 0.3); color: #fff; }
+    .banner-new .banner-badge { color: #4facfe; } .banner-new .banner-desc { color: #ccc; } .banner-new .banner-icon-box { background: rgba(0,0,0,0.3); border: 1px solid rgba(79, 172, 254, 0.3); }
+
+    .games-list { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+    .game-card { background: #203a43; border-radius: 15px; padding: 15px 10px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; border: 1px solid #2c5364; transition: 0.2s; cursor: pointer; color: white; }
+    .game-card:hover { border-color: #4facfe; transform: scale(1.03); }
+    .icon-box { width: 60px; height: 60px; background: linear-gradient(135deg, #2c5364, #203a43); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.05); }
+    .game-icon { font-size: 22px; display: flex; gap: 2px; }
+    .game-title { font-size: 13px; font-weight: bold; text-align: center; margin-bottom: 5px; }
+    .game-desc { font-size: 11px; color: #aaa; text-align: center; line-height: 1.3; }
+    
+    /* --- ФУТЕР И СТРЕЛОЧКИ --- */
+    .footer { margin-top: 20px; font-size: 12px; color: #ddd; text-align: center; display: flex; align-items: center; justify-content: center; gap: 15px; padding: 10px 0; cursor: pointer; position: relative; }
+    .footer-text { text-decoration: underline; position: relative; top: -2px; }
+    .arrow-anim { font-size: 24px; font-weight: 900; display: inline-block; animation: floatDiagonal 2s infinite alternate, rainbowGlow 3s infinite alternate; position: relative; top: -6px; }
+    .arrow-left { animation-delay: 0s; }
+    .arrow-right { animation-delay: 0.5s; }
+    @keyframes floatDiagonal { 0% { transform: translate(0, 0); } 100% { transform: translate(-5px, -8px); } }
+    @keyframes rainbowGlow { 0% { color: #4facfe; text-shadow: 0 0 10px #4facfe; } 33% { color: #ff0055; text-shadow: 0 0 10px #ff0055; } 66% { color: #ffd700; text-shadow: 0 0 10px #ffd700; } 100% { color: #00ff88; text-shadow: 0 0 10px #00ff88; } }
+
+    .floating-shop-btn { position: fixed; bottom: 20px; right: 20px; z-index: 900; background: linear-gradient(135deg, #8E2DE2, #4A00E0); color: white; border: 2px solid #b06ef7; border-radius: 50px; padding: 12px 20px; font-size: 14px; font-weight: bold; cursor: pointer; box-shadow: 0 10px 25px rgba(142, 45, 226, 0.5); display: flex; align-items: center; gap: 8px; transition: transform 0.2s; }
+    .floating-shop-btn:active { transform: scale(0.95); }
+
+    /* --- МОДАЛКИ --- */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(8px); padding: 20px; }
     .modal-overlay.active { display: flex; }
-    .modal-content { background: var(--panel); border: 2px solid var(--border); border-radius: 15px; padding: 15px; width: 100%; max-width: 450px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; }
-    .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%) translateY(-10px); background: #000; border: 1px solid var(--green); padding: 10px 20px; border-radius: 20px; font-size: 13px; color: var(--green); z-index: 300; opacity: 0; transition: 0.3s; pointer-events: none; text-align: center; width: 80%; max-width: 300px; font-weight: bold; }
-    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .modal-content { background: #151b22; padding: 25px 20px; border-radius: 20px; width: 100%; max-width: 450px; border: 2px solid #4facfe; display: flex; flex-direction: column; align-items: center; gap: 12px; animation: zoomIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center; max-height: 90vh; overflow-y: auto; }
+    @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-title { font-size: 22px; font-weight: bold; color: #fff; }
+    .btn-play { background: linear-gradient(90deg, #00f2fe, #4facfe); color: #000; border: none; padding: 15px; border-radius: 12px; font-size: 18px; font-weight: bold; width: 100%; cursor: pointer; flex-shrink: 0; }
+    .btn-close-modal { background: transparent; border: 1px solid #444; color: #ccc; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: bold; width: 100%; cursor: pointer; flex-shrink: 0; }
 
-    /* ЭКРАН ЗАПУСКА */
-    .launch-modal { border-color: var(--blue); }
-    .launch-header { font-size: 22px; font-weight: 900; color: #fff; margin-bottom: 5px; }
-    .launch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
-    .launch-btn { background: var(--panel-light); border: 2px solid var(--border); border-radius: 10px; padding: 10px; text-align: left; cursor: pointer; transition: 0.2s; }
-    .launch-btn.active { border-color: var(--blue); background: rgba(79,172,254,0.1); }
-    .launch-btn .title { font-weight: bold; font-size: 14px; color: #fff; margin-bottom: 2px; }
-    .launch-btn .price { font-size: 12px; color: var(--green); font-weight: bold; margin-bottom: 5px; }
-    .launch-btn .desc { font-size: 10px; color: #aaa; }
-    .total-launch-box { background: #000; border: 1px solid var(--border); padding: 15px; border-radius: 10px; margin-top: 15px; text-align: center; }
+    /* --- ВКЛАДКИ В ПРОФИЛЕ --- */
+    .tabs { display: flex; width: 100%; gap: 5px; margin-bottom: 15px; }
+    .tab-btn { flex: 1; padding: 10px 5px; background: #0f2027; border: 1px solid #333; color: #888; border-radius: 10px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+    .tab-btn.active { background: rgba(79, 172, 254, 0.2); border-color: #4facfe; color: #4facfe; }
+    
+    .tab-content { display: none; width: 100%; flex-direction: column; align-items: center; gap: 10px; }
+    .tab-content.active { display: flex; }
 
-    /* ФИНАЛЬНЫЙ ЭКРАН */
-    .final-device-modal { border-color: var(--gold); }
-    .final-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
-    .final-title { font-size: 24px; font-weight: 900; color: #fff; }
-    .final-subtitle { font-size: 11px; color: #aaa; margin-top: 3px; }
-    .final-main-profit { font-size: 36px; font-weight: 900; color: var(--green); margin: 15px 0; text-shadow: 0 0 20px rgba(0,255,136,0.3); }
-    .final-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; }
-    .final-stat-box { background: #000; border: 1px solid var(--border); padding: 8px; border-radius: 8px; }
-    .final-stat-box .label { font-size: 10px; color: #888; margin-bottom: 3px; }
-    .final-stat-box .value { font-size: 14px; font-weight: bold; color: #fff; }
-    .final-bar-container { height: 8px; background: #000; border-radius: 4px; overflow: hidden; display: flex; margin: 10px 0; }
-    .final-bar-seg { height: 100%; }
-    .final-chart-wrapper { background: #000; border: 1px solid var(--border); border-radius: 8px; padding: 10px; height: 120px; margin-bottom: 10px; }
+    .avatar-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 10px; }
+    .avatar-option { position: relative; font-size: 22px; padding: 8px; background: #0f2027; border: 2px solid #333; border-radius: 50%; cursor: pointer; transition: 0.2s; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; }
+    .avatar-option.selected { border-color: #4facfe; background: rgba(79, 172, 254, 0.2); transform: scale(1.1); }
+    .avatar-option.locked { opacity: 0.6; }
+    .avatar-option.locked::after { content: '🔒'; position: absolute; font-size: 12px; bottom: -5px; right: -5px; background: #000; border-radius: 50%; padding: 2px; }
+    .avatar-price { position: absolute; top: -5px; left: -5px; background: #ffd700; color: #000; font-size: 9px; font-weight: bold; padding: 2px 4px; border-radius: 5px; display: none; }
+    .avatar-option.locked .avatar-price { display: block; }
+
+    .settings-input { width: 100%; padding: 10px; margin-bottom: 5px; border-radius: 8px; border: 1px solid #444; background: #0f2027; color: #fff; font-size: 14px; outline: none; }
+    .settings-input:disabled { opacity: 0.5; cursor: not-allowed; }
+    .settings-label { align-self: flex-start; font-size: 11px; color: #888; margin-left: 5px; }
+
+    .achievements-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; width: 100%; }
+    .ach-item { background: #0f2027; border: 1px solid #333; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; opacity: 0.5; filter: grayscale(1); transition: 0.3s; }
+    .ach-item.unlocked { opacity: 1; filter: grayscale(0); border-color: #ffd700; box-shadow: 0 0 10px rgba(255, 215, 0, 0.2); }
+    .ach-icon { font-size: 24px; margin-bottom: 5px; }
+    .ach-name { font-size: 10px; font-weight: bold; color: #ccc; line-height: 1.2; }
+
+    .inventory-grid { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; justify-content: flex-start; }
+    .inv-item { background: #0f2027; border: 1px solid #444; border-radius: 8px; padding: 8px 12px; font-size: 13px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 5px; }
+    .inv-item:active { transform: scale(0.95); }
+    .inv-item.equipped { border-color: #00ff88; box-shadow: 0 0 10px rgba(0, 255, 136, 0.3); background: rgba(0, 255, 136, 0.1); }
+    .inv-item .equip-check { font-size: 12px; color: #00ff88; display: none; }
+    .inv-item.equipped .equip-check { display: block; }
+
+    .shop-item { background: #0f2027; border: 1px solid #333; border-radius: 10px; padding: 15px; width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .shop-info { display: flex; flex-direction: column; text-align: left; }
+    .shop-title { font-weight: bold; font-size: 15px; color: #fff; }
+    .shop-desc { font-size: 11px; color: #888; }
+    .btn-buy { background: #ffd700; color: #000; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 3px; }
+    .btn-buy:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-buy img { width: 14px; height: 14px; }
     
-    /* ДИЗАЙН-СТУДИЯ */
-    .design-screen { position: fixed; inset: 0; background: #060a0f; z-index: 100; display: none; flex-direction: column; }
-    .design-screen.active { display: flex; }
-    .ds-header { height: 60px; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; padding: 0 15px; }
-    .ds-body { flex: 1; display: flex; overflow: hidden; }
-    .ds-left { flex: 1; display: flex; justify-content: center; align-items: center; background: radial-gradient(circle, #101922 0%, #060a0f 100%); flex-direction: column; gap: 20px; }
-    .phone-preview { width: 120px; height: 240px; border: 4px solid #333; border-radius: 20px; background: #111; display: flex; justify-content: center; align-items: center; font-size: 40px; box-shadow: 0 0 50px rgba(79,172,254,0.1); transition: 0.3s; position: relative; }
-    .ds-right { width: 55%; background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; }
-    .ds-step-header { padding: 15px; border-bottom: 1px solid var(--border); }
-    .ds-options { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
-    .ds-opt { background: var(--panel-light); border: 1px solid var(--border); padding: 12px; border-radius: 10px; font-size: 13px; display: flex; justify-content: space-between; cursor: pointer; transition: 0.2s; font-weight: bold; }
-    .ds-opt.locked { opacity: 0.4; filter: grayscale(1); cursor: not-allowed; pointer-events: none; }
-    .ds-footer { padding: 15px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
+    .chances-btn { background: transparent; border: 1px solid #555; color: #aaa; padding: 4px 8px; border-radius: 6px; font-size: 11px; cursor: pointer; width: 100%; margin-bottom: 10px; }
     
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #000; }
-    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    .chances-list { 
+        display: none; 
+        width: 100%; 
+        background: rgba(0, 0, 0, 0.4); 
+        border: 1px solid #444; 
+        border-radius: 8px; 
+        padding: 10px; 
+        margin-bottom: 10px; 
+        font-size: 12px; 
+        text-align: left; 
+    }
+    .chance-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px; border-bottom: 1px dashed #333; }
+    .chance-item:last-child { border-bottom: none; }
+    .chance-item.unlocked { color: #00ff00; }
+    .chance-equip-btn { background: #4facfe; color: #000; border: none; padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; cursor: pointer; margin-left: 10px; display: none; }
+    .chance-item.unlocked .chance-equip-btn { display: block; }
+
+    .daily-bonus-box {
+        width: 100%;
+        background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 215, 0, 0.05));
+        border: 2px dashed #ffd700;
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 15px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.1);
+    }
+    .daily-title { font-size: 14px; font-weight: bold; color: #ffd700; }
+    .daily-timer { font-size: 20px; font-weight: 900; color: #fff; text-shadow: 0 0 10px #ffd700; font-family: monospace; }
+    .daily-btn {
+        background: linear-gradient(90deg, #ffd700, #ff8c00);
+        color: #000;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 900;
+        font-size: 14px;
+        cursor: pointer;
+        width: 100%;
+        box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+        transition: 0.2s;
+        animation: pulseGold 2s infinite;
+    }
+    @keyframes pulseGold { 0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(255, 215, 0, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); } }
+    .daily-btn:active { transform: scale(0.95); }
+
+    .case-modal-content { background: #151b22; padding: 20px; border-radius: 20px; width: 100%; max-width: 500px; border: 2px solid #ffd700; display: flex; flex-direction: column; align-items: center; box-shadow: 0 0 50px rgba(255, 215, 0, 0.2); position: relative; }
+    .case-container {
+        position: relative; width: 100%; height: 100px; background: #0a0f14;
+        border: 2px solid #444; border-radius: 10px; overflow: hidden;
+        margin-bottom: 20px;
+    }
+    .case-strip { display: flex; height: 100%; align-items: center; position: absolute; left: 0; top: 0; }
+    .case-item { width: 80px; height: 80px; margin: 0 5px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; color: #fff; background: #1a2a33; border: 2px solid #333; flex-shrink: 0; position: relative; text-align: center; padding: 2px; transition: transform 0.3s; }
+    .case-item.rarity-4 { border-color: #ff0055; box-shadow: 0 0 15px rgba(255,0,85,0.8), inset 0 0 10px rgba(255,0,85,0.5); animation: glowRed 1s infinite alternate; }
+    @keyframes glowRed { from { box-shadow: 0 0 15px rgba(255,0,85,0.5); } to { box-shadow: 0 0 25px rgba(255,0,85,1); } }
+    
+    .win-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 100; }
+    .win-flash.active { animation: flashAnim 0.8s ease-out; }
+    @keyframes flashAnim { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+    .case-pointer { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 4px; height: 100%; background: #ffeb3b; z-index: 10; box-shadow: 0 0 10px #ffeb3b; }
+    .case-pointer::before { content: '▼'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); color: #ffeb3b; font-size: 12px; }
+
+    .alpha-modal { border-color: #ff0055; box-shadow: 0 0 50px rgba(255, 0, 85, 0.3); }
+    .alpha-title { color: #ff0055; font-size: 26px; text-shadow: 0 0 20px #ff0055; margin-bottom: 10px; }
+    .alpha-text { font-size: 14px; color: #ccc; line-height: 1.5; margin-bottom: 15px; }
+    .alpha-title-box { background: rgba(255,0,85,0.1); padding: 10px; border-radius: 10px; border: 1px solid #ff0055; margin-bottom: 15px; display: flex; flex-direction: column; align-items: center; gap: 5px;}
+    .alpha-title-name { color: #ff0055; font-weight: 900; font-size: 16px; text-transform: uppercase; }
+
+    .anthem-container { text-align: left; font-size: 13px; line-height: 1.6; color: #ddd; background: rgba(0,0,0,0.4); padding: 15px; border-radius: 10px; border-left: 4px solid #ffd700; margin-bottom: 15px; max-height: 350px; overflow-y: auto; width: 100%; scrollbar-width: thin; scrollbar-color: #4facfe #0f2027; }
+    .anthem-container::-webkit-scrollbar { width: 6px; }
+    .anthem-container::-webkit-scrollbar-track { background: #0f2027; border-radius: 3px; }
+    .anthem-container::-webkit-scrollbar-thumb { background: #4facfe; border-radius: 3px; }
+    .anthem-container p { margin-bottom: 12px; }
+    .anthem-container p:last-child { margin-bottom: 0; }
   </style>
 </head>
 <body>
 
-  <!-- ЗАГРУЗКА -->
-  <div id="loading-screen" class="loading-screen">
-    <div class="spinner"></div>
-    <div id="loading-text" style="color:#aaa; font-size:14px;">Загрузка...</div>
-  </div>
-
-  <!-- ИНДИКАТОР СОХРАНЕНИЯ -->
-  <div id="save-indicator" class="save-indicator">☁️ Сохранено</div>
-
-  <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
-  <div class="top-bar" id="top-bar" style="display:none;">
-    <div class="stat-group">
-      <div class="stat money" id="ui-money">$0</div>
-      <div class="stat rp" id="ui-rp">0 RP</div>
-      <div class="stat date" id="ui-date">1 дн. 2007</div>
-      <button class="btn-save" id="btn-manual-save" onclick="manualSave()">☁️ Сохранить</button>
-    </div>
-    <div style="display:flex; gap:10px; align-items:center;">
-      <button class="btn" id="btn-device-type" style="background:var(--purple); color:#fff; font-size:10px; padding:5px 10px;" onclick="toggleDeviceType()">📱 Телефоны</button>
-      <div class="speed-controls">
-        <button class="speed-btn active" onclick="setSpeed(1)">1x</button>
-        <button class="speed-btn" onclick="setSpeed(2)">2x</button>
-        <button class="speed-btn" onclick="setSpeed(3)">3x</button>
-        <button class="speed-btn" onclick="setSpeed(4)">4x</button>
+  <!-- ЭКРАН ВХОДА -->
+  <div id="auth-screen">
+    <div class="auth-box">
+      <h2 id="auth-title">Вход</h2>
+      <div id="auth-error"></div>
+      
+      <input type="text" id="auth-username" class="auth-input" placeholder="Логин" oninput="validateInputs()">
+      <input type="password" id="auth-password" class="auth-input" placeholder="Пароль" oninput="validateInputs()">
+      
+      <div id="validation-rules">
+        <div class="val-item" id="val-login">❌ Логин: 3-20 символов (без пробелов)</div>
+        <div class="val-item" id="val-password">❌ Пароль: от 6 символов (без пробелов)</div>
       </div>
+
+      <button class="btn-auth" id="auth-submit" onclick="submitAuth()">Войти</button>
+      <button class="btn-switch" id="auth-switch" onclick="toggleAuthMode()">Нет аккаунта? Зарегистрироваться</button>
     </div>
   </div>
 
-  <!-- ЭКРАНЫ -->
-  <div class="screen" id="screen-overview">
-    <div class="card">
-      <div class="card-info">
-        <div class="card-title" id="company-display-name">Компания</div>
-        <div class="card-desc">Репутация: <span id="ui-reputation" style="color:var(--gold);">0</span></div>
-      </div>
-    </div>
+  <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+  <div id="main-app" style="display: none; width: 100%; max-width: 500px; flex-direction: column; align-items: center;">
     
-    <div class="team-stats">
-      <div class="team-stat-box">Деньги <span id="ui-money-2" style="color:var(--green);">$0</span></div>
-      <div class="team-stat-box">Всего устройств <span id="ui-devices">0</span></div>
-      <div class="team-stat-box">Продано всего <span id="ui-sold">0</span></div>
-      <div class="team-stat-box">Лучший рейтинг <span id="ui-best-score">0 / 10</span></div>
-    </div>
-    
-    <div class="card" style="flex-direction: column; align-items: stretch;">
-      <div class="card-title" style="margin-bottom: 10px;">Акции компании</div>
-      <canvas id="stock-chart" width="600" height="150" style="width:100%; height:150px; background:#000; border-radius:8px;"></canvas>
-      <div style="display:flex; justify-content:space-between; margin-top:10px; font-size:12px;">
-        <span>Цена: <span id="stock-price" style="color:var(--green);">$0.00</span></span>
-        <button class="btn" onclick="goPublic()" id="btn-ipo">Выйти на IPO</button>
+    <div class="top-nav">
+      <div class="user-profile" onclick="openSettings()">
+        <span class="user-avatar" id="user-avatar-display">😎</span>
+        <div class="user-name-box" id="user-name-display">Игрок</div>
       </div>
-    </div>
-    
-    <div class="card" style="flex-direction: column; align-items: stretch;">
-      <div class="card-title">Банк (Кредиты)</div>
-      <div class="card-desc" style="margin-top:5px;">Доступно: <span id="bank-limit" style="color:var(--gold);">$1 000 000</span></div>
-      <div style="display:flex; gap:5px; margin-top:10px;">
-        <button class="btn btn-purple" style="flex:1;" onclick="takeLoan(6)">6 мес (6%)</button>
-        <button class="btn btn-purple" style="flex:1;" onclick="takeLoan(12)">12 мес (8%)</button>
-        <button class="btn btn-purple" style="flex:1;" onclick="takeLoan(24)">24 мес (12%)</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- НОВЫЙ ЭКРАН: УСТРОЙСТВА -->
-  <div class="screen" id="screen-devices">
-    <div style="display: flex; gap: 10px; height: 100%; flex-direction: column;">
-      <div style="background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; max-height: 35vh; overflow-y: auto;" id="devices-sidebar-list">
-        <!-- Список устройств -->
-      </div>
-      <div id="device-details-panel" style="flex: 1; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; overflow-y: auto;">
-        <div style="text-align: center; color: #666; margin-top: 20px;">Выберите устройство</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="screen" id="screen-empire">
-    <div class="team-stats">
-      <div class="team-stat-box">Аудитория <span id="ui-audience">0</span></div>
-      <div class="team-stat-box">Доход от услуг <span id="ui-services" style="color:var(--green);">$0 / мес</span></div>
-    </div>
-    <div id="empire-list" style="text-align:center; color:#666; padding:20px;">В разработке...</div>
-  </div>
-
-  <div class="screen" id="screen-markets">
-    <div class="card"><div class="card-desc">Расширяйте рынок сбыта. Каждый регион увеличивает продажи.</div></div>
-    <div id="markets-list" style="text-align:center; color:#666; padding:20px;">В разработке...</div>
-  </div>
-
-  <div class="screen" id="screen-office">
-    <div class="office-header">
-      <span id="ui-office-name" style="color:var(--gold); font-weight:900;">Гараж</span>
-      <span id="ui-slots" style="color:#aaa;">0 / 3</span>
-      <span id="ui-comfort" style="color:var(--gold); font-size:10px;">⭐ Комфорт: 0.0</span>
-      <button class="btn" style="padding:6px 10px; font-size:10px; background:var(--purple); color:#fff;" onclick="upgradeOffice()">Улучшить</button>
-    </div>
-    <div style="text-align:center; color:#888; font-size:11px; margin-top:5px;">Тапни по столу, чтобы прикрепить предметы</div>
-    <div class="placed-area" id="placed-area"></div>
-  </div>
-
-  <div class="screen" id="screen-team">
-    <div class="team-stats">
-      <div class="team-stat-box">Мест: <span id="team-slots">0 / 3</span></div>
-      <div class="team-stat-box">Зарплата: <span id="team-salary">$0</span></div>
-      <div class="team-stat-box">Исследования: <span id="team-rp">0 / день</span></div>
-      <div class="team-stat-box">Исправлено багов: <span id="team-bugs">0 / день</span></div>
-    </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <div style="font-weight:900;">Ваша команда</div>
-      <button class="btn btn-gold" style="padding:5px 10px; font-size:10px;" onclick="openHireModal()">Нанять</button>
-    </div>
-    <div id="team-list"></div>
-  </div>
-
-  <div class="screen" id="screen-shop">
-    <div style="display:flex; gap:5px; overflow-x:auto; padding-bottom:10px;" id="shop-tabs">
-      <button class="btn" onclick="switchShopTab('desks')" style="padding:6px 12px; font-size:10px; white-space:nowrap;">Столы</button>
-      <button class="btn" onclick="switchShopTab('chairs')" style="padding:6px 12px; font-size:10px; background:#333; white-space:nowrap;">Стулья</button>
-      <button class="btn" onclick="switchShopTab('pcs')" style="padding:6px 12px; font-size:10px; background:#333; white-space:nowrap;">Компьютеры</button>
-      <button class="btn" onclick="switchShopTab('lab')" style="padding:6px 12px; font-size:10px; background:#333; white-space:nowrap;">Лаборатория</button>
-      <button class="btn" onclick="switchShopTab('rest')" style="padding:6px 12px; font-size:10px; background:#333; white-space:nowrap;">Зона отдыха</button>
-      <button class="btn" onclick="switchShopTab('plants')" style="padding:6px 12px; font-size:10px; background:#333; white-space:nowrap;">Растения</button>
-      <button class="btn" onclick="switchShopTab('lighting')" style="padding:6px 12px; font-size:10px; background:#333; white-space:nowrap;">Освещение</button>
-      <button class="btn" onclick="switchShopTab('decor')" style="padding:6px 12px; font-size:10px; background:#333; white-space:nowrap;">Украшения</button>
-    </div>
-    <div id="shop-list" style="display:flex; gap:10px; overflow-x:auto; padding-bottom:10px;"></div>
-  </div>
-
-  <div class="screen" id="screen-research">
-    <div class="research-layout">
-      <div class="research-sidebar">
-        <div style="color:var(--purple); font-size:20px; font-weight:900;" id="ui-rp-sidebar">0</div>
-        <div style="font-size:11px; color:#aaa; margin-bottom:10px;">Очков исследования</div>
-        <div style="font-size:11px; color:#fff; margin-bottom:5px;">Изучено технологий</div>
-        <div style="background:#000; height:8px; border-radius:4px; overflow:hidden;">
-          <div style="background:var(--blue); height:100%; width:0%;" id="ui-research-progress"></div>
+      
+      <div class="wallet-area">
+        <div class="wallet">
+          <img src="memcoin.png" alt="coin" onerror="this.style.display='none'">
+          <span id="global-coins-display">0</span>
         </div>
-      </div>
-      <div class="research-canvas-wrapper" id="research-wrapper">
-        <canvas id="tree-canvas"></canvas>
+        <div class="btn-info" onclick="openLeaderboard()" style="font-size: 16px;">🏆</div>
+        <button onclick="logout()" style="background: rgba(255, 0, 85, 0.15); border: 1px solid #ff0055; color: #ff0055; border-radius: 10px; padding: 6px 10px; font-size: 11px; font-weight: bold; cursor: pointer; margin-left: 5px;">Выйти</button>
       </div>
     </div>
-  </div>
 
-  <div class="screen" id="screen-news"><div id="news-list" style="text-align:center; color:#666; padding:20px;">Новостей нет</div></div>
+    <div class="site-title">Site Of Cool</div>
+    <div class="alpha-badge">🚧 Альфа-тест 🚧</div>
 
-  <!-- НИЖНЕЕ МЕНЮ -->
-  <div class="bottom-nav" id="bottom-nav" style="display:none;">
-    <button class="nav-btn active" onclick="switchTab('overview')"><div class="icon">🏢</div>Компания</button>
-    <button class="nav-btn" onclick="switchTab('devices')"><div class="icon">📱</div>Устройства</button>
-    <button class="nav-btn" onclick="switchTab('empire')"><div class="icon">🏭</div>Империя</button>
-    <button class="nav-btn" onclick="switchTab('markets')"><div class="icon">🌍</div>Рынки</button>
-    <button class="nav-btn" onclick="switchTab('office')"><div class="icon">💻</div>Офис</button>
-    <button class="nav-btn" onclick="switchTab('team')"><div class="icon">👥</div>Команда</button>
-    <button class="nav-btn" onclick="switchTab('shop')"><div class="icon">🛠️</div>Построить</button>
-    <button class="nav-btn" onclick="openDesignStudio()"><div class="icon">🎨</div>Дизайн</button>
-    <button class="nav-btn" onclick="switchTab('research')"><div class="icon">🔬</div>Наука</button>
-  </div>
-
-  <!-- МОДАЛКИ -->
-  <div class="modal-overlay" id="modal-hire">
-    <div class="modal-content">
-      <div class="modal-title" style="font-size:18px; color:var(--gold); margin-bottom:15px; text-align:center;">Найм сотрудников</div>
-      <div style="display:flex; gap:10px; margin-bottom:15px;">
-        <button class="btn" style="flex:1; background:var(--blue);" onclick="generateCandidates('researcher')">Исследователь</button>
-        <button class="btn" style="flex:1; background:var(--red);" onclick="generateCandidates('fixer')">Исправитель</button>
-      </div>
-      <div id="hire-candidates-list"></div>
-      <button class="btn" style="width:100%; margin-top:15px; background:#333; color:#fff;" onclick="closeModal('modal-hire')">Закрыть</button>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="modal-create-os">
-    <div class="modal-content">
-      <div class="modal-title" style="font-size:18px; color:var(--gold); margin-bottom:15px; text-align:center;">Создание ОС</div>
-      <input type="text" id="os-name-input" value="MyOS" style="width:100%; padding:12px; background:var(--panel-light); border:1px solid var(--border); border-radius:8px; color:#fff; font-size:16px; font-weight:bold; outline:none; margin-bottom:15px;">
-      <button class="btn btn-gold" style="width:100%; padding:12px;" onclick="createCustomOS()">Создать</button>
-    </div>
-  </div>
-
-  <!-- МОДАЛКА ЗАПУСКА -->
-  <div class="modal-overlay" id="modal-launch">
-    <div class="modal-content launch-modal">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <div class="launch-header" id="launch-device-name">Новый телефон</div>
-        <button class="btn" style="background:#333; color:#fff;" onclick="cancelLaunch()">Отмена</button>
-      </div>
-      <div style="display:flex; gap:15px; margin-bottom:15px;">
-        <div style="font-size:50px; text-align:center; width:80px; height:120px; background:#111; border:2px solid var(--blue); border-radius:15px; display:flex; align-items:center; justify-content:center;">📱</div>
-        <div style="flex:1;">
-          <div style="font-size:13px; color:#fff; font-weight:bold; margin-bottom:5px;">Цена: <span style="color:var(--green);" id="launch-price">$0</span> • С/С: <span style="color:var(--red);" id="launch-cost">$0</span></div>
-          <div style="font-size:11px; color:var(--gold); margin-bottom:5px;">Маржа: <span id="launch-margin">$0</span></div>
+    <div class="container">
+      <!-- ТОП БАННЕР -->
+      <div class="banner banner-top" onclick="openModal('roblox.html', 'Роблокс-Биржа', '📈', 'Покупай акции игр, следи за графиком онлайна и зарабатывай миллионы. Лови моменты Хайпа и Пика популярности!', '10.11.2026')">
+        <div class="banner-info">
+          <div class="banner-badge">👑 ТОП ИГРА 👑</div>
+          <div class="banner-title">Роблокс-Биржа</div>
+          <div class="banner-desc" id="banner-capital">Загрузка капитала...</div>
         </div>
+        <div class="banner-icon-box"><div class="banner-icon">📈</div></div>
       </div>
-      <div style="font-size:14px; font-weight:bold; color:#fff; margin-bottom:10px;">1. Маркетинг</div>
-      <div class="launch-grid" id="launch-marketing-options"></div>
-      <div style="font-size:14px; font-weight:bold; color:#fff; margin-top:15px; margin-bottom:10px;">2. Прогноз</div>
-      <div style="background:#000; padding:10px; border-radius:8px; border:1px solid var(--border);">
-        <div style="font-size:12px; color:#aaa;">Спрос (1-я неделя):</div>
-        <div style="font-size:18px; font-weight:bold; color:var(--green);" id="launch-demand">0</div>
+
+      <!-- НОВИНКА -->
+      <div class="banner banner-new" onclick="openModal('court.html', 'Мемный Суд', '⚖️', 'Верши правосудие над мемными персонажами. Выноси приговоры, зарабатывай монеты и отправляй Жабу в космос!', '11.11.2026')">
+        <div class="banner-info">
+          <div class="banner-badge">🔥 НОВИНКА 🔥</div>
+          <div class="banner-title">Мемный Суд</div>
+          <div class="banner-desc">Сверши правосудие над мемами.</div>
+        </div>
+        <div class="banner-icon-box"><div class="banner-icon">⚖️</div></div>
       </div>
-      <div class="total-launch-box">
-        <div style="font-size:12px; color:#aaa;">Итого (производство + реклама)</div>
-        <div style="font-size:24px; font-weight:900; color:var(--gold);" id="launch-total-cost">$0</div>
+
+      <!-- СЕТКА -->
+      <div class="games-list">
+        <div class="game-card" onclick="openModal('cards.html', 'Битва Мемов', '🃏', 'Атмосферная карточная игра за столом. Используй мемные карты, накладывай стан (ДПС) и уничтожь ботов!', '10.11.2026')"><div class="icon-box"><div class="game-icon">🃏</div></div><div class="game-title">Битва Мемов</div><div class="game-desc">Карточная игра за столом.</div></div>
+        <div class="game-card" onclick="openModal('gravity.html', 'Гравитация', '🌌🪐', 'Создавай планеты тапами, сталкивай их, сливай в огромные шары и превращай в черные дыры с магнитом и режимом хаоса.', '08.11.2026')"><div class="icon-box"><div class="game-icon">🌌🪐</div></div><div class="game-title">Гравитация</div><div class="game-desc">Создавай планеты и черные дыры.</div></div>
+        <div class="game-card" onclick="openModal('universe.html', 'Управление Вселенной', '🌌🎛️', 'Полный контроль над миром: квадратные коты, метеориты, НЛО, смена времени суток и режим наблюдателя.', '05.11.2026')"><div class="icon-box"><div class="game-icon">🌌🎛️</div></div><div class="game-title">Вселенная</div><div class="game-desc">Квадратные коты и хаос.</div></div>
+        <div class="game-card" onclick="openModal('apocalypse.html', 'Кнопка Апокалипсиса', '💣💥', 'Уничтожь 8 миллиардов человек на планете. Тапай по кнопке, покупай улучшения за осколки и запускай автокликер.', '02.11.2026')"><div class="icon-box"><div class="game-icon">💣💥</div></div><div class="game-title">Апокалипсис</div><div class="game-desc">Уничтожь 8 миллиардов человек.</div></div>
+        <div class="game-card" onclick="openModal('index.html', 'Напиток-Миллионера', '🤑🍹', 'Сгенерируй случайный коктейль, который пахнет деньгами. Чем больше пьешь, тем абсурднее становится цена!', '01.11.2026')"><div class="icon-box"><div class="game-icon">🤑🍹</div></div><div class="game-title">Напиток</div><div class="game-desc">Генератор дорогих лимонадов.</div></div>
+        <div class="game-card" onclick="openModal('button.html', 'Опасная кнопка', '😈🔴', 'Классическая кнопка-ловушка. Она убегает, меняет цвета и всячески издевается над тобой. Сможешь нажать 15 раз?', '28.10.2026')"><div class="icon-box"><div class="game-icon">😈🔴</div></div><div class="game-title">Кнопка</div><div class="game-desc">То, что нельзя нажимать.</div></div>
+        <div class="game-card" onclick="openModal('excuse.html', 'Генератор Отмазок', '🗣️📜', 'Железобетонные причины, почему ты опоздал на работу, не сделал домашку или забил на встречу с друзьями.', '20.10.2026')"><div class="icon-box"><div class="game-icon">🗣️📜</div></div><div class="game-title">Отмазки</div><div class="game-desc">Железобетонные причины.</div></div>
       </div>
-      <div style="display:flex; gap:10px; margin-top:15px;">
-        <button class="btn" style="flex:1; background:#333; color:#fff;" onclick="cancelLaunch()">Ещё нет</button>
-        <button class="btn" style="flex:2; background:var(--green); color:#000; font-size:16px;" onclick="startProduction()">🚀 Запуск!</button>
+      
+      <!-- ФУТЕР СО СТРЕЛОЧКАМИ -->
+      <div class="footer" onclick="openAbout()">
+        <span class="arrow-anim arrow-left">↘</span>
+        <span class="footer-text">Создано с любовью и котами 🐈</span>
+        <span class="arrow-anim arrow-right">↙</span>
       </div>
     </div>
   </div>
 
-  <!-- МОДАЛКА ФИНАЛА -->
-  <div class="modal-overlay" id="modal-device-final">
-    <div class="modal-content final-device-modal">
-      <div class="final-header">
-        <div>
-          <div style="font-size:10px; color:#aaa;">Продажи завершены</div>
-          <div class="final-title" id="fd-name">Телефон</div>
-          <div class="final-subtitle" id="fd-subtitle">Тип • Недель</div>
-        </div>
-        <button class="btn btn-gold" style="font-size:10px; padding:5px 10px;" onclick="closeModal('modal-device-final')">✖</button>
-      </div>
-      <div style="display:flex; gap:15px;">
-        <div style="font-size:60px; text-align:center; min-width:80px; display:flex; align-items:center; justify-content:center;" id="fd-icon">📱</div>
-        <div style="flex:1;">
-          <div style="font-size:11px; color:#aaa;">Общая прибыль</div>
-          <div class="final-main-profit" id="fd-profit">$0</div>
-          <div class="final-stats-grid">
-            <div class="final-stat-box"><div class="label">Продано</div><div class="value" id="fd-sold">0</div></div>
-            <div class="final-stat-box"><div class="label">Доходы</div><div class="value" id="fd-income">$0</div></div>
-            <div class="final-stat-box"><div class="label">Лучшая неделя</div><div class="value" id="fd-best-week">0</div></div>
-            <div class="final-stat-box"><div class="label">Непроданные</div><div class="value" id="fd-unsold">0</div></div>
-          </div>
-        </div>
-      </div>
-      <div style="font-size:11px; color:#aaa; margin-top:15px;">Куда ушли деньги:</div>
-      <div class="final-bar-container" id="fd-money-bar"></div>
-      <div style="display:flex; flex-wrap:wrap; gap:10px; font-size:10px; color:#ccc; margin-bottom:15px;" id="fd-money-legend"></div>
-      <div style="font-size:11px; color:#aaa; margin-bottom:5px;">График продаж:</div>
-      <div class="final-chart-wrapper"><canvas id="fd-chart" width="400" height="100" style="width:100%; height:100%;"></canvas></div>
-      <div style="font-size:10px; color:var(--orange); text-align:center; margin-bottom:15px;" id="fd-discount-text"></div>
-      <div style="display:flex; gap:10px;">
-        <button class="btn" style="flex:1; background:var(--purple); color:#fff; font-size:11px;" onclick="developSuccessor()">Преемник</button>
-        <button class="btn" style="flex:1; background:var(--green); color:#000; font-weight:bold;" onclick="closeModal('modal-device-final')">Продолжить</button>
-      </div>
+  <!-- ПЛАВАЮЩАЯ КНОПКА МАГАЗИНА -->
+  <button class="floating-shop-btn" onclick="openShop()">
+    <span>🛒</span> Магазин
+  </button>
+
+  <!-- МОДАЛКА ИГРЫ -->
+  <div class="modal-overlay" id="game-modal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-icon-box" style="font-size: 45px;" id="modal-icon">🎮</div>
+      <div class="modal-title" id="modal-title">Название</div>
+      <div class="modal-desc" id="modal-desc" style="color:#aaa; font-size:13px;">Описание...</div>
+      <button class="btn-play" id="modal-btn-play">Играть 🚀</button>
+      <button class="btn-close-modal" onclick="closeModal(event)">Закрыть</button>
     </div>
   </div>
 
-  <!-- ДИЗАЙН-СТУДИЯ -->
-  <div class="design-screen" id="design-screen">
-    <div class="ds-header">
-      <div style="font-weight:900; font-size:16px; color:var(--blue);">Студия Дизайна</div>
-      <button class="btn" style="background:#444; color:#fff;" onclick="closeDesignStudio()">В офис</button>
-    </div>
-    <div class="ds-body">
-      <div class="ds-left">
-        <div class="phone-preview" id="ds-phone-preview">
-          <div class="phone-notch" style="position:absolute; top:0; width:40px; height:15px; background:#333; border-bottom-left-radius:10px; border-bottom-right-radius:10px;"></div>
-          📱
-        </div>
-        <div id="ds-phone-name" style="font-weight:900; color:#fff; text-align:center;">Новый телефон</div>
-        <div id="ds-est-price" style="font-size:12px; color:var(--gold);">Себестоимость: $0</div>
+  <!-- МОДАЛКА ПРОФИЛЯ -->
+  <div class="modal-overlay" id="settings-modal" onclick="closeSettings(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-title" style="margin-bottom: 15px;">👤 Личный кабинет</div>
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-btn-profile" onclick="switchTab('profile')">⚙️ Профиль</button>
+        <button class="tab-btn" id="tab-btn-achievements" onclick="switchTab('achievements')">🏆 Ачивки</button>
+        <button class="tab-btn" id="tab-btn-inventory" onclick="switchTab('inventory')">🎒 Инвентарь</button>
       </div>
-      <div class="ds-right">
-        <div class="ds-step-header">
-          <div class="ds-step-title" id="ds-title">Шаг 1</div>
-          <div class="ds-step-info" id="ds-step-info">1 из 8</div>
-        </div>
-        <div class="ds-options" id="ds-options"></div>
-        <div class="ds-footer">
-          <button class="btn" style="background:#333; color:#fff; flex:1;" onclick="prevDesignStep()">Назад</button>
-          <button class="btn" style="background:var(--blue); color:#000; flex:2;" onclick="skipDesignStep()">Пропустить шаг</button>
-        </div>
+      <div class="tab-content active" id="tab-content-profile">
+        <div class="settings-label">Аватарки (20 🪙 за новую):</div>
+        <div class="avatar-grid" id="avatar-grid"></div>
+        <div class="settings-label">Логин (навсегда):</div>
+        <input type="text" id="settings-username" class="settings-input" disabled>
+        <div class="settings-label">Имя:</div>
+        <input type="text" id="settings-name" class="settings-input" maxlength="20">
+        <div class="settings-label">Старый пароль:</div>
+        <input type="password" id="settings-old-password" class="settings-input">
+        <div class="settings-label">Новый пароль:</div>
+        <input type="password" id="settings-new-password" class="settings-input">
+        <button class="btn-play" style="margin-top: 10px;" onclick="saveProfile()">Сохранить</button>
       </div>
+      <div class="tab-content" id="tab-content-achievements">
+        <div class="achievements-grid" id="achievements-grid"></div>
+      </div>
+      <!-- НОВАЯ ВКЛАДКА: ИНВЕНТАРЬ -->
+      <div class="tab-content" id="tab-content-inventory">
+        <div class="settings-label" style="margin-top: 5px;">👑 Твои титулы:</div>
+        <div class="inventory-grid" id="inv-titles"></div>
+        
+        <div class="settings-label" style="margin-top: 15px;">🎨 Твои цвета:</div>
+        <div class="inventory-grid" id="inv-colors"></div>
+        
+        <div class="settings-label" style="margin-top: 15px;">✨ Твои стили:</div>
+        <div class="inventory-grid" id="inv-styles"></div>
+      </div>
+      <button class="btn-close-modal" onclick="closeSettings(event)" style="margin-top: 15px;">Закрыть</button>
     </div>
   </div>
 
-  <canvas id="confetti-canvas" style="position:fixed; inset:0; pointer-events:none; z-index:999;"></canvas>
-  <div class="toast" id="toast">Уведомление</div>
+  <!-- МОДАЛКА МАГАЗИНА -->
+  <div class="modal-overlay" id="shop-modal" onclick="closeShop(event)">
+    <div class="modal-content" onclick="event.stopPropagation()" style="border-color: #8E2DE2;">
+      
+      <div class="modal-title" style="color: #b06ef7; margin-bottom: 15px;">🛒 Магазин Титулов</div>
+      
+      <div class="daily-bonus-box" id="daily-bonus-box">
+        <div class="daily-title">🎁 Ежедневный бонус</div>
+        <div class="daily-timer" id="daily-timer">00:00:00</div>
+        <button class="daily-btn" id="daily-btn" onclick="claimDaily()">Забрать 10 🪙</button>
+      </div>
+
+      <div style="background: rgba(0,0,0,0.4); width: 100%; padding: 10px; border-radius: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+          <div style="font-size: 12px; color: #aaa;">Текущий титул:</div>
+          <div id="current-title-display" style="font-size: 16px; font-weight: bold; color: #fff;">Нет</div>
+      </div>
+
+      <div class="shop-item">
+        <div class="shop-info"><span class="shop-title">🎲 Имя</span><span class="shop-desc">Случайный титул</span></div>
+        <button class="btn-buy" onclick="rollTitle('name', event)">35 <img src="memcoin.png" onerror="this.style.display='none'"></button>
+      </div>
+      <button class="chances-btn" onclick="toggleChances('name', event)">Показать шансы ▼</button>
+      <div class="chances-list" id="chances-name"></div>
+
+      <div class="shop-item">
+        <div class="shop-info"><span class="shop-title">🎨 Цвет</span><span class="shop-desc">Краска для титула</span></div>
+        <button class="btn-buy" onclick="rollTitle('color', event)">35 <img src="memcoin.png" onerror="this.style.display='none'"></button>
+      </div>
+      <button class="chances-btn" onclick="toggleChances('color', event)">Показать шансы ▼</button>
+      <div class="chances-list" id="chances-color"></div>
+
+      <div class="shop-item">
+        <div class="shop-info"><span class="shop-title">✨ Стиль</span><span class="shop-desc">Шрифт титула</span></div>
+        <button class="btn-buy" onclick="rollTitle('style', event)">35 <img src="memcoin.png" onerror="this.style.display='none'"></button>
+      </div>
+      <button class="chances-btn" onclick="toggleChances('style', event)">Показать шансы ▼</button>
+      <div class="chances-list" id="chances-style"></div>
+
+      <button class="btn-close-modal" onclick="closeShop(event)" style="margin-top: 15px;">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА КЕЙСА -->
+  <div class="modal-overlay" id="case-modal" onclick="closeCaseModal(event)">
+    <div class="case-modal-content" onclick="event.stopPropagation()">
+      <div class="win-flash" id="win-flash"></div>
+      <div class="modal-title" id="case-title" style="color: #ffd700; margin-bottom: 15px; font-size: 18px;">Крутим...</div>
+      <div class="case-container" id="case-container">
+          <div class="case-pointer"></div>
+          <div class="case-strip" id="case-strip"></div>
+      </div>
+      <div id="roll-result" style="display: none; text-align: center; width: 100%;">
+        <div style="font-size: 14px; margin-bottom: 5px; color: #aaa;">Ты выбил:</div>
+        <div id="roll-result-text" style="font-size: 22px; font-weight: bold; margin-bottom: 15px;"></div>
+        <button class="btn-play" onclick="closeCaseModal()">Забрать</button>
+      </div>
+      <button class="btn-close-modal" onclick="closeCaseModal()" style="margin-top: 15px;">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ЛИДЕРОВ -->
+  <div class="modal-overlay" id="leaderboard-modal" onclick="closeLeaderboard(event)">
+    <div class="modal-content" onclick="event.stopPropagation()" style="border-color: #ffd700;">
+      <div class="modal-title" style="color: #ffd700; margin-bottom: 15px;">🏆 Топ Игроков</div>
+      <div id="leaderboard-list" style="width: 100%; display: flex; flex-direction: column; gap: 8px;">
+        <p style="text-align: center; color: #888;">Загрузка...</p>
+      </div>
+      <div style="margin-top: 15px; font-size: 12px; color: #888; text-align: center;">
+        Обновление через: <span id="leaderboard-timer" style="color: #4facfe; font-weight: bold;">15:00</span>
+      </div>
+      <button class="btn-close-modal" onclick="closeLeaderboard(event)" style="margin-top: 15px;">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА АЛЬФА-ТЕСТА -->
+  <div class="modal-overlay active" id="alpha-modal">
+    <div class="modal-content alpha-modal">
+      <div class="alpha-title">🚧 АЛЬФА-ТЕСТ 🚧</div>
+      <div class="alpha-text">
+        Добро пожаловать в ранний доступ!<br>Сайт находится в активной разработке.<br>Возможны <b>баги, вылеты и перезагрузки</b>. Мы всё чиним! 🛠️
+      </div>
+      <div class="alpha-title-box">
+        <div style="font-size: 12px; color: #aaa;">Ты получаешь титул:</div>
+        <div class="alpha-title-name">🧪 Альфа-тестер</div>
+      </div>
+      <button class="btn-play" style="background: #ff0055; color: #fff;" onclick="closeAlphaModal()">Я понял, погнали!</button>
+    </div>
+  </div>
+
+  <!-- УВЕДОМЛЕНИЕ О ТИТУЛЕ -->
+  <div class="modal-overlay" id="ach-notification-modal" onclick="document.getElementById('ach-notification-modal').classList.remove('active')">
+    <div class="modal-content" style="border-color: #ffd700; box-shadow: 0 0 50px rgba(255,215,0,0.3);" onclick="event.stopPropagation()">
+      <div style="font-size: 50px; margin-bottom: 10px;">🏅</div>
+      <div class="modal-title" style="color: #ffd700;">Новый титул!</div>
+      <div style="font-size: 14px; color: #ccc; margin-bottom: 15px;">Ты получаешь титул:</div>
+      <div style="background: rgba(255,215,0,0.1); padding: 10px 20px; border-radius: 10px; border: 1px solid #ffd700; font-size: 20px; font-weight: bold; color: #ffd700; margin-bottom: 20px;">
+        🧪 Альфа-тестер
+      </div>
+      <button class="btn-play" onclick="document.getElementById('ach-notification-modal').classList.remove('active')">Круто!</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА "О ПРОЕКТЕ" -->
+  <div class="modal-overlay" id="about-modal" onclick="closeAbout(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-title" style="margin-bottom: 15px;">🚀 SiteOfCool 🚀</div>
+      
+      <div class="anthem-container">
+        <p><b>🎵 Гимн Наших Проектов</b></p>
+        <p>— Скажи-ка, дядя, ведь недаром<br>Тот сервер, что горел пожаром,<br>Был отдан дяде моему?<br>Ведь были ж схватки боевые,<br>Да, говорят, еще какие!<br>Недаром помнит весь наш сайт<br>Про день Бэкенда сего!</p>
+        <p>— Да, были люди в наше время,<br>Не то, что нынешнее племя:<br>Могучие кодеры — не вы!<br>Плохая им досталась доля:<br>Немногие вернулись с поля...<br>Не будь на то Господня воля,<br><span style="color:#ff0055; font-weight:bold;">Не отдали б порта 27490!</span></p>
+        <p>Мы долго молча отступали,<br>Досадно было, бага ждали,<br>Ворчали старики:<br>«Что ж мы? На зимние квартиры?<br>Не смеют, что ли, командиры<br>Свои скрипты зашить на швы<br>Нам заменили? Уж не мы ли<br>Вставили &lt;script&gt; не в те места?»</p>
+        <p>И вот нашли большое поле:<br>Есть разгуляться где на воле!<br>Построили наш апп-массив.<br>База данных в темной ночи,<br>И трижды прерванный наш fetch,<br>И JWT-ключи.</p>
+        <p>Забил заряд наш сервер чинно,<br>Вложил в index.js старинный<br>Свой новый пароль.<br>И вот на поле грозной сечи<br>Ночная пала тень.<br>Прилег вздремнуть я у лафета,<br>И слышно было до рассвета,<br>Как ликовал наш интерфейс.</p>
+        <p>Слились в протяжный вой<br>Ошибки 500, 403, 404,<br>И не было конца им,<br>И отклик дан,<br>И шестьсот секунд длился бой!</p>
+        <p>Вам не видать таких багов!<br>Как мы боролись с переменной,<br>И БД, и JWT молчали,<br>Как будто в страшной пустоте.<br>Я сам порой терялся в коде,<br>И скобки падали в блокноте,<br>И крестик красный в DevTools<br>Сводил меня с ума, но я держался!</p>
+        <p>Ну ж был денек! Сквозь дым летучий<br>Ошибки двигались, как тучи,<br>А мы их давили в мобильном!<br>И всё носилось предо мной:<br>Гранит БД, порт 27490,<br>Работы тяжкой вдохновенье,<br>Терпенье, нервы, труд ночной.</p>
+        <p>И молвил он, сверкнув очами:<br>«Ребята! Не порт ль за нами?<br>Умремте ж под портом,<br>Как наши братья умирали!»<br>И умереть мы обещали,<br>И клятву верности сдержали<br>Мы в Серверный бой.</p>
+        <p>Тогда считать мы стали раны,<br>Товарищей считать...<br>Да, были люди в наше время,<br>Могучие кодеры — не вы.<br>Плохая им досталась доля,<br>Немногие вернулись с поля,<br>Не будь на то Господня воля,<br>Не отдали б порта 27490!</p>
+        <p>И вот на месте бурной сечи,<br>Где мы ломали руки, плечи,<br>Стоит теперь сервер живой.<br>Он, как и мы, не унывает,<br>И не забудет нас, кодеров,<br>Кто свой index.js писал,<br>Кто ради багов умирал!</p>
+      </div>
+
+      <div style="text-align: center; width: 100%; font-size: 12px; color: #666; margin-top: 5px;">
+        <p>© 2026 SiteOfCool. Все права защищены.</p>
+        <p style="margin-top: 8px;">📧 Почта поддержки: <a href="mailto:chesssupport.lord@gmail.com" style="color: #4facfe; text-decoration: none;">chesssupport.lord@gmail.com</a></p>
+      </div>
+      <button class="btn-close-modal" onclick="closeAbout()" style="margin-top: 15px;">Закрыть</button>
+    </div>
+  </div>
 
   <script>
-        // ==========================================
-    // 1. КОНСТАНТЫ И НАСТРОЙКИ СЕРВЕРА
-    // ==========================================
-    
-    const WORKER_URL = 'https://solitary-math-e969.potapivan1999.workers.dev';
-    const WAIFLY_SERVER = 'http://node.waifly.com:27490/api';
-    const API_URL = `${WORKER_URL}/?url=${WAIFLY_SERVER}`;
-    const GAME_ID = 'tech_empire';
-    const TOKEN = localStorage.getItem('auth_token');
+  // --- 1. НАСТРОЙКИ ПОДКЛЮЧЕНИЯ К СЕРВЕРУ ---
+const WORKER_URL = 'https://solitary-math-e969.potapivan1999.workers.dev';
+const WAIFLY_SERVER = 'http://node.waifly.com:27490/api';
+const API_URL = `${WORKER_URL}/?url=${WAIFLY_SERVER}`;
 
-    const SAVE_CONFIG = {
-      AUTO_INTERVAL: 20 * 60 * 1000,      
-      MANUAL_COOLDOWN: 30 * 60 * 1000,    
-      EMERGENCY_THROTTLE: 30 * 1000,      
-    };
-    
-    const OFFICES = [
-      { name: "Гараж", slots: 3, cost: 0 },
-      { name: "Офис", slots: 6, cost: 500000 },
-      { name: "Бизнес-Центр", slots: 12, cost: 2000000 },
-      { name: "Мега-Кампус", slots: 40, cost: 15000000 }
-    ];
-  
-    const NAMES = ["Hollow", "fady668709", "donechaa228", "Deadmanfatwhale", "IShowSpeed", "Bambam", "WINTAX270", "zakoli_4637", "Barsik_Dev", "Cat_Lover", "Neo_Dev", "AlphaTester", "SigmaCoder", "MegaMind"];
-    
-    let state = {
-      money: 200000, rp: 0, year: 2007, day: 1, speed: 1, officeLvl: 0,
-      companyName: "Team of Red",
-      workstations: [], selectedDeskId: null,
-      interior: [], 
-      research: {}, 
-      customOSNames: {}, 
-      employees: [],
-      releasedPhones: [], 
-      news: [],
-      reputation: 0,
-      isPublic: false,
-      stockPrice: 0,
-      stockHistory: [],
-      loan: { amount: 0, monthsLeft: 0, interest: 0 },
-      empire: { services: [], servicesIncome: 0, audience: 0 },
-      markets: ['na'],
-      activeDevelopment: null,
-      lastSaveTs: 0,
-      lastManualSaveTs: 0
-    };
+let token = localStorage.getItem('auth_token');
+let currentUsername = localStorage.getItem('auth_username');
+let isRegisterMode = false;
+let currentGameUrl = '';
 
-    const TECH_BRANCHES = [
-      { id: 'screen', name: 'Экран', color: '#4facfe' },
-      { id: 'camera', name: 'Камера', color: '#ff8c00' },
-      { id: 'cpu', name: 'Чипы', color: '#ff0055' },
-      { id: 'memory', name: 'Память', color: '#8E2DE2' },
-      { id: 'battery', name: 'Аккумулятор', color: '#00ff88' },
-      { id: 'network', name: 'Сеть', color: '#ffd700' },
-      { id: 'os', name: 'ОС', color: '#ff00ff' },
-      { id: 'ports', name: 'Порты', color: '#00ffff' },
-      { id: 'body', name: 'Материал', color: '#a52a2a' },
-      { id: 'design', name: 'Дизайн', color: '#ffa500' },
-      { id: 'features', name: 'Функции', color: '#7fffd4' }
-    ];
+let userCoins = 0;
+let userUnlockedAvatars = ['😎'];
+let userAchievements = [];
+let selectedAvatar = '😎';
+let userTitles = [];
+let userColors = ['#ffffff'];
+let userStyles = ['normal'];
+let currentTitle = '';
+let currentColor = '#ffffff';
+let currentStyle = 'normal';
+let canClaimDaily = false;
+let lastDailyClaim = null;
 
-    let RESEARCH_TREE = [];
-    let currentDeviceMode = 'phone';
-    let gameLoopInterval = null;
-    let isBadgeHidden = false; // Флаг скрытия плашки
-    let selectedDeviceId = null; // Для раздела "Устройства"
+const ALL_AVATARS = ['😎', '🐸', '🐱', '👽', '🤖', '👑', '🗿', '🦄', '🐶', '🦊', '🐼', '💀', '👾', '🐺', '🦁', '🐯'];
 
-    // ==========================================
-    // 2. СИСТЕМА СОХРАНЕНИЙ
-    // ==========================================
-    
-    async function loadGameFromServer() {
-      showLoading('Загрузка...');
-      try {
-        const res = await fetch(`${API_URL}/game/load/${GAME_ID}`, {
-          headers: { 'Authorization': `Bearer ${TOKEN}` }
-        });
-        if (!res.ok) throw new Error('Ошибка');
-        const data = await res.json();
-        if (data && Object.keys(data).length > 0) {
-          state = { ...state, ...data };
-          if (data.research) {
-            RESEARCH_TREE.forEach(t => { if (data.research[t.id]) t.unlocked = true; });
-          }
-        } else {
-          checkLocalMigration();
-        }
-      } catch(e) {
-        console.error(e);
-        showToast('Ошибка сервера. Локальная игра.', 'red');
-        checkLocalMigration();
-      }
+const ACHIEVEMENTS_LIST = [
+    { id: 'first_game', icon: '🕹️', name: 'Мультигеймер', desc: 'Зайти в 5 разных игр', reward: 20 },
+    { id: 'daily_7', icon: '📅', name: 'Верный фанат', desc: 'Забрать бонус 7 дней подряд', reward: 50 },
+    { id: 'roblox_million', icon: '💼', name: 'Уолл-Стрит', desc: 'Заработать 1 млн на Бирже', reward: 20 },
+    { id: 'court_space', icon: '🔨', name: 'Строгий судья', desc: 'Отправить 10 мемов в космос', reward: 30 },
+    { id: 'clicker_10k', icon: '🖱️', name: 'Мастер клика', desc: '10 000 кликов в Апокалипсисе', reward: 20 },
+    { id: 'cats_100k', icon: '🐱', name: 'Кошатник', desc: 'Вызвать 100 000 котиков', reward: 50 },
+    { id: 'first_click', icon: '👆', name: 'Первый шаг', desc: 'Сделать первый клик в любой игре', reward: 10 },
+    { id: 'create_game', icon: '🛠️', name: 'Создатель', desc: 'Создать свою игру на Бирже', reward: 30 },
+    { id: 'cards_first_win', icon: '🃏', name: 'Первая кровь', desc: 'Выиграть первый матч в Битве Мемов', reward: 5 },
+    { id: 'cards_streak_3', icon: '🔥', name: 'Трилогия', desc: '3 победы подряд в Битве Мемов', reward: 10 },
+    { id: 'cards_streak_5', icon: '💀', name: 'Неудержимый', desc: '5 побед подряд в Битве Мемов', reward: 15 }
+];
+
+const ALL_ITEMS = {
+    name: [ 
+        { val: "Новичок", chance: 30 }, 
+        { val: "Мемер", chance: 25 }, 
+        { val: "Судья", chance: 15 }, 
+        { val: "Кибер-Кот", chance: 10 },
+        { val: "Босс Биржи", chance: 8 }, 
+        { val: "Спамер", chance: 5 },
+        { val: "Повелитель Мемов", chance: 3 }, 
+        { val: "Сеньор-Помидор", chance: 1.5 },
+        { val: "БОГ САЙТА", chance: 0.5 },
+        { val: "🧪 Альфа-тестер", chance: 0 }
+    ],
+    color: [ 
+        { val: "#ffffff", name: "Белый", chance: 30 }, 
+        { val: "#aaaaaa", name: "Серый", chance: 25 }, 
+        { val: "#ff0055", name: "Красный", chance: 15 }, 
+        { val: "#00ff88", name: "Зеленый", chance: 10 },
+        { val: "#8E2DE2", name: "Фиолетовый", chance: 8 }, 
+        { val: "neon_blue", name: "Неон Синий", chance: 5 }, 
+        { val: "neon_pink", name: "Неон Розовый", chance: 3 }, 
+        { val: "neon_cyan", name: "Неон Голубой", chance: 2 }, 
+        { val: "neon_gold", name: "Неон Золотой", chance: 1 },
+        { val: "rainbow", name: "Радужный", chance: 0.5 }
+    ],
+    style: [ 
+        { val: "normal", name: "Обычный", chance: 30 }, 
+        { val: "bold", name: "Жирный", chance: 25 }, 
+        { val: "italic", name: "Курсив", chance: 15 }, 
+        { val: "uppercase", name: "КАПС", chance: 10 }, 
+        { val: "glow", name: "Свечение", chance: 8 }, 
+        { val: "outline", name: "Обводка", chance: 5 },
+        { val: "glitch", name: "Глитч", chance: 3 },
+        { val: "hacker", name: "Хакер", chance: 2 },
+        { val: "gradient", name: "Градиент", chance: 1 }
+    ]
+};
+
+let leaderboardInterval = null;
+let timerInterval = null;
+let dailyTimerInterval = null;
+
+// --- 2. АВТОРИЗАЦИЯ ---
+function toggleAuthMode() {
+    isRegisterMode = !isRegisterMode;
+    document.getElementById('auth-title').innerText = isRegisterMode ? 'Регистрация' : 'Вход';
+    document.getElementById('auth-submit').innerText = isRegisterMode ? 'Создать аккаунт' : 'Войти';
+    document.getElementById('auth-switch').innerText = isRegisterMode ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
+    document.getElementById('auth-error').style.display = 'none';
+    document.getElementById('validation-rules').style.display = isRegisterMode ? 'block' : 'none';
+    validateInputs();
+}
+
+function validateInputs() {
+    if (!isRegisterMode) {
+        document.getElementById('auth-submit').disabled = false;
+        document.getElementById('auth-submit').style.opacity = '1';
+        return;
     }
+    const user = document.getElementById('auth-username').value;
+    const pass = document.getElementById('auth-password').value;
+    const loginValid = /^[a-zA-Z0-9_]{3,20}$/.test(user);
+    const loginEl = document.getElementById('val-login');
+    if (loginValid) { loginEl.innerHTML = '✔️ Логин: 3-20 символов (без пробелов)'; loginEl.classList.add('valid'); } 
+    else { loginEl.innerHTML = '❌ Логин: 3-20 символов (без пробелов)'; loginEl.classList.remove('valid'); }
 
-    async function saveToServer(isManual = false) {
-      if (!TOKEN) return;
-      const indicator = document.getElementById('save-indicator');
-      indicator.className = 'save-indicator saving';
-      indicator.innerText = '⏳ Сохранение...';
-      
-      try {
-        const res = await fetch(`${API_URL}/game/save/${GAME_ID}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TOKEN}` },
-          body: JSON.stringify(state)
-        });
-        if (!res.ok) throw new Error();
-        
-        state.lastSaveTs = Date.now();
-        if (isManual) state.lastManualSaveTs = Date.now();
-        
-        indicator.className = 'save-indicator saved';
-        indicator.innerText = '☁️ Сохранено';
-        setTimeout(() => indicator.className = 'save-indicator', 3000);
-        if (isManual) updateManualSaveBtn();
-      } catch(e) {
-        indicator.className = 'save-indicator error';
-        indicator.innerText = '❌ Ошибка';
-        setTimeout(() => indicator.className = 'save-indicator', 3000);
-      }
-    }
+    const passValid = pass.length >= 6 && !/\s/.test(pass);
+    const passEl = document.getElementById('val-password');
+    if (passValid) { passEl.innerHTML = '✔️ Пароль: от 6 символов (без пробелов)'; passEl.classList.add('valid'); } 
+    else { passEl.innerHTML = '❌ Пароль: от 6 символов (без пробелов)'; passEl.classList.remove('valid'); }
 
-    function manualSave() {
-      if (Date.now() - state.lastManualSaveTs < SAVE_CONFIG.MANUAL_COOLDOWN) {
-        showToast('Кулдаун 30 мин!', 'red'); return;
-      }
-      saveToServer(true);
-      showToast('Сохранено!', 'green');
-    }
+    const btn = document.getElementById('auth-submit');
+    btn.disabled = !(loginValid && passValid);
+    btn.style.opacity = (loginValid && passValid) ? '1' : '0.5';
+}
 
-    function updateManualSaveBtn() {
-      const btn = document.getElementById('btn-manual-save');
-      if (!btn) return;
-      const now = Date.now();
-      const timePassed = now - (state.lastManualSaveTs || 0);
-      if (timePassed < SAVE_CONFIG.MANUAL_COOLDOWN) {
-        btn.disabled = true;
-        btn.innerText = `⏳ ${Math.ceil((SAVE_CONFIG.MANUAL_COOLDOWN - timePassed) / 60000)} мин`;
-      } else {
-        btn.disabled = false;
-        btn.innerText = '☁️ Сохранить';
-      }
-    }
+async function submitAuth() {
+    const user = document.getElementById('auth-username').value.trim();
+    const pass = document.getElementById('auth-password').value.trim();
+    const err = document.getElementById('auth-error');
+    if (!user || !pass) { err.innerText = "Заполните все поля!"; err.style.display = 'block'; return; }
 
-    window.onload = () => {
-      if (!TOKEN) { window.location.href = 'menu.html'; return; }
-      generateResearchTree();
-      initGame();
-    };
+    const endpoint = isRegisterMode ? '/register' : '/login';
+    err.style.display = 'none';
 
-    async function initGame() {
-      await loadGameFromServer();
-      document.getElementById('loading-screen').style.display = 'none';
-      document.getElementById('top-bar').style.display = 'flex';
-      document.getElementById('bottom-nav').style.display = 'flex';
-      document.getElementById('company-display-name').innerText = state.companyName;
-      
-      switchTab('overview');
-      renderShop('desks');
-      setTimeout(initTreeCanvas, 100);
-      
-      if (gameLoopInterval) clearInterval(gameLoopInterval);
-      startGameLoop();
-      
-      setInterval(() => { if (state.speed > 0) saveToServer(false); }, SAVE_CONFIG.AUTO_INTERVAL);
-      setInterval(updateManualSaveBtn, 10000);
-      updateManualSaveBtn();
-      
-      let lastEmergencySave = 0;
-      const emergencySave = () => {
-        if (Date.now() - lastEmergencySave > SAVE_CONFIG.EMERGENCY_THROTTLE) {
-          fetch(`${API_URL}/game/save/${GAME_ID}`, {
+    try {
+        const res = await fetch(`${API_URL}${endpoint}`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TOKEN}` },
-            body: JSON.stringify(state),
-            keepalive: true
-          }).catch(() => {});
-          lastEmergencySave = Date.now();
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: user, password: pass })
+        });
+        const data = await res.json();
+        
+        if (res.ok) {
+            token = data.token;
+            currentUsername = data.username;
+            localStorage.setItem('auth_token', token);
+            localStorage.setItem('auth_username', currentUsername);
+            startApp();
+        } else {
+            err.innerText = data.error || "Ошибка входа";
+            err.style.display = 'block';
         }
-      };
-      window.addEventListener('beforeunload', emergencySave);
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') emergencySave(); });
+    } catch (e) {
+        err.innerHTML = "❌ ОШИБКА СЕРВЕРА<br><span style='font-size:11px; font-weight:normal; color:#aaa;'>Сервер выключен или нет связи.</span>";
+        err.style.display = 'block';
     }
+}
 
-    function showLoading(text) {
-      document.getElementById('loading-screen').style.display = 'flex';
-      document.getElementById('loading-text').innerText = text;
-    }
+function logout() {
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('auth_username');
+    location.reload();
+}
 
-    function checkLocalMigration() {
-      const oldSave = localStorage.getItem('tech_empire_v29_0');
-      if (!oldSave) return;
-      if (confirm("Найден старый прогресс. Импортировать?")) {
-        try {
-          let parsed = JSON.parse(oldSave);
-          // (Упрощенная миграция)
-          state = { ...state, ...parsed };
-          saveToServer(false);
-          showToast('Прогресс перенесен!', 'gold');
-        } catch(e) {}
-      }
-    }
-
-    // ==========================================
-    // 3. ГЕНЕРАЦИЯ ДЕРЕВА НАУК
-    // ==========================================
+// --- 3. ЗАГРУЗКА ПРОФИЛЯ ---
+function startApp() {
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('main-app').style.display = 'flex';
+    loadProfile();
+    loadCapital();
     
-    function generateResearchTree() {
-      RESEARCH_TREE = [];
-      let idCounter = 0;
-      const addTech = (branch, name, year, cost, isCustom = false) => {
-        RESEARCH_TREE.push({ id: 't_' + idCounter++, branch, name, yearReq: year, cost, unlocked: false, isCustomOS: isCustom });
-      };
-
-      // 2007
-      addTech('screen', 'LCD', 2007, 50); addTech('camera', '1 МП', 2007, 50); addTech('cpu', '1 Ядро', 2007, 50);
-      addTech('memory', '256 МБ', 2007, 50); addTech('battery', '1000 мАч', 2007, 50); addTech('network', '2G', 2007, 50);
-      addTech('ports', 'Мини-USB', 2007, 50); addTech('features', 'GPS', 2007, 50);
-      RESEARCH_TREE.push({ id: 't_' + idCounter++, branch: 'os', name: 'Базовая ОС', yearReq: 2007, cost: 0, unlocked: true });
-      RESEARCH_TREE.push({ id: 't_' + idCounter++, branch: 'body', name: 'Пластик', yearReq: 2007, cost: 0, unlocked: true });
-      RESEARCH_TREE.push({ id: 't_' + idCounter++, branch: 'design', name: 'Классика', yearReq: 2007, cost: 0, unlocked: true });
-
-      // 2008
-      addTech('screen', 'TFT', 2008, 80); addTech('camera', '2 МП', 2008, 80); 
-      addTech('os', 'RoboOS', 2008, 80); addTech('ports', 'Микро-USB', 2008, 80);
-      // 2009
-      addTech('cpu', '2 Ядра', 2009, 110); addTech('network', '3G', 2009, 110); addTech('features', 'NFC', 2009, 110);
-      // 2010
-      addTech('screen', 'OLED', 2010, 140); addTech('body', 'Стекло', 2010, 140); addTech('memory', '512 МБ', 2010, 140);
-      // 2011
-      addTech('os', 'Собственная ОС', 2011, 170, true);
-      // 2012
-      addTech('features', 'Влагозащита', 2012, 200); addTech('ports', 'USB-C', 2012, 200);
-      // 2013
-      addTech('cpu', '4 Ядра', 2013, 230); addTech('battery', '2000 мАч', 2013, 230);
-      // 2014
-      addTech('screen', 'AMOLED', 2014, 260); addTech('camera', '8 МП', 2014, 260);
-      // 2015
-      addTech('network', '4G', 2015, 290);
-      // 2016
-      addTech('features', 'Стерео', 2016, 320); addTech('design', 'Мягкий матовый', 2016, 320);
-      // 2017
-      addTech('memory', '1 ГБ', 2017, 350); addTech('os', 'Собственная ОС + AI', 2017, 350, true);
-      // 2018
-      addTech('camera', '12 МП', 2018, 380);
-      // 2019
-      addTech('cpu', '8 Ядер', 2019, 410); addTech('body', 'Алюминий', 2019, 410);
-      // 2020
-      addTech('network', '5G', 2020, 440); addTech('battery', '4000 мАч', 2020, 440);
+    if (!localStorage.getItem('alpha_seen')) {
+        document.getElementById('alpha-modal').classList.add('active');
+    } else {
+        document.getElementById('alpha-modal').classList.remove('active');
     }
+}
 
-    // ==========================================
-    // 4. ЭКОНОМИКА И ЦИКЛ ИГРЫ
-    // ==========================================
-    
-    function setSpeed(spd) {
-      state.speed = spd;
-      document.querySelectorAll('.speed-btn').forEach((b, i) => b.classList.toggle('active', i + 1 === spd));
-    }
+function closeAlphaModal() {
+    document.getElementById('alpha-modal').classList.remove('active');
+    localStorage.setItem('alpha_seen', 'true');
+}
 
-    function startGameLoop() {
-      if (gameLoopInterval) clearInterval(gameLoopInterval);
-      gameLoopInterval = setInterval(() => {
-        if (state.speed === 0) return;
-        
-        let daysPassed = state.speed * 0.15; 
-        let weeksPassed = daysPassed / 7;
-        state.day += daysPassed;
-        
-        if (state.day >= 30) { state.day -= 30; state.year++; processMonthlyFinances(); }
-
-        let dailyIncome = 0;
-        let dailyExpense = 0; 
-
-        let inflation = 1 + ((state.year - 2007) * 0.05);
-        state.employees.forEach(e => dailyExpense += (e.salary * inflation) / 30);
-        dailyIncome += (state.empire.servicesIncome || 0) / 30;
-
-        // Продажи
-        state.releasedPhones.forEach(p => {
-          if (p.status === 'active') {
-            p.weeksOnSale += weeksPassed;
-            let currentWeek = Math.floor(p.weeksOnSale);
+async function loadProfile() {
+    try {
+        const res = await fetch(`${API_URL}/user/profile`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+            const data = await res.json();
+            userCoins = data.coins;
+            userUnlockedAvatars = data.unlockedAvatars || ['😎'];
+            userAchievements = data.achievements || [];
+            selectedAvatar = data.avatar;
+            userTitles = data.unlockedTitles || [];
+            userColors = data.unlockedColors || ['#ffffff'];
+            userStyles = data.unlockedStyles || ['normal'];
+            currentTitle = data.title;
+            currentColor = data.titleColor;
+            currentStyle = data.titleStyle;
+            canClaimDaily = data.canClaimDaily;
+            lastDailyClaim = data.lastDailyClaim;
             
-            if (currentWeek > p.lastProcessedWeek && currentWeek <= 100) {
-              let weeksToProcess = currentWeek - p.lastProcessedWeek;
-              for (let w = 0; w < weeksToProcess; w++) {
-                let weekIdx = p.lastProcessedWeek + w + 1;
-                if (weekIdx > 100) break;
-                let demandMultiplier = weekIdx < 3 ? 1.2 : (weekIdx < 10 ? 1.0 : Math.max(0.05, 1.0 - (weekIdx - 10) * 0.015));
-                let demand = Math.floor(p.baseDemand * demandMultiplier);
-                p.weeklyHistory.push(demand);
-                if (demand > p.bestWeek) p.bestWeek = demand;
-              }
-              p.lastProcessedWeek = currentWeek;
+            document.getElementById('user-avatar-display').innerText = data.avatar;
+            document.getElementById('global-coins-display').innerText = data.coins;
+            
+            const nameEl = document.getElementById('user-name-display');
+            nameEl.innerHTML = ''; 
+            nameEl.innerText = data.displayName || data.username; 
+            
+            if (data.title) {
+                const titleSpan = document.createElement('span');
+                titleSpan.className = 'user-title';
+                titleSpan.innerText = data.title;
+                titleSpan.style.color = data.titleColor;
+                
+                if (data.titleStyle === 'bold') titleSpan.classList.add('title-bold');
+                if (data.titleStyle === 'italic') titleSpan.classList.add('title-italic');
+                if (data.titleStyle === 'uppercase') titleSpan.classList.add('title-uppercase');
+                if (data.titleStyle === 'outline') titleSpan.classList.add('title-outline');
+                if (data.titleStyle === 'glitch') titleSpan.classList.add('title-glitch');
+                if (data.titleStyle === 'hacker') titleSpan.classList.add('title-hacker');
+                if (data.titleStyle === 'gradient') titleSpan.classList.add('title-gradient');
+
+                if (data.titleColor.startsWith('neon_')) {
+                    titleSpan.classList.add('neon-text');
+                    if (data.titleColor === 'neon_pink') titleSpan.style.color = '#ff00ff';
+                    if (data.titleColor === 'neon_cyan') titleSpan.style.color = '#00ffff';
+                    if (data.titleColor === 'neon_gold') titleSpan.style.color = '#ffd700';
+                    if (data.titleColor === 'neon_blue') titleSpan.style.color = '#00bfff';
+                }
+                if (data.titleColor === 'rainbow') {
+                    titleSpan.classList.add('title-gradient');
+                }
+
+                nameEl.appendChild(titleSpan);
+                
+                const currTitle = document.getElementById('current-title-display');
+                currTitle.innerText = data.title;
+                currTitle.style.color = titleSpan.style.color;
+                currTitle.className = titleSpan.className;
+            } else {
+                document.getElementById('current-title-display').innerText = "Нет";
+                document.getElementById('current-title-display').style.color = "#fff";
+                document.getElementById('current-title-display').className = "";
             }
 
-            if (p.weeksOnSale >= 100) { p.status = 'retired'; handleRetirement(p); }
-
-            if (p.status === 'active' && p.weeklyHistory.length > 0) {
-              let lastWeekDemand = p.weeklyHistory[p.weeklyHistory.length - 1];
-              let dailyDemand = lastWeekDemand / 7;
-              let inc = dailyDemand * p.unitPrice;
-              let exp = dailyDemand * p.unitCost;
-              dailyIncome += inc;
-              dailyExpense += exp;
-              p.totalIncome = (p.totalIncome || 0) + inc * daysPassed;
-              p.totalCostProduction = (p.totalCostProduction || 0) + exp * daysPassed;
-              p.totalSold += dailyDemand * daysPassed;
+            if (!userTitles.includes("🧪 Альфа-тестер")) {
+                userTitles.push("🧪 Альфа-тестер");
             }
-          }
-        });
 
-        if (state.activeDevelopment) {
-          state.activeDevelopment.daysLeft -= daysPassed;
-          if (state.activeDevelopment.daysLeft <= 0) showLaunchModal();
+            renderAvatars();
+            renderAchievements();
+            renderInventory();
+            renderChances();
+            updateDailyUI();
+        }
+    } catch(e) { console.error('Ошибка загрузки профиля', e); }
+}
+
+async function loadCapital() {
+    try {
+        const res = await fetch(`${API_URL}/game/load/roblox`, { headers: { 'Authorization': `Bearer ${token}` } });
+        if (res.ok) {
+            const data = await res.json();
+            let netWorth = data.balance !== undefined ? data.balance : 1000;
+            if (data.portfolio && data.gamesData) {
+                for (const id in data.portfolio) {
+                    const game = data.gamesData.find(g => g.id === id);
+                    if (game && data.portfolio[id].shares > 0) netWorth += data.portfolio[id].shares * game.online;
+                }
+            }
+            document.getElementById('banner-capital').innerHTML = `Капитал: <b style="font-size:14px;">${Math.floor(netWorth).toLocaleString('ru-RU')} 💵</b>`;
+        }
+    } catch(e) { document.getElementById('banner-capital').innerHTML = "<span style='color:#ff0055; font-weight:bold;'>⚠️ Ошибка сервера</span>"; }
+}
+
+// --- 4. ЕЖЕДНЕВКА И ТАЙМЕР ---
+function updateDailyUI() {
+    const timerText = document.getElementById('daily-timer');
+    const btn = document.getElementById('daily-btn');
+    
+    if (canClaimDaily) {
+        timerText.innerText = "00:00:00";
+        timerText.style.color = "#00ff88";
+        btn.style.display = 'block';
+        clearInterval(dailyTimerInterval);
+    } else {
+        btn.style.display = 'none'; 
+        if (lastDailyClaim) {
+            timerText.style.color = "#fff";
+            startDailyTimer();
+        } else {
+            timerText.innerText = "Ожидание...";
+            timerText.style.color = "#aaa";
+        }
+    }
+}
+
+function startDailyTimer() {
+    if (dailyTimerInterval) clearInterval(dailyTimerInterval);
+    const lastClaimTime = lastDailyClaim ? new Date(lastDailyClaim).getTime() : new Date().getTime();
+    const nextClaimTime = lastClaimTime + 24 * 60 * 60 * 1000;
+    
+    dailyTimerInterval = setInterval(() => {
+        const now = new Date().getTime();
+        const diff = nextClaimTime - now;
+        
+        if (diff <= 0) {
+            clearInterval(dailyTimerInterval);
+            canClaimDaily = true;
+            updateDailyUI();
+            return;
+        }
+        
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        
+        document.getElementById('daily-timer').innerText = 
+            `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }, 1000);
+}
+
+async function claimDaily() {
+    document.getElementById('daily-btn').disabled = true;
+    try {
+        const res = await fetch(`${API_URL}/user/claim_daily`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
+        const data = await res.json();
+        if (res.ok) {
+            document.getElementById('global-coins-display').innerText = data.newBalance;
+            alert("🎉 Вы получили 10 мемкоинов!");
+            loadProfile();
+        } else { 
+            if (data.error === "Бонус уже получен!") {
+                alert("Вы уже забирали бонус сегодня. Ждите таймер!");
+                loadProfile();
+            } else {
+                alert(data.error); 
+            }
+        }
+    } catch(e) { 
+        alert("Ошибка сервера"); 
+    } finally {
+        document.getElementById('daily-btn').disabled = false;
+    }
+}
+
+// --- 5. РУЛЕТКА И КЕЙС CS:GO ---
+async function rollTitle(type, e) {
+    if (!confirm("Потратить 35 мемкоинов на прокрутку?")) return;
+
+    const btn = e.target;
+    btn.disabled = true;
+    btn.innerText = "Крутим...";
+
+    try {
+        const res = await fetch(`${API_URL}/shop/roll`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ type: type })
+        });
+        const data = await res.json();
+        if (!res.ok) { alert(data.error || "Ошибка"); return; }
+
+        userCoins = data.newBalance;
+        document.getElementById('global-coins-display').innerText = userCoins;
+        
+        const caseModal = document.getElementById('case-modal');
+        const caseBox = document.getElementById('case-container');
+        const strip = document.getElementById('case-strip');
+        const resultBox = document.getElementById('roll-result');
+        
+        resultBox.style.display = 'none';
+        caseModal.classList.add('active');
+        document.getElementById('case-title').innerText = "Крутим...";
+
+        strip.innerHTML = '';
+        strip.style.transition = 'none';
+        strip.style.transform = 'translateX(0)';
+        
+        const fakeItems = type === 'name' ? ['Новичок', 'Судья', 'Мемер', 'БОГ САЙТА'] : type === 'color' ? ['Белый', 'Красный', 'Неон'] : ['Жирный', 'Курсив', 'Обычный'];
+        
+        for (let i = 0; i < 30; i++) {
+            const el = document.createElement('div');
+            if (i === 25) {
+                el.className = 'case-item rarity-4';
+                el.innerText = type === 'name' ? data.item.value : type === 'color' ? data.item.name : data.item.name;
+            } else {
+                el.className = 'case-item rarity-1';
+                el.innerText = fakeItems[Math.floor(Math.random() * fakeItems.length)];
+            }
+            strip.appendChild(el);
         }
 
-        state.money += (dailyIncome - dailyExpense) * daysPassed;
+        setTimeout(() => {
+            const itemWidth = 90; 
+            const containerWidth = caseBox.offsetWidth;
+            const centerOffset = (containerWidth / 2) - (itemWidth / 2);
+            const targetOffset = centerOffset - (25 * itemWidth);
 
-        // RP
-        let rpPerDay = 0;
-        state.employees.forEach(emp => {
-          if (!emp.deskId) return;
-          if (emp.status === 'Работает' && emp.role === 'researcher') rpPerDay += (emp.stars * 2);
+            strip.style.transition = 'transform 3.5s cubic-bezier(0.1, 0.7, 0.1, 1)';
+            strip.style.transform = `translateX(${targetOffset}px)`;
+        }, 100);
+
+        setTimeout(async () => {
+            const flash = document.getElementById('win-flash');
+            flash.classList.add('active');
+            setTimeout(() => flash.classList.remove('active'), 800);
+
+            resultBox.style.display = 'block';
+            document.getElementById('case-title').innerText = "Твой выигрыш!";
+            
+            const resultText = document.getElementById('roll-result-text');
+            if (type === 'name') { resultText.innerText = data.item.value; resultText.style.color = '#fff'; resultText.style.textShadow = 'none'; }
+            else if (type === 'color') {
+                resultText.innerText = data.item.name;
+                if (data.item.value.startsWith('neon_')) {
+                    resultText.style.color = data.item.value === 'neon_pink' ? '#ff00ff' : data.item.value === 'neon_cyan' ? '#00ffff' : data.item.value === 'neon_blue' ? '#00bfff' : '#ffd700';
+                    resultText.style.textShadow = '0 0 10px currentColor';
+                } else if (data.item.value === 'rainbow') {
+                    resultText.className = 'title-gradient'; resultText.innerText = data.item.name;
+                } else {
+                    resultText.style.color = data.item.value;
+                    resultText.style.textShadow = 'none';
+                }
+            }
+            else if (type === 'style') { 
+                resultText.innerText = data.item.name; 
+                resultText.className = 'title-' + data.item.value; 
+            }
+            
+            if (data.isDuplicate) alert("Тебе выпал дубликат!");
+            
+            await equipSpecific(type, data.item.value || data.item.name);
+            
+        }, 3700);
+
+    } catch (e) {
+        alert("Ошибка сети!");
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "35 🪙";
+    }
+}
+
+function closeCaseModal(event) {
+    if (event) {
+        if (event.target.id !== 'case-modal' && !event.target.closest('.btn-close-modal')) return;
+    }
+    document.getElementById('case-modal').classList.remove('active');
+    const strip = document.getElementById('case-strip');
+    strip.style.transition = 'none';
+    strip.style.transform = 'translateX(0)';
+}
+
+async function equipSpecific(type, value) {
+    let newTitle = currentTitle;
+    let newColor = currentColor;
+    let newStyle = currentStyle;
+
+    if (type === 'name') newTitle = value;
+    if (type === 'color') newColor = value;
+    if (type === 'style') newStyle = value;
+
+    try {
+        const res = await fetch(`${API_URL}/user/equip_title`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ title: newTitle, color: newColor, style: newStyle })
         });
-        let labBonus = state.workstations.filter(w => w.labId).length * 5;
-        state.rp += (rpPerDay + labBonus) * daysPassed;
-
-        if (state.money < -5000000) triggerBankruptcy();
-
-        updateUI();
-      }, 1000);
-    }
-
-    function processMonthlyFinances() {
-      if (state.loan && state.loan.monthsLeft > 0) {
-        let payment = state.loan.amount / state.loan.monthsLeft;
-        state.money -= payment;
-        state.loan.monthsLeft--;
-        showToast(`Кредит: -$${Math.floor(payment).toLocaleString()}`, 'red');
-      }
-    }
-
-    function handleRetirement(device) {
-      let unsold = Math.max(0, device.totalProduced - device.totalSold);
-      let discountRevenue = Math.floor(unsold * device.unitPrice * 0.15); 
-      device.unsoldCount = unsold;
-      device.discountRevenue = discountRevenue;
-      device.totalIncome += discountRevenue;
-      showToast(`Продажи ${device.name} завершены!`, 'gold');
-      showDeviceFinalModal(device);
-    }
-
-    // ==========================================
-    // 5. UI И РЕНДЕР (ОФИС, КОМАНДА, ПЛАШКА)
-    // ==========================================
-
-    function updateUI() {
-      document.getElementById('ui-money').innerText = '$' + Math.floor(state.money).toLocaleString();
-      document.getElementById('ui-money-2').innerText = '$' + Math.floor(state.money).toLocaleString();
-      document.getElementById('ui-rp').innerText = Math.floor(state.rp) + ' RP';
-      document.getElementById('ui-date').innerText = `${Math.floor(state.day)} дн. ${state.year}`;
-      document.getElementById('ui-rp-sidebar').innerText = Math.floor(state.rp).toLocaleString();
-      document.getElementById('ui-reputation').innerText = state.reputation.toFixed(2);
-      document.getElementById('bank-limit').innerText = '$' + Math.min(50000000, Math.floor(1000000 + (state.reputation * 500000))).toLocaleString();
-      
-      const office = OFFICES[state.officeLvl];
-      document.getElementById('ui-office-name').innerText = office.name;
-      let deskCount = state.workstations.length;
-      let readyDesks = state.workstations.filter(w => w.pcId && w.chairId).length;
-      document.getElementById('ui-slots').innerText = `Столов: ${deskCount} / ${office.slots} | Готово: ${readyDesks}`;
-      
-      document.getElementById('team-slots').innerText = `${state.employees.length} / ${office.slots}`;
-      let totalSal = state.employees.reduce((acc, e) => acc + e.salary, 0);
-      document.getElementById('team-salary').innerText = '$' + totalSal.toLocaleString();
-      
-      let totalRp = state.employees.filter(e => e.role === 'researcher' && e.deskId).reduce((acc, e) => acc + (e.stars * 2), 0);
-      document.getElementById('team-rp').innerText = totalRp + ' / день';
-
-      document.getElementById('ui-devices').innerText = state.releasedPhones.length;
-      document.getElementById('ui-sold').innerText = state.releasedPhones.reduce((acc, p) => acc + Math.floor(p.totalSold), 0).toLocaleString();
-      let bestScore = state.releasedPhones.length > 0 ? Math.max(...state.releasedPhones.map(p => p.score || 0)) : 0;
-      document.getElementById('ui-best-score').innerText = bestScore.toFixed(1) + ' / 10';
-      
-      let unlocked = RESEARCH_TREE.filter(t => t.unlocked).length;
-      document.getElementById('ui-research-progress').style.width = (unlocked / RESEARCH_TREE.length * 100) + '%';
-
-      renderActiveDeviceBadge();
-      renderOffice();
-      renderTeam();
-      
-      if (document.getElementById('screen-devices').classList.contains('active')) renderDevicesScreen();
-      if (document.getElementById('screen-research').classList.contains('active')) drawTree();
-    }
-
-    function renderActiveDeviceBadge() {
-      let badge = document.getElementById('active-phone-badge');
-      if (isBadgeHidden) { if (badge) badge.style.display = 'none'; return; }
-
-      let activeDevices = state.releasedPhones.filter(p => p.status === 'active');
-      let devInProgress = state.activeDevelopment;
-      
-      if (activeDevices.length === 0 && !devInProgress) {
-        if (badge) badge.style.display = 'none';
-        return;
-      }
-      
-      if (!badge) {
-        badge = document.createElement('div');
-        badge.id = 'active-phone-badge';
-        badge.style.cssText = 'position:fixed; top:65px; right:10px; background:var(--panel); border:1px solid var(--green); border-radius:10px; padding:10px; z-index:50; width:180px; box-shadow:0 4px 15px rgba(0,0,0,0.5); max-height: 80vh; overflow-y: auto;';
-        document.body.appendChild(badge);
-      }
-      
-      badge.style.display = 'block';
-      let html = '';
-      
-      activeDevices.forEach(device => {
-        let profit = (device.totalIncome || 0) - (device.totalCostProduction || 0) - (device.totalCostMarketing || 0);
-        let lastWeekDemand = device.weeklyHistory[device.weeklyHistory.length - 1] || 0;
-        let dailyIncome = Math.floor((lastWeekDemand * device.unitPrice) / 7);
-        let progress = (device.weeksOnSale / 100) * 100;
-        
-        html += `
-          <div style="margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-              <span style="font-weight:900; font-size:12px; color:#fff;">${device.name}</span>
-              <span onclick="hidePhoneBadge(event)" style="cursor:pointer; color:var(--red); font-weight:bold; font-size:16px; padding:0 5px;">✖</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:10px; color:#aaa;">
-              <span>Продано:</span>
-              <span style="color:var(--green);">${Math.floor(device.totalSold).toLocaleString()} шт.</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:10px; color:#aaa;">
-              <span>Доход:</span>
-              <span style="color:var(--green);">$${Math.floor(device.totalIncome).toLocaleString()}</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:10px; color:#aaa;">
-              <span>Прибыль:</span>
-              <span style="color:var(--gold); font-weight:bold;">$${Math.floor(profit).toLocaleString()}</span>
-            </div>
-            <div style="margin-top:5px; background:#000; height:4px; border-radius:2px; overflow:hidden;">
-              <div style="background:var(--blue); height:100%; width:${Math.min(100, progress)}%;"></div>
-            </div>
-            <div style="text-align:center; font-size:9px; color:#888; margin-top:2px;">Неделя ${Math.floor(device.weeksOnSale)} / 100</div>
-          </div>
-        `;
-      });
-      
-      if (devInProgress) {
-        html += `
-          <div style="margin-bottom:10px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <div style="font-size:10px; color:#aaa;">Разработка:</div>
-              <span onclick="hidePhoneBadge(event)" style="cursor:pointer; color:var(--red); font-weight:bold; font-size:16px;">✖</span>
-            </div>
-            <div style="font-weight:900; font-size:12px; color:#fff; margin-bottom:3px;">${devInProgress.name}</div>
-            <div style="font-size:10px; color:var(--blue); margin-top:2px;">Осталось: ${Math.ceil(devInProgress.daysLeft)} дней</div>
-          </div>
-        `;
-      }
-      
-      badge.innerHTML = html;
-    }
-
-    function hidePhoneBadge(event) {
-      if (event) event.stopPropagation();
-      isBadgeHidden = true;
-      let badge = document.getElementById('active-phone-badge');
-      if (badge) badge.style.display = 'none';
-      showToast('Плашка скрыта. Нажми на 📱 в меню, чтобы вернуть.', 'blue');
-    }
-
-    function toggleDeviceType() {
-      playSound('click');
-      currentDeviceMode = currentDeviceMode === 'phone' ? 'pc' : 'phone';
-      document.getElementById('btn-device-type').innerText = currentDeviceMode === 'phone' ? '📱 Телефоны' : '💻 ПК';
-      isBadgeHidden = false; 
-      renderActiveDeviceBadge();
-    }
-
-    function renderOffice() {
-      const area = document.getElementById('placed-area');
-      area.innerHTML = '';
-      
-      let totalComfort = 0;
-      state.workstations.forEach(ws => {
-        if (ws.chairId) { let c = getShopItemById(ws.chairId); if (c) totalComfort += c.bonus; }
-        if (ws.pcId) { let p = getShopItemById(ws.pcId); if (p) totalComfort += p.bonus; }
-      });
-      document.getElementById('ui-comfort').innerText = `⭐ Комфорт: ${totalComfort.toFixed(1)}`;
-
-      state.workstations.forEach(ws => {
-        if (!ws.deskId) return;
-        let desk = getShopItemById(ws.deskId);
-        let chair = ws.chairId ? getShopItemById(ws.chairId) : null;
-        let pc = ws.pcId ? getShopItemById(ws.pcId) : null;
-        let lab = ws.labId ? getShopItemById(ws.labId) : null;
-        let emp = state.employees.find(e => e.deskId === ws.id);
-        
-        const el = document.createElement('div');
-        el.className = `workstation ${state.selectedDeskId === ws.id ? 'selected' : ''} ${emp ? 'occupied' : ''}`;
-        
-        let empHtml = '';
-        if (emp) {
-          let roleColor = emp.role === 'researcher' ? 'var(--blue)' : 'var(--red)';
-          let statusIcon = emp.status === 'Пьет кофе' ? '☕' : '💻';
-          empHtml = `<div class="emp-avatar" style="background:${roleColor}">${emp.name[0]}</div><div class="status-icon">${statusIcon}</div>`;
+        if (res.ok) {
+            loadProfile();
         }
+    } catch(e) { alert("Ошибка сервера"); }
+}
 
-        el.innerHTML = `
-          ${empHtml}
-          ${pc ? `<div class="attachment pc">${pc.icon}</div>` : ''}
-          ${lab ? `<div class="attachment" style="left:auto; right:5px; color:var(--purple); font-size:14px; top:5px;">${lab.icon}</div>` : ''}
-          <div class="icon">${desk.icon}</div>
-          ${chair ? `<div class="attachment chair">${chair.icon}</div>` : ''}
-          <div class="name">${desk.name}</div>
-        `;
-        
-        el.onclick = () => { playSound('click'); state.selectedDeskId = state.selectedDeskId === ws.id ? null : ws.id; renderOffice(); };
-        area.appendChild(el);
-      });
+// --- 6. ОСТАЛЬНЫЕ ФУНКЦИИ ---
+function openSettings(tab = 'profile') {
+    document.getElementById('settings-username').value = currentUsername;
+    const nameText = document.getElementById('user-name-display').childNodes[0].nodeValue || '';
+    document.getElementById('settings-name').value = nameText.trim();
+    document.getElementById('settings-old-password').value = '';
+    document.getElementById('settings-new-password').value = '';
+    switchTab(tab);
+    document.getElementById('settings-modal').classList.add('active');
+}
+
+function closeSettings(event) {
+    if (event) {
+        if (event.target.id !== 'settings-modal' && !event.target.closest('.btn-close-modal')) return;
     }
+    document.getElementById('settings-modal').classList.remove('active');
+}
 
-    function renderTeam() {
-      const list = document.getElementById('team-list');
-      list.innerHTML = '';
-      if (state.employees.length === 0) { list.innerHTML = '<div style="text-align:center; color:#666; padding:20px;">Пусто</div>'; return; }
-      
-      state.employees.forEach(emp => {
+function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    document.getElementById(`tab-btn-${tab}`).classList.add('active');
+    document.getElementById(`tab-content-${tab}`).classList.add('active');
+}
+
+function renderAchievements() {
+    const grid = document.getElementById('achievements-grid');
+    grid.innerHTML = '';
+    ACHIEVEMENTS_LIST.forEach(ach => {
+        const isUnlocked = userAchievements.includes(ach.id);
         const el = document.createElement('div');
-        el.className = 'emp-card';
-        el.style.cssText = 'background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px; display:flex; gap:10px; margin-bottom:10px; align-items:center;';
-        
-        let starsStr = '★'.repeat(emp.stars) + '☆'.repeat(5 - emp.stars);
-        let statusText = emp.deskId ? emp.status : '<span style="color:var(--red);">Без места</span>';
-        let roleColor = emp.role === 'researcher' ? 'var(--blue)' : 'var(--red)';
-        
+        el.className = `ach-item ${isUnlocked ? 'unlocked' : ''}`;
         el.innerHTML = `
-          <div style="width:40px; height:40px; border-radius:50%; display:flex; justify-content:center; align-items:center; font-weight:900; font-size:18px; color:#fff; background:${roleColor};">${emp.name[0]}</div>
-          <div style="flex:1;">
-            <div style="font-size:13px; font-weight:bold;">${emp.name}</div>
-            <div style="font-size:10px; color:#888;">${emp.role === 'researcher' ? 'Исследователь' : 'Исправитель'} • ${statusText}</div>
-            <div style="color:var(--gold); font-size:12px;">${starsStr}</div>
-            <div style="font-size:10px; color:var(--gold); margin-top:3px;">$${emp.salary.toLocaleString()} / мес</div>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:5px;">
-            <button class="btn btn-gold" style="padding:5px 10px; font-size:10px;" onclick="upgradeEmployee(${emp.id})">Мастер</button>
-            <button class="btn btn-red" style="padding:5px 10px; font-size:10px;" onclick="fireEmployee(${emp.id})">Огонь</button>
-          </div>
+            <div class="ach-icon">${ach.icon}</div>
+            <div class="ach-name">${ach.name}</div>
+            <div style="font-size:9px; color:#888; margin-top:3px;">${ach.desc}</div>
+            <div style="font-size:10px; color:#ffd700; font-weight:bold; margin-top:2px; display:flex; align-items:center; gap:2px;">+${ach.reward} <img src="memcoin.png" style="width:10px; height:10px;" onerror="this.style.display='none'"></div>
         `;
-        list.appendChild(el);
-      });
-    }
+        grid.appendChild(el);
+    });
+}
 
-    // ==========================================
-    // 6. НОВЫЙ РАЗДЕЛ: УСТРОЙСТВА (DASHBOARD)
-    // ==========================================
-
-    function renderDevicesScreen() {
-      const listContainer = document.getElementById('devices-sidebar-list');
-      const detailsContainer = document.getElementById('device-details-panel');
-      if (!listContainer || !detailsContainer) return;
-
-      let sortedPhones = [...state.releasedPhones].sort((a, b) => {
-        if (a.status === 'active' && b.status !== 'active') return -1;
-        if (a.status !== 'active' && b.status === 'active') return 1;
-        return b.id - a.id;
-      });
-
-      listContainer.innerHTML = '';
-      
-      if (sortedPhones.length === 0) {
-        listContainer.innerHTML = '<div style="color:#666; font-size:12px; text-align:center;">Нет устройств</div>';
-        detailsContainer.innerHTML = '<div style="color:#666; text-align:center; margin-top:50px;">Создайте первый телефон</div>';
-        return;
-      }
-
-      sortedPhones.forEach(phone => {
-        let isActive = phone.status === 'active';
-        let nameColor = isActive ? 'var(--green)' : '#888';
-        let statusText = isActive ? 'В продаже' : 'Снято с продажи';
-        
-        let el = document.createElement('div');
-        el.style.cssText = `display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 8px; cursor: pointer; margin-bottom: 5px; background: ${selectedDeviceId === phone.id ? 'rgba(79,172,254,0.1)' : 'transparent'}; border: 1px solid ${selectedDeviceId === phone.id ? 'var(--blue)' : 'transparent'};`;
-        
-        el.innerHTML = `
-          <div>
-            <div style="font-weight: 900; color: ${nameColor};">${phone.name}</div>
-            <div style="font-size: 10px; color: #aaa;">${statusText}</div>
-          </div>
-          <div style="font-size: 10px; color: #666;">${Math.floor(phone.totalSold).toLocaleString()} шт.</div>
-        `;
-        
-        el.onclick = () => { playSound('click'); selectedDeviceId = phone.id; renderDevicesScreen(); };
-        listContainer.appendChild(el);
-      });
-
-      if (!selectedDeviceId && sortedPhones.length > 0) selectedDeviceId = sortedPhones[0].id;
-      let selected = state.releasedPhones.find(p => p.id === selectedDeviceId);
-      if (selected) renderDeviceDetails(selected, detailsContainer);
-    }
-
-    function renderDeviceDetails(phone, container) {
-      let profit = phone.totalIncome - phone.totalCostProduction - (phone.totalCostMarketing || 0) - (phone.totalCostDevelopment || 0);
-      let isActive = phone.status === 'active';
-      let lastWeekSales = phone.weeklyHistory[phone.weeklyHistory.length - 1] || 0;
-
-      container.innerHTML = `
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
-          <div>
-            <div style="font-size: 24px; font-weight: 900;">${phone.name}</div>
-            <div style="font-size: 11px; color: #aaa; margin-top: 3px;">Выпущен ${phone.releaseYear} • ${isActive ? '🟢 В продаже' : '⚪ Снят'}</div>
-          </div>
-          ${isActive ? `<button class="btn" style="background:var(--red); color:#fff; font-size:10px;" onclick="stopProduction(${phone.id})">Прекратить</button>` : ''}
-        </div>
-        <div style="display: flex; gap: 15px; margin-bottom: 15px;">
-          <div style="font-size: 60px; text-align: center; width: 100px; height: 130px; background: #111; border: 2px solid ${isActive ? 'var(--blue)' : '#444'}; border-radius: 15px; display: flex; align-items: center; justify-content: center;">📱</div>
-          <div style="flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            <div class="final-stat-box"><div class="label">Цена</div><div class="value" style="color:var(--green);">$${phone.unitPrice.toLocaleString()}</div></div>
-            <div class="final-stat-box"><div class="label">С/С</div><div class="value" style="color:var(--red);">$${phone.unitCost.toLocaleString()}</div></div>
-            <div class="final-stat-box"><div class="label">Продано</div><div class="value">${Math.floor(phone.totalSold).toLocaleString()}</div></div>
-            <div class="final-stat-box"><div class="label">Прибыль</div><div class="value" style="color:var(--gold);">$${Math.floor(profit).toLocaleString()}</div></div>
-          </div>
-        </div>
-        <div style="background: #000; padding: 10px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 10px;">
-           <div style="display: flex; justify-content: space-between; font-size: 11px; color: #aaa; margin-bottom: 5px;"><span>Продано за неделю:</span><span style="color: var(--blue); font-weight: bold;">${lastWeekSales.toLocaleString()}</span></div>
-           <div style="display: flex; justify-content: space-between; font-size: 11px; color: #aaa;"><span>Неделя:</span><span style="color: #fff;">${Math.floor(phone.weeksOnSale)} / 100</span></div>
-        </div>
-        <div style="font-size: 11px; color: #aaa; margin-bottom: 5px;">График:</div>
-        <div style="height: 100px; background: #000; border: 1px solid var(--border); border-radius: 8px; padding: 5px;"><canvas id="device-detail-chart" width="400" height="90" style="width: 100%; height: 100%;"></canvas></div>
-      `;
-      setTimeout(() => drawDeviceDetailChart(phone.weeklyHistory), 50);
-    }
-
-    function drawDeviceDetailChart(history) {
-      const canvas = document.getElementById('device-detail-chart');
-      if (!canvas || !history || history.length === 0) return;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      let maxVal = Math.max(...history, 1);
-      let barWidth = canvas.width / Math.max(history.length, 20);
-      for (let i = 0; i < history.length; i++) {
-        let h = (history[i] / maxVal) * canvas.height * 0.9;
-        ctx.fillStyle = '#4facfe';
-        ctx.fillRect(i * barWidth, canvas.height - h, Math.max(1, barWidth - 1), h);
-      }
-    }
-
-    function stopProduction(id) {
-      if(!confirm("Снять устройство с продажи?")) return;
-      let phone = state.releasedPhones.find(p => p.id === id);
-      if (phone) { phone.status = 'retired'; phone.weeksOnSale = 100; handleRetirement(phone); updateUI(); }
-    }
-
-    // ==========================================
-    // 7. ДИЗАЙН-СТУДИЯ
-    // ==========================================
+function renderInventory() {
+    const invTitles = document.getElementById('inv-titles');
+    invTitles.innerHTML = '';
     
-    const designSteps = [
-      { title: "Шаг 1. Устройство", type: 'list', options: [
-        {name: "Телефон", cost: 3000, priceBonus: 2000}, 
-        {name: "Плеер", cost: 2000, priceBonus: 1500},
-        {name: "Консоль", cost: 5000, priceBonus: 3500}
-      ]},
-      { title: "Шаг 2. Шасси", type: 'list', options: [
-        {name: "Пластик", cost: 100, priceBonus: 50, reqId: 't_8'}, 
-        {name: "Стекло", cost: 300, priceBonus: 200, reqId: 't_19'}
-      ]},
-      { title: "Шаг 3. Экран", type: 'list', options: [
-        {name: "LCD", cost: 100, priceBonus: 50, reqId: 't_0'}, 
-        {name: "OLED", cost: 300, priceBonus: 200, reqId: 't_18'}
-      ]},
-      { title: "Шаг 4. Селфи", type: 'list', options: [
-        {name: "Нет", cost: 0, priceBonus: 0}, 
-        {name: "1 МП", cost: 100, priceBonus: 50, reqId: 't_1'}, 
-        {name: "2 МП", cost: 200, priceBonus: 100, reqId: 't_12'}
-      ]},
-      { title: "Шаг 5. Основная камера", type: 'list', options: [
-        {name: "1 МП", cost: 200, priceBonus: 100, reqId: 't_1'},
-        {name: "2 МП", cost: 400, priceBonus: 200, reqId: 't_12'}
-      ]},
-      { title: "Шаг 6. Процессор", type: 'list', options: [
-        {name: "1 ядро", cost: 200, priceBonus: 100, reqId: 't_2'}, 
-        {name: "2 ядра", cost: 600, priceBonus: 300, reqId: 't_15'}
-      ]},
-      { title: "Шаг 7. Функции", type: 'list', options: [
-        {name: "Без GPS", cost: 0, priceBonus: 0},
-        {name: "GPS", cost: 100, priceBonus: 50, reqId: 't_10'}
-      ]},
-      { title: "Шаг 8. Финал", type: 'final', options: [] }
-    ];
-
-    let currentStep = 0;
-    let currentDesign = { name: 'Телефон', cost: 0, priceBonus: 0 };
-
-    function openDesignStudio() {
-      playSound('click');
-      document.getElementById('design-screen').classList.add('active');
-      currentStep = 0;
-      currentDesign = { name: 'Телефон', cost: 0, priceBonus: 0 };
-      renderDesignStep();
+    if (!userTitles.includes("🧪 Альфа-тестер")) {
+        userTitles.push("🧪 Альфа-тестер");
     }
 
-    function closeDesignStudio() {
-      playSound('click');
-      document.getElementById('design-screen').classList.remove('active');
+    const uniqueTitles = [...new Set(userTitles)];
+    if (uniqueTitles.length === 0) invTitles.innerHTML = '<span style="color:#666; font-size:12px;">Пусто. Крути рулетку!</span>';
+    
+    uniqueTitles.forEach(title => {
+        const isEquipped = currentTitle === title;
+        const el = document.createElement('div');
+        el.className = `inv-item ${isEquipped ? 'equipped' : ''}`;
+        el.innerHTML = `<span>${title}</span><span class="equip-check">✅</span>`;
+        el.onclick = () => equipSpecific('name', title);
+        invTitles.appendChild(el);
+    });
+
+    // --- ЦВЕТА ---
+    const invColors = document.getElementById('inv-colors');
+    invColors.innerHTML = '';
+    const uniqueColors = [...new Set(userColors)];
+    uniqueColors.forEach(color => {
+        const isEquipped = currentColor === color;
+        const item = ALL_ITEMS.color.find(c => c.val === color);
+        const displayName = item ? item.name : color;
+        
+        let colorStyle = '';
+        let realColor = color;
+        if (color === 'neon_pink') { realColor = '#ff00ff'; colorStyle = 'neon-text'; }
+        else if (color === 'neon_cyan') { realColor = '#00ffff'; colorStyle = 'neon-text'; }
+        else if (color === 'neon_blue') { realColor = '#00bfff'; colorStyle = 'neon-text'; }
+        else if (color === 'neon_gold') { realColor = '#ffd700'; colorStyle = 'neon-text'; }
+        else if (color === 'rainbow') { realColor = ''; colorStyle = 'title-gradient'; }
+        
+        const el = document.createElement('div');
+        el.className = `inv-item ${isEquipped ? 'equipped' : ''}`;
+        el.innerHTML = `<span class="${colorStyle}" style="color:${realColor}">${displayName}</span><span class="equip-check">✅</span>`;
+        el.onclick = () => equipSpecific('color', color);
+        invColors.appendChild(el);
+    });
+
+    // --- СТИЛИ ---
+    const invStyles = document.getElementById('inv-styles');
+    invStyles.innerHTML = '';
+    const uniqueStyles = [...new Set(userStyles)];
+    uniqueStyles.forEach(style => {
+        const isEquipped = currentStyle === style;
+        const item = ALL_ITEMS.style.find(s => s.val === style);
+        const displayName = item ? item.name : style;
+        
+        let styleClass = '';
+        if (style === 'bold') styleClass = 'title-bold';
+        if (style === 'italic') styleClass = 'title-italic';
+        if (style === 'uppercase') styleClass = 'title-uppercase';
+        if (style === 'outline') styleClass = 'title-outline';
+        if (style === 'glitch') styleClass = 'title-glitch';
+        if (style === 'hacker') styleClass = 'title-hacker';
+        if (style === 'gradient') styleClass = 'title-gradient';
+        
+        const el = document.createElement('div');
+        el.className = `inv-item ${isEquipped ? 'equipped' : ''}`;
+        el.innerHTML = `<span class="${styleClass}">${displayName}</span><span class="equip-check">✅</span>`;
+        el.onclick = () => equipSpecific('style', style);
+        invStyles.appendChild(el);
+    });
+}
+
+function renderAvatars() {
+    const grid = document.getElementById('avatar-grid');
+    grid.innerHTML = '';
+    ALL_AVATARS.forEach(emoji => {
+        const isUnlocked = userUnlockedAvatars.includes(emoji);
+        const el = document.createElement('div');
+        el.className = `avatar-option ${selectedAvatar === emoji ? 'selected' : ''} ${!isUnlocked ? 'locked' : ''}`;
+        el.innerHTML = `${emoji}<div class="avatar-price">20 <img src="memcoin.png" style="width:8px;height:8px;"></div>`;
+        el.onclick = () => selectAvatar(el, emoji, isUnlocked);
+        grid.appendChild(el);
+    });
+}
+
+function selectAvatar(el, emoji, isUnlocked) {
+    if (!isUnlocked) {
+        if (!confirm(`Эта аватарка стоит 20 мемкоинов. Купить и надеть?`)) return;
     }
+    document.querySelectorAll('.avatar-option').forEach(opt => opt.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedAvatar = emoji;
+}
 
-    function renderDesignStep() {
-      if (currentStep >= designSteps.length) return;
-      const step = designSteps[currentStep];
-      
-      document.getElementById('ds-title').innerText = step.title;
-      document.getElementById('ds-step-info').innerText = `Шаг ${currentStep + 1} из ${designSteps.length}`;
-      document.getElementById('ds-est-price').innerText = `С/С: $${currentDesign.cost.toLocaleString()} | Цена: $${(currentDesign.cost + currentDesign.priceBonus).toLocaleString()}`;
-      document.getElementById('ds-phone-name').innerText = currentDesign.name;
+async function saveProfile() {
+    const newName = document.getElementById('settings-name').value.trim();
+    const oldPass = document.getElementById('settings-old-password').value.trim();
+    const newPass = document.getElementById('settings-new-password').value.trim();
+    
+    if (!newName) { alert("Имя не может быть пустым!"); return; }
+    if (newPass && !oldPass) { alert("Введите старый пароль!"); return; }
 
-      const opts = document.getElementById('ds-options');
-      opts.innerHTML = '';
-
-      if (step.type === 'list') {
-        step.options.forEach(o => {
-          let isLocked = false;
-          if (o.reqId) {
-            let tech = RESEARCH_TREE.find(t => t.id === o.reqId);
-            if (!tech || !tech.unlocked) isLocked = true;
-          }
-          
-          let el = document.createElement('div');
-          el.className = `ds-opt ${isLocked ? 'locked' : ''}`;
-          el.innerHTML = `<span>${o.name} <span style="font-size:10px; color:#aaa;">(+$${o.priceBonus})</span></span><span style="color:var(--gold);">${isLocked ? '🔒' : 'Выбрать'}</span>`;
-          
-          if (!isLocked) {
-            el.onclick = () => {
-              currentDesign.name = o.name; currentDesign.cost = o.cost; currentDesign.priceBonus = o.priceBonus;
-              currentStep++; renderDesignStep();
-            };
-          }
-          opts.appendChild(el);
+    try {
+        const res = await fetch(`${API_URL}/user/update_profile`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ displayName: newName, avatar: selectedAvatar, oldPassword: oldPass || undefined, newPassword: newPass || undefined })
         });
-      }
-      
-      if (step.type === 'final') {
-        let recPrice = currentDesign.cost + currentDesign.priceBonus;
-        opts.innerHTML = `
-          <div style="text-align:center; padding:10px;">
-            <div style="font-size:14px; margin-bottom:15px;">Цена: <span style="color:var(--green);">$${recPrice.toLocaleString()}</span></div>
-            <button class="btn btn-gold" style="width:100%; padding:15px;" onclick="finishRelease(${recPrice}, ${currentDesign.cost})">В разработку</button>
-          </div>
-        `;
-      }
-    }
+        const data = await res.json();
+        if (res.ok) {
+            alert("Профиль обновлен!");
+            loadProfile();
+        } else {
+            alert(data.error);
+        }
+    } catch(e) { alert("Ошибка сервера"); }
+}
 
-    function prevDesignStep() { if (currentStep > 0) { currentStep--; renderDesignStep(); } else { closeDesignStudio(); } }
-    function skipDesignStep() { currentStep++; renderDesignStep(); }
+function renderChances() {
+    let htmlName = '';
+    ALL_ITEMS.name.forEach(item => {
+        const isOwned = userTitles.includes(item.val);
+        const isEquipped = currentTitle === item.val;
+        htmlName += `<div class="chance-item ${isOwned ? 'unlocked' : ''}">
+            <span>${item.val}</span>
+            <div style="display:flex; align-items:center;">
+                <span style="font-size:10px; margin-right:5px;">${item.chance}%</span>
+                ${isOwned && !isEquipped ? `<button class="chance-equip-btn" onclick="equipSpecific('name', '${item.val}')">Надеть</button>` : ''}
+                ${isEquipped ? '<span style="color:#00ff00; font-size:10px; margin-left:5px;">✔️</span>' : ''}
+            </div>
+        </div>`;
+    });
+    document.getElementById('chances-name').innerHTML = htmlName;
 
-    function finishRelease(price, cost) {
-      state.activeDevelopment = { name: currentDesign.name, quality: 5, cost: cost, recommendedPrice: price, daysLeft: 30 };
-      closeDesignStudio(); updateUI(); showToast('Начата разработка', 'blue');
-    }
+    let htmlColor = '';
+    ALL_ITEMS.color.forEach(item => {
+        const isOwned = userColors.includes(item.val);
+        const isEquipped = currentColor === item.val;
+        htmlColor += `<div class="chance-item ${isOwned ? 'unlocked' : ''}">
+            <span class="${item.val.startsWith('neon_') || item.val === 'rainbow' ? 'neon-text' : ''}" style="${item.val.startsWith('neon_') ? 'color:#ff00ff;' : 'color:'+item.val}">${item.name}</span>
+            <div style="display:flex; align-items:center;">
+                <span style="font-size:10px; margin-right:5px;">${item.chance}%</span>
+                ${isOwned && !isEquipped ? `<button class="chance-equip-btn" onclick="equipSpecific('color', '${item.val}')">Надеть</button>` : ''}
+                ${isEquipped ? '<span style="color:#00ff00; font-size:10px; margin-left:5px;">✔️</span>' : ''}
+            </div>
+        </div>`;
+    });
+    document.getElementById('chances-color').innerHTML = htmlColor;
 
-    // ==========================================
-    // 8. ЭКРАН ЗАПУСКА
-    // ==========================================
+    let htmlStyle = '';
+    ALL_ITEMS.style.forEach(item => {
+        const isOwned = userStyles.includes(item.val);
+        const isEquipped = currentStyle === item.val;
+        htmlStyle += `<div class="chance-item ${isOwned ? 'unlocked' : ''}">
+            <span class="title-${item.val}">${item.name}</span>
+            <div style="display:flex; align-items:center;">
+                <span style="font-size:10px; margin-right:5px;">${item.chance}%</span>
+                ${isOwned && !isEquipped ? `<button class="chance-equip-btn" onclick="equipSpecific('style', '${item.val}')">Надеть</button>` : ''}
+                ${isEquipped ? '<span style="color:#00ff00; font-size:10px; margin-left:5px;">✔️</span>' : ''}
+            </div>
+        </div>`;
+    });
+    document.getElementById('chances-style').innerHTML = htmlStyle;
+}
+
+function toggleChances(type, event) {
+    const box = document.getElementById('chances-' + type);
+    const btn = event ? event.target : null;
     
-    let currentLaunchData = null;
-
-    function showLaunchModal() {
-      let dev = state.activeDevelopment;
-      if (!dev) return;
-
-      currentLaunchData = { name: dev.name, unitPrice: dev.recommendedPrice, unitCost: dev.cost, marketingCost: 0, baseDemand: Math.floor(500 + dev.quality * 150), batchSize: 0 };
-      document.getElementById('launch-device-name').innerText = dev.name;
-      document.getElementById('launch-price').innerText = '$' + dev.recommendedPrice.toLocaleString();
-      document.getElementById('launch-cost').innerText = '$' + dev.cost.toLocaleString();
-      document.getElementById('launch-margin').innerText = '$' + (dev.recommendedPrice - dev.cost).toLocaleString();
-
-      const grid = document.getElementById('launch-marketing-options');
-      grid.innerHTML = '';
-
-      const options = [
-        { id: 'none', title: 'Нет рекламы', price: 0, bonus: 0 },
-        { id: 'online', title: 'Онлайн', price: Math.floor(dev.cost * 1000), bonus: 0.4 }
-      ];
-
-      options.forEach(opt => {
-        let btn = document.createElement('div');
-        btn.className = `launch-btn ${opt.id === 'none' ? 'active' : ''}`;
-        btn.id = `mk-${opt.id}`;
-        btn.innerHTML = `<div class="title">${opt.title}</div><div class="price">$${opt.price.toLocaleString()}</div>`;
-        btn.onclick = () => selectMarketing(opt);
-        grid.appendChild(btn);
-      });
-
-      selectMarketing(options[0]);
-      document.getElementById('modal-launch').classList.add('active');
+    if (box.style.display === 'block') {
+        box.style.display = 'none';
+        if (btn) btn.innerHTML = 'Показать шансы ▼';
+    } else {
+        box.style.display = 'block';
+        if (btn) btn.innerHTML = 'Скрыть шансы ▲';
     }
+}
 
-    function selectMarketing(opt) {
-      document.querySelectorAll('.launch-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(`mk-${opt.id}`).classList.add('active');
-      currentLaunchData.marketingCost = opt.price;
-      let finalDemand = Math.floor(currentLaunchData.baseDemand * (1 + opt.bonus));
-      currentLaunchData.baseDemand = finalDemand;
-      currentLaunchData.batchSize = finalDemand * 2;
-      document.getElementById('launch-demand').innerText = finalDemand.toLocaleString();
-      document.getElementById('launch-total-cost').innerText = '$' + opt.price.toLocaleString();
+// --- 7. ОСТАЛЬНЫЕ МОДАЛКИ ---
+function openShop() {
+    loadProfile();
+    document.getElementById('shop-modal').classList.add('active');
+}
+
+function closeShop(event) {
+    if (event) {
+        if (event.target.id !== 'shop-modal' && !event.target.closest('.btn-close-modal')) return;
     }
+    document.getElementById('shop-modal').classList.remove('active');
+}
 
-    function cancelLaunch() { state.activeDevelopment.daysLeft = 1; document.getElementById('modal-launch').classList.remove('active'); }
+function openLeaderboard() {
+    document.getElementById('leaderboard-modal').classList.add('active');
     
-    function startProduction() {
-      if (state.money < currentLaunchData.marketingCost) { showToast('Мало денег!', 'red'); return; }
-      state.money -= currentLaunchData.marketingCost;
-      let dev = state.activeDevelopment;
-      
-      let newDevice = {
-        id: Date.now(), name: currentLaunchData.name, unitPrice: currentLaunchData.unitPrice, unitCost: currentLaunchData.unitCost,
-        baseDemand: currentLaunchData.baseDemand, totalProduced: currentLaunchData.batchSize, totalSold: 0, totalIncome: 0, totalCostProduction: 0,
-        totalCostMarketing: currentLaunchData.marketingCost, weeksOnSale: 0, lastProcessedWeek: 0, status: 'active', weeklyHistory: [], bestWeek: 0,
-        releaseYear: state.year, lifespan: 100
-      };
-
-      state.releasedPhones.push(newDevice);
-      state.reputation += (dev.quality / 10);
-      state.activeDevelopment = null;
-
-      document.getElementById('modal-launch').classList.remove('active');
-      playSound('release'); startConfetti(); showToast('Телефон в продаже!', 'green');
-      updateUI();
+    if (!leaderboardInterval) {
+        loadLeaderboard();
+        startLeaderboardTimer();
     }
+}
 
-    // ==========================================
-    // 9. МАГАЗИН, НАУКА, УТИЛИТЫ
-    // ==========================================
-
-    const SHOP_ITEMS = {
-      desks: [{ id: 'desk_1', name: 'Стол', price: 0, icon: '🪵', bonus: 0 }, { id: 'desk_2', name: 'Деревянный', price: 12000, icon: '🪵', bonus: 3 }],
-      chairs: [{ id: 'chair_1', name: 'Табурет', price: 0, icon: '🪑', bonus: 0 }],
-      pcs: [{ id: 'pc_1', name: 'ЭЛТ', price: 0, icon: '📺', bonus: 0 }],
-      lab: [], rest: [], plants: [], lighting: [], decor: []
-    };
-
-    function getShopItemById(id) {
-      for (let cat in SHOP_ITEMS) { let item = SHOP_ITEMS[cat].find(i => i.id === id); if (item) return item; }
-      return null;
+function closeLeaderboard(event) {
+    if (event) {
+        if (event.target.id !== 'leaderboard-modal' && !event.target.closest('.btn-close-modal')) return;
     }
+    document.getElementById('leaderboard-modal').classList.remove('active');
+}
 
-    function switchShopTab(tab) {
-      document.querySelectorAll('#shop-tabs .btn').forEach(b => b.style.background = '#333');
-      if (event && event.target) event.target.style.background = 'var(--blue)';
-      const list = document.getElementById('shop-list');
-      list.innerHTML = '';
-      if (!SHOP_ITEMS[tab]) return;
-      SHOP_ITEMS[tab].forEach(item => {
-        let el = document.createElement('div');
-        el.className = 'card'; el.style.cssText = 'flex-direction:column; min-width:140px; text-align:center;';
-        el.innerHTML = `<div style="font-size:35px;">${item.icon}</div><div style="font-size:12px; font-weight:900;">${item.name}</div><div style="color:var(--gold);">$${item.price}</div><button class="btn" onclick="buyItem('${tab}', '${item.id}')">Купить</button>`;
-        list.appendChild(el);
-      });
+async function loadLeaderboard() {
+    try {
+        const res = await fetch(`${API_URL}/leaderboard`, { headers: { 'Authorization': `Bearer ${token}` } });
+        const data = await res.json();
+        const list = document.getElementById('leaderboard-list');
+        if (!res.ok || !data.leaderboard) { list.innerHTML = '<p style="text-align:center; color:#ff0055;">Ошибка загрузки</p>'; return; }
+        list.innerHTML = '';
+        data.leaderboard.forEach((player, index) => {
+            const rankColors = ['#ffd700', '#c0c0c0', '#cd7f32'];
+            const rankColor = rankColors[index] || '#888';
+            let titleHtml = '';
+            if (player.title) {
+                let styleClass = '';
+                if (player.title_style === 'bold') styleClass = 'title-bold';
+                if (player.title_style === 'italic') styleClass = 'title-italic';
+                if (player.title_style === 'uppercase') styleClass = 'title-uppercase';
+                if (player.title_style === 'outline') styleClass = 'title-outline';
+                if (player.title_style === 'glitch') styleClass = 'title-glitch';
+                if (player.title_style === 'hacker') styleClass = 'title-hacker';
+                if (player.title_style === 'gradient') styleClass = 'title-gradient';
+                
+                let colorStyle = `color: ${player.title_color};`;
+                if (player.title_color.startsWith('neon_')) {
+                    styleClass += ' neon-text';
+                    colorStyle = player.title_color === 'neon_pink' ? 'color: #ff00ff;' : player.title_color === 'neon_cyan' ? 'color: #00ffff;' : player.title_color === 'neon_blue' ? 'color: #00bfff;' : 'color: #ffd700;';
+                }
+                if (player.title_color === 'rainbow') {
+                    styleClass += ' title-gradient';
+                    colorStyle = '';
+                }
+                titleHtml = `<span class="user-title ${styleClass}" style="${colorStyle}">${player.title}</span>`;
+            }
+            list.innerHTML += `
+                <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px; border-left: 4px solid ${rankColor};">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-weight: bold; color: ${rankColor}; font-size: 16px; width: 20px;">#${index + 1}</span>
+                        <span style="font-size: 20px;">${player.avatar}</span>
+                        <div style="display: flex; flex-direction: column;">
+                            <span style="font-weight: bold; font-size: 14px;">${player.display_name || 'Игрок'}</span>
+                            ${titleHtml}
+                        </div>
+                    </div>
+                    <div style="font-weight: bold; color: #ffd700; display: flex; align-items: center; gap: 4px;">
+                        ${player.global_coins} <img src="memcoin.png" style="width: 14px; height: 14px;" onerror="this.style.display='none'">
+                    </div>
+                </div>
+            `;
+        });
+    } catch (error) { console.error(error); }
+}
+
+function startLeaderboardTimer() {
+    let timeLeft = 900; 
+    const timerEl = document.getElementById('leaderboard-timer');
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        const mins = Math.floor(timeLeft / 60);
+        const secs = timeLeft % 60;
+        timerEl.innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            timeLeft = 900;
+            loadLeaderboard();
+            startLeaderboardTimer();
+        }
+    }, 1000);
+    leaderboardInterval = true;
+}
+
+function openModal(url, title, icon, desc) {
+  currentGameUrl = url;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-icon').textContent = icon;
+  document.getElementById('modal-desc').textContent = desc;
+  document.getElementById('game-modal').classList.add('active');
+}
+
+function closeModal(event) {
+  if (event) { if (event.target.id !== 'game-modal' && !event.target.closest('.btn-close-modal')) return; }
+  document.getElementById('game-modal').classList.remove('active');
+}
+
+document.getElementById('modal-btn-play').onclick = () => {
+  if (currentGameUrl) window.location.href = currentGameUrl;
+};
+
+function openAbout() {
+    document.getElementById('about-modal').classList.add('active');
+}
+
+function closeAbout(event) {
+    if (event) {
+        if (event.target.id !== 'about-modal' && !event.target.closest('.btn-close-modal')) return;
     }
+    document.getElementById('about-modal').classList.remove('active');
+}
 
-    function buyItem(cat, itemId) {
-      let item = SHOP_ITEMS[cat].find(i => i.id === itemId);
-      if (!item || state.money < item.price) return;
-      state.money -= item.price;
-      if (cat === 'desks') state.workstations.push({ id: Date.now(), deskId: item.id, chairId: null, pcId: null });
-      playSound('buy'); updateUI();
+window.onload = () => {
+    if (token && currentUsername) {
+        startApp();
+    } else {
+        document.getElementById('auth-screen').style.display = 'flex';
+        document.getElementById('main-app').style.display = 'none';
+        document.getElementById('alpha-modal').classList.remove('active');
     }
-
-    function switchTab(tabId) {
-      playSound('click');
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(n => n.classList.remove('active'));
-      document.getElementById(`screen-${tabId}`).classList.add('active');
-      
-      const map = { overview: 0, devices: 1, empire: 2, markets: 3, office: 4, team: 5, shop: 6, research: 8 };
-      const btns = document.querySelectorAll('.nav-btn');
-      if (map[tabId] !== undefined && btns[map[tabId]]) btns[map[tabId]].classList.add('active');
-      
-      if (tabId === 'devices') renderDevicesScreen();
-      if (tabId === 'research') { const c = document.getElementById('tree-canvas'); c.width = c.clientWidth; c.height = c.clientHeight; drawTree(); }
-    }
-
-    function initTreeCanvas() {}
-    function drawTree() {}
-
-    function generateResearchTree() {
-      // (Упрощенная версия для демо)
-      RESEARCH_TREE = [
-        { id: 't_0', branch: 'screen', name: 'LCD', yearReq: 2007, cost: 50, unlocked: false },
-        { id: 't_1', branch: 'camera', name: '1 МП', yearReq: 2007, cost: 50, unlocked: false },
-        { id: 't_8', branch: 'body', name: 'Пластик', yearReq: 2007, cost: 0, unlocked: true }
-      ];
-    }
-
-    function showToast(msg, type = 'green') {
-      const t = document.getElementById('toast');
-      t.innerText = msg;
-      t.style.borderColor = type === 'red' ? 'var(--red)' : 'var(--green)';
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 3000);
-    }
-
-    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-    function triggerBankruptcy() { state.speed = 0; showToast('Банкротство!', 'red'); }
-
-    const canvasConfetti = document.getElementById('confetti-canvas');
-    const ctxConfetti = canvasConfetti.getContext('2d');
-    let particles = [];
-    function startConfetti() {
-      canvasConfetti.width = window.innerWidth; canvasConfetti.height = window.innerHeight;
-      particles = [];
-      for (let i = 0; i < 50; i++) particles.push({ x: canvasConfetti.width/2, y: canvasConfetti.height/2, vx: (Math.random()-0.5)*15, vy: (Math.random()-0.5)*15, color: `hsl(${Math.random()*360},100%,50%)`, size: Math.random()*5+2, life: 100 });
-      requestAnimationFrame(updateConfetti);
-    }
-    function updateConfetti() {
-      ctxConfetti.clearRect(0,0,canvasConfetti.width,canvasConfetti.height); let alive = false;
-      particles.forEach(p => { if (p.life > 0) { alive = true; p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.life--; ctxConfetti.fillStyle = p.color; ctxConfetti.fillRect(p.x, p.y, p.size, p.size); } });
-      if (alive) requestAnimationFrame(updateConfetti);
-    }
-
+};
   </script>
 </body>
-</html>
+  </html>
