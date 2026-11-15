@@ -1217,6 +1217,7 @@
     let currentFriendId = null;
     let currentFriendName = "";
     let chatPollInterval = null;
+    let currentPollRate = 20000; // Стартуем с 20 сек
 
     function openFriends() { document.getElementById('friends-modal').classList.add('active'); loadFriendsList(); }
     function closeFriends(e) { if (e && e.target.id !== 'friends-modal') return; document.getElementById('friends-modal').classList.remove('active'); }
@@ -1312,8 +1313,13 @@
         document.getElementById('chat-settings-btn').style.display = 'block';
         document.getElementById('chat-settings-menu').style.display = 'none';
         renderLocalHistory();
+        
+        // Отмечаем прочитанным
+        fetch(`${API_URL}/chat/mark_read/${currentFriendId}`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } }).catch(()=>{});
+        
         clearInterval(chatPollInterval);
-        chatPollInterval = setInterval(fetchNewMessages, 5000);
+        currentPollRate = 20000; // Сбрасываем на 20 сек
+        chatPollInterval = setInterval(fetchNewMessages, currentPollRate);
     }
 
     function backToFriendsList() {
@@ -1330,10 +1336,32 @@
     function renderLocalHistory() {
         const box = document.getElementById('chat-messages');
         const history = JSON.parse(localStorage.getItem(getLocalHistoryKey()) || '[]');
+        
         box.innerHTML = '';
         history.forEach(m => {
             const isMine = m.sender_id !== currentFriendId;
-            box.innerHTML += `<div style="max-width: 80%; align-self: ${isMine ? 'flex-end' : 'flex-start'}; background: ${isMine ? '#4facfe' : '#333'}; color: ${isMine ? '#000' : '#fff'}; padding: 8px 12px; border-radius: 10px; font-size: 13px;">${m.text}</div>`;
+            
+            let reportBtn = '';
+            if (!isMine) {
+                reportBtn = `<div style="display: flex; justify-content: flex-end; margin-top: 2px;">
+                    <span onclick="reportMessage(${m.id}, ${m.sender_id})" style="font-size: 10px; color: #ff0055; cursor: pointer; background: rgba(255,0,85,0.1); padding: 2px 5px; border-radius: 5px;">🚩 Репорт</span>
+                </div>`;
+            }
+
+            let statusIcon = '';
+            if (isMine) {
+                statusIcon = m.is_read ? '✓✓' : (m.id.toString().startsWith('temp_') ? '⏳' : '✓');
+            }
+
+            box.innerHTML += `
+                <div style="max-width: 80%; align-self: ${isMine ? 'flex-end' : 'flex-start'}; display: flex; flex-direction: column; align-items: ${isMine ? 'flex-end' : 'flex-start'}; margin-bottom: 5px;">
+                    <div style="background: ${isMine ? '#4facfe' : '#333'}; color: ${isMine ? '#000' : '#fff'}; padding: 8px 12px; border-radius: 10px; font-size: 13px; display: flex; align-items: center; gap: 5px;">
+                        ${m.text}
+                        ${isMine ? `<span style="font-size: 10px; color: ${m.is_read ? '#00ff88' : '#666'};">${statusIcon}</span>` : ''}
+                    </div>
+                    ${reportBtn}
+                </div>
+            `;
         });
         box.scrollTop = box.scrollHeight;
     }
@@ -1343,6 +1371,7 @@
         try {
             const res = await fetch(`${API_URL}/chat/messages/${currentFriendId}`, { headers: { 'Authorization': `Bearer ${token}` } });
             const data = await res.json();
+            
             if (data.messages && data.messages.length > 0) {
                 let local = JSON.parse(localStorage.getItem(getLocalHistoryKey()) || '[]');
                 const localIds = new Set(local.map(m => m.id));
@@ -1354,6 +1383,13 @@
                     localStorage.setItem(getLocalHistoryKey(), JSON.stringify(local));
                     renderLocalHistory();
                 }
+            }
+
+            if (data.next_poll_ms && data.next_poll_ms !== currentPollRate) {
+                currentPollRate = data.next_poll_ms;
+                clearInterval(chatPollInterval);
+                chatPollInterval = setInterval(fetchNewMessages, currentPollRate);
+                console.log(`📡 Интервал обновления чата: ${currentPollRate} мс`);
             }
         } catch(e) {}
     }
@@ -1371,12 +1407,38 @@
             });
             if (res.ok) {
                 let local = JSON.parse(localStorage.getItem(getLocalHistoryKey()) || '[]');
-                local.push({ id: 'temp_' + Date.now(), sender_id: 'me', text: text });
+                local.push({ id: 'temp_' + Date.now(), sender_id: 'me', text: text, is_read: false });
                 localStorage.setItem(getLocalHistoryKey(), JSON.stringify(local));
                 renderLocalHistory();
             } else {
                 const err = await res.json();
                 alert(err.error);
+            }
+        } catch(e) { alert("Ошибка сети"); }
+    }
+
+    async function reportMessage(messageId, reportedId) {
+        if (!confirm("Пожаловаться на это сообщение?")) return;
+        try {
+            const res = await fetch(`${API_URL}/chat/report`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ messageId, reportedId })
+            });
+            const data = await res.json();
+            
+            if (data.action === "offer_block") {
+                if (confirm(data.message)) {
+                    await fetch(`${API_URL}/chat/block`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                        body: JSON.stringify({ friendId: reportedId })
+                    });
+                    alert("Игрок заблокирован.");
+                    backToFriendsList();
+                }
+            } else {
+                alert(data.message);
             }
         } catch(e) { alert("Ошибка сети"); }
     }
@@ -1418,4 +1480,4 @@
     };
   </script>
 </body>
-  </html>
+</html>
