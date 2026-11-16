@@ -181,8 +181,6 @@
     .anthem-container p:last-child { margin-bottom: 0; }
 
     /* ЧАТ И ДРУЗЬЯ */
-    #chat-window { position: fixed; top: 60px; right: 10px; width: 340px; height: 500px; max-width: 90vw; max-height: 80vh; background: #151b22; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); display: none; flex-direction: column; z-index: 3000; border: 1px solid #4facfe; overflow: hidden; font-family: sans-serif; }
-    
     #friends-screen { position: fixed; inset: 0; background: #0f2027; z-index: 2000; display: none; flex-direction: column; }
     .friends-header { display: flex; align-items: center; padding: 15px; background: #1a2a33; border-bottom: 1px solid #333; }
     .friends-header button { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; padding-right: 15px; }
@@ -207,10 +205,226 @@
     .profile-view { position: absolute; inset: 0; background: #0f2027; z-index: 10; flex-direction: column; display: none; }
     .profile-header { display: flex; align-items: center; padding: 15px; background: #1a2a33; border-bottom: 1px solid #333; }
     .profile-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+
+    /* ============ НОВЫЙ ЧАТ (ФУЛЛ-СКРИН) ============ */
+    #chat-screen {
+        position: fixed; inset: 0; background: #0f2027; z-index: 3000;
+        display: none; flex-direction: column; font-family: inherit;
+    }
+    .chat-topbar {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 15px; background: #1a2a33;
+        border-bottom: 1px solid #333; flex-shrink: 0;
+    }
+    .chat-user-info {
+        display: flex; align-items: center; gap: 10px;
+        cursor: pointer; padding: 4px 8px 4px 4px; border-radius: 30px;
+        transition: 0.2s; min-width: 0; flex: 1;
+    }
+    .chat-user-info:active { background: rgba(79,172,254,0.15); }
+    .chat-user-avatar {
+        width: 38px; height: 38px; border-radius: 50%;
+        background: rgba(79,172,254,0.15); border: 1.5px solid #4facfe;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 22px; flex-shrink: 0;
+    }
+    .chat-user-name {
+        font-size: 15px; font-weight: bold; color: #fff;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .chat-topbar-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .chat-icon-btn {
+        background: transparent; border: 1.5px solid #444; color: #fff;
+        width: 38px; height: 38px; border-radius: 50%;
+        font-size: 18px; cursor: pointer; display: flex;
+        align-items: center; justify-content: center; transition: 0.2s;
+    }
+    .chat-icon-btn:active { transform: scale(0.9); }
+    .chat-icon-btn.active { border-color: #ff0055; background: rgba(255,0,85,0.15); box-shadow: 0 0 15px rgba(255,0,85,0.4); }
+
+    /* ---- СПИСОК ДИАЛОГОВ ---- */
+    .chat-dialogs-list { flex: 1; overflow-y: auto; padding: 0; display: flex; flex-direction: column; }
+    .chat-dialogs-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 15px; font-size: 15px; font-weight: bold; color: #ffd700;
+        border-bottom: 1px solid #333; flex-shrink: 0;
+    }
+    .chat-new-btn {
+        background: linear-gradient(90deg, #00f2fe, #4facfe); color: #000;
+        border: none; padding: 8px 14px; border-radius: 20px;
+        font-size: 13px; font-weight: bold; cursor: pointer;
+    }
+    .chat-dialog-item {
+        display: flex; align-items: center; gap: 12px; padding: 12px 15px;
+        border-bottom: 1px solid #1a2a33; cursor: pointer; transition: 0.2s;
+    }
+    .chat-dialog-item:active { background: rgba(79,172,254,0.1); }
+    .chat-dialog-avatar {
+        width: 48px; height: 48px; border-radius: 50%;
+        background: rgba(79,172,254,0.15); border: 1.5px solid #4facfe;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 26px; flex-shrink: 0; position: relative;
+    }
+    .chat-dialog-online {
+        position: absolute; bottom: 0; right: 0;
+        width: 12px; height: 12px; border-radius: 50%;
+        border: 2px solid #0f2027;
+    }
+    .chat-dialog-info { flex: 1; min-width: 0; }
+    .chat-dialog-name {
+        font-size: 14px; font-weight: bold; color: #fff; margin-bottom: 2px;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .chat-dialog-last {
+        font-size: 12px; color: #888;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .chat-dialog-empty { padding: 40px 20px; text-align: center; color: #666; font-size: 14px; }
+
+    /* ---- ДИАЛОГ ---- */
+    #chat-dialog-view { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .chat-messages-full {
+        flex: 1; overflow-y: auto; padding: 15px 15px 10px;
+        display: flex; flex-direction: column; gap: 8px;
+        scrollbar-width: thin; scrollbar-color: #4facfe #0f2027;
+    }
+    .chat-messages-full::-webkit-scrollbar { width: 6px; }
+    .chat-messages-full::-webkit-scrollbar-thumb { background: #4facfe; border-radius: 3px; }
+
+    .chat-msg-row {
+        display: flex; align-items: flex-end; gap: 8px;
+        max-width: 82%; animation: msgFadeIn 0.2s ease-out;
+    }
+    @keyframes msgFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .chat-msg-row.mine { align-self: flex-end; flex-direction: row-reverse; }
+    .chat-msg-row.theirs { align-self: flex-start; }
+
+    .chat-msg-bubble {
+        padding: 10px 14px; border-radius: 16px;
+        font-size: 14px; line-height: 1.4; word-break: break-word; position: relative;
+    }
+    .chat-msg-row.mine .chat-msg-bubble { background: #4facfe; color: #000; border-bottom-right-radius: 4px; }
+    .chat-msg-row.theirs .chat-msg-bubble { background: #253845; color: #fff; border-bottom-left-radius: 4px; }
+    .chat-msg-time { font-size: 10px; opacity: 0.6; margin-top: 3px; }
+    .chat-msg-read { font-size: 10px; margin-left: 5px; }
+
+    /* Кружки репорта */
+    .chat-report-circle {
+        width: 26px; height: 26px; border-radius: 50%;
+        border: 2px solid #444; background: rgba(0,0,0,0.3);
+        display: none; align-items: center; justify-content: center;
+        cursor: pointer; flex-shrink: 0; transition: 0.2s;
+        font-size: 14px; font-weight: 900; color: #ff0055;
+    }
+    #chat-screen.report-mode .chat-report-circle { display: flex; }
+    #chat-screen.report-mode .chat-msg-row.theirs .chat-report-circle { animation: pulseCircle 1.5s infinite; }
+    .chat-report-circle:active { transform: scale(0.85); }
+    @keyframes pulseCircle { 0%,100% { box-shadow: 0 0 0 0 rgba(255,0,85,0.4); } 50% { box-shadow: 0 0 0 6px rgba(255,0,85,0); } }
+
+    /* Заблокирован-бар */
+    .chat-blocked-bar {
+        background: #3d0a15; border-top: 2px solid #ff0055;
+        padding: 15px 20px; display: flex; flex-direction: column;
+        align-items: center; gap: 10px; flex-shrink: 0;
+    }
+    .chat-blocked-text { font-size: 13px; font-weight: bold; color: #ff0055; text-align: center; line-height: 1.4; }
+    .chat-unblock-btn {
+        background: linear-gradient(90deg, #ff0055, #ff4d88); color: #fff;
+        border: none; padding: 10px 20px; border-radius: 10px;
+        font-size: 13px; font-weight: bold; cursor: pointer;
+    }
+    .chat-unblock-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Поле ввода */
+    .chat-input-bar {
+        display: flex; padding: 10px 12px; background: #0f2027;
+        border-top: 1px solid #333; gap: 8px; flex-shrink: 0;
+    }
+    .chat-input-bar input {
+        flex: 1; padding: 12px 15px; border: 1px solid #333;
+        border-radius: 24px; background: #1a2a33; color: #fff;
+        font-size: 14px; outline: none;
+    }
+    .chat-input-bar input:focus { border-color: #4facfe; }
+    .chat-send-btn {
+        background: linear-gradient(90deg, #00f2fe, #4facfe);
+        color: #000; border: none; width: 46px; height: 46px;
+        border-radius: 50%; cursor: pointer; font-size: 18px; font-weight: bold;
+    }
+    .chat-send-btn:active { transform: scale(0.9); }
+
+    /* ---- МОДАЛКА РЕПОРТА ---- */
+    .report-modal-overlay {
+        position: absolute; inset: 0; background: rgba(0,0,0,0.85);
+        z-index: 20; display: flex; align-items: center; justify-content: center;
+        padding: 20px; backdrop-filter: blur(8px);
+    }
+    .report-modal-box {
+        background: #151b22; border: 2px solid #ff0055; border-radius: 20px;
+        padding: 22px 18px; width: 100%; max-width: 420px;
+        display: flex; flex-direction: column; gap: 12px;
+    }
+    .report-modal-title { font-size: 18px; font-weight: bold; color: #ff0055; text-align: center; }
+    .report-modal-subtitle { font-size: 12px; color: #888; text-align: center; }
+    .report-modal-box textarea {
+        width: 100%; min-height: 100px; max-height: 180px; resize: vertical;
+        padding: 10px; border-radius: 10px; border: 1px solid #444;
+        background: #0f2027; color: #fff; font-size: 13px; font-family: inherit;
+        outline: none;
+    }
+    .report-modal-box textarea:focus { border-color: #ff0055; }
+    .report-char-count { font-size: 11px; color: #666; text-align: right; margin-top: -8px; }
+    .report-submit-btn {
+        background: linear-gradient(90deg, #ff0055, #ff4d88); color: #fff;
+        border: none; padding: 13px; border-radius: 10px;
+        font-size: 15px; font-weight: bold; cursor: pointer;
+    }
+    .report-cancel-btn {
+        background: transparent; border: 1px solid #444; color: #ccc;
+        padding: 11px; border-radius: 10px; font-size: 13px;
+        font-weight: bold; cursor: pointer;
+    }
+
+    /* ---- НАСТРОЙКИ ЧАТА ---- */
+    .chat-settings-overlay {
+        position: absolute; inset: 0; background: #0f2027;
+        z-index: 15; display: flex; flex-direction: column;
+    }
+    .chat-settings-topbar {
+        display: flex; align-items: center; gap: 10px; padding: 12px 15px;
+        background: #1a2a33; border-bottom: 1px solid #333;
+        font-size: 16px; font-weight: bold; color: #fff; flex-shrink: 0;
+    }
+    .chat-settings-content { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+    .chat-settings-row {
+        background: #1a2a33; border: 1px solid #333; color: #fff;
+        padding: 16px 18px; border-radius: 12px; font-size: 14px;
+        font-weight: bold; text-align: left; cursor: pointer;
+        display: flex; align-items: center; gap: 10px; transition: 0.2s; width: 100%;
+    }
+    .chat-settings-row:active { transform: scale(0.98); }
+    .chat-settings-row:disabled { opacity: 0.5; cursor: not-allowed; }
+    .chat-settings-danger { color: #ff3860; border-color: #5c1f2d; background: #2a1015; }
+    .chat-settings-danger:active { background: #3d0a15; }
+    .chat-settings-success { color: #00ff88; border-color: #1f5c3a; background: #102a19; }
+    .chat-settings-success:active { background: #173d25; }
+    .chat-settings-info { font-size: 11px; color: #666; padding: 5px 10px; }
+
+    /* ---- ПИКЕР ДРУЗЕЙ ---- */
+    .chat-picker-overlay {
+        position: absolute; inset: 0; background: #0f2027;
+        z-index: 16; display: flex; flex-direction: column;
+    }
+    .chat-picker-list { flex: 1; overflow-y: auto; padding: 10px 0; }
+    .chat-picker-item {
+        display: flex; align-items: center; gap: 12px; padding: 12px 20px;
+        cursor: pointer; transition: 0.2s; border-bottom: 1px solid #1a2a33;
+    }
+    .chat-picker-item:active { background: rgba(79,172,254,0.15); }
   </style>
 </head>
 <body>
-  <!-- ЭКРАН ВХОДА -->
+<!-- ЭКРАН ВХОДА -->
 <div id="auth-screen">
   <div class="auth-box">
     <h2 id="auth-title">Вход</h2>
@@ -501,38 +715,86 @@
   </div>
 </div>
 
-<!-- ОКНО ЧАТА -->
-<div id="chat-window">
-  <div style="background: #4facfe; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; color: #000; font-weight: bold;">
-      <span id="chat-header-title">Друзья</span>
-      <div style="display: flex; gap: 10px; align-items: center;">
-          <span id="chat-settings-btn" onclick="toggleChatSettings()" style="cursor: pointer; font-size: 18px; display: none;">⚙️</span>
-          <span onclick="toggleChatWindow()" style="cursor: pointer; font-size: 20px;">✖</span>
-      </div>
+<!-- ФУЛЛ-СКРИН ЧАТ -->
+<div id="chat-screen">
+  <!-- ВЕРХНИЙ БАР -->
+  <div class="chat-topbar">
+    <div class="chat-user-info" id="chat-user-info">
+      <div class="chat-user-avatar" id="chat-user-avatar">😎</div>
+      <div class="chat-user-name" id="chat-user-name">Чат</div>
+    </div>
+    <div class="chat-topbar-actions">
+      <button class="chat-icon-btn" id="chat-report-btn" onclick="toggleReportMode()">🚩</button>
+      <button class="chat-icon-btn" id="chat-settings-btn-top" onclick="openChatSettings()" style="display:none;">⚙️</button>
+    </div>
   </div>
-  <div id="chat-friends-list" style="flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 5px;"></div>
-  <div id="chat-dialog-area" style="display: none; flex-direction: column; height: 100%; position: absolute; top: 0; left: 0; width: 100%; background: #151b22;">
-      <div style="background: #1a2a33; padding: 10px 15px; display: flex; align-items: center; border-bottom: 1px solid #333;">
-          <button onclick="backToFriendsList()" style="background: none; border: none; color: #4facfe; font-size: 20px; cursor: pointer; margin-right: 10px;">←</button>
-          <span id="dialog-user-name" style="font-weight: bold; color: #fff;">Друг</span>
-      </div>
-      <div id="chat-messages" style="flex: 1; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
-      <div id="chat-blocked-notice" style="display: none; padding: 15px; text-align: center; background: #1a2a33; border-top: 1px solid #333; font-size: 13px; color: #ff0055; font-weight: bold;">
-          🚫 Вы заблокированы и не можете писать сообщения.
-      </div>
-      <div id="chat-input-area" style="display: flex; padding: 10px; border-top: 1px solid #333; background: #0f2027;">
-          <input type="text" id="chat-input" placeholder="Сообщение..." style="flex: 1; padding: 10px; border: none; border-radius: 8px; background: #1a2a33; color: #fff; outline: none;" onkeypress="if(event.key==='Enter') sendMessage()">
-          <button onclick="sendMessage()" style="background: #4facfe; color: #000; border: none; padding: 0 15px; margin-left: 8px; border-radius: 8px; cursor: pointer; font-weight: bold;">➤</button>
-      </div>
+
+  <!-- СПИСОК ДИАЛОГОВ -->
+  <div id="chat-dialogs-list">
+    <div class="chat-dialogs-header">
+      <span>💬 Мои чаты</span>
+      <button class="chat-new-btn" onclick="openNewChatPicker()">+ Написать</button>
+    </div>
+    <div id="chat-dialogs-container"></div>
   </div>
-  <div id="chat-settings-menu" style="display: none; position: absolute; top: 50px; right: 10px; background: #1a2a33; border: 1px solid #444; border-radius: 10px; padding: 5px; z-index: 10; box-shadow: 0 5px 15px rgba(0,0,0,0.5);">
-      <div onclick="clearLocalHistory()" style="padding: 10px; font-size: 13px; color: #fff; cursor: pointer; border-bottom: 1px solid #333;">🗑️ Очистить у себя</div>
-      <div onclick="blockCurrentFriend()" style="padding: 10px; font-size: 13px; color: #ff0055; cursor: pointer;">🚫 Заблокировать</div>
+
+  <!-- ДИАЛОГ -->
+  <div id="chat-dialog-view" style="display:none;">
+    <div id="chat-messages-full" class="chat-messages-full"></div>
+    <div id="chat-blocked-bar" class="chat-blocked-bar" style="display:none;"></div>
+    <div id="chat-input-bar" class="chat-input-bar">
+      <input type="text" id="chat-input" placeholder="Сообщение..." maxlength="1000"
+             onkeypress="if(event.key==='Enter') sendMessage()">
+      <button class="chat-send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА РЕПОРТА -->
+  <div id="report-modal" class="report-modal-overlay" style="display:none;">
+    <div class="report-modal-box">
+      <div class="report-modal-title">🚩 Сообщить о нарушении</div>
+      <div class="report-modal-subtitle">Опиши проблему (необязательно):</div>
+      <textarea id="report-reason" maxlength="500" placeholder="Например: оскорбления, спам, реклама..."></textarea>
+      <div class="report-char-count"><span id="report-chars">0</span>/500</div>
+      <button class="report-submit-btn" onclick="submitReport()">Отправить репорт</button>
+      <button class="report-cancel-btn" onclick="closeReportModal()">Отмена</button>
+    </div>
+  </div>
+
+  <!-- НАСТРОЙКИ ЧАТА -->
+  <div id="chat-settings-screen" class="chat-settings-overlay" style="display:none;">
+    <div class="chat-settings-topbar">
+      <button class="chat-icon-btn" onclick="closeChatSettings()">←</button>
+      <span>Настройки чата</span>
+    </div>
+    <div class="chat-settings-content">
+      <button class="chat-settings-row chat-settings-danger" id="chat-block-btn" onclick="blockOrUnblock()">
+        🚫 Заблокировать
+      </button>
+      <div class="chat-settings-info" id="chat-block-hint" style="display:none;"></div>
+      <button class="chat-settings-row" onclick="clearChatHistory()">
+        🗑️ Очистить историю
+      </button>
+      <div class="chat-settings-info">Сообщения пропадут только у тебя. У собеседника останутся.</div>
+      <button class="chat-settings-row chat-settings-danger" onclick="deleteChat()">
+        ❌ Удалить чат
+      </button>
+      <div class="chat-settings-info">Чат исчезнет из твоего списка. Вернётся, если придёт новое сообщение.</div>
+    </div>
+  </div>
+
+  <!-- ПИКЕР ДРУЗЕЙ -->
+  <div id="chat-new-picker" class="chat-picker-overlay" style="display:none;">
+    <div class="chat-settings-topbar">
+      <button class="chat-icon-btn" onclick="closeNewChatPicker()">←</button>
+      <span>Написать другу</span>
+    </div>
+    <div id="chat-new-picker-list" class="chat-picker-list"></div>
   </div>
 </div>
 
 <script>
-      // --- 1. НАСТРОЙКИ СЕРВЕРА ---
+    // --- 1. НАСТРОЙКИ СЕРВЕРА ---
     const WORKER_URL = 'https://solitary-math-e969.potapivan1999.workers.dev';
     const WAIFLY_SERVER = 'http://node.waifly.com:27490/api'; 
     const API_URL = `${WORKER_URL}/?url=${WAIFLY_SERVER}`;
@@ -1278,9 +1540,34 @@
     function closeAbout(event) { if (event) { if (event.target.id !== 'about-modal' && !event.target.closest('.btn-close-modal')) return; } document.getElementById('about-modal').classList.remove('active'); }
 
     // --- 8. ДРУЗЬЯ И ЧАТ ---
-    let currentFriendId = null;
-    let currentFriendName = "";
-    let currentPollRate = 5000;
+
+    // Фоллбэк для showToast, если game-storage.js не подключен
+    if (typeof window.showToast !== 'function') {
+        window.showToast = function(message, type = 'info', duration = 3000) {
+            let container = document.getElementById('soc-toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'soc-toast-container';
+                container.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:100000;display:flex;flex-direction:column;gap:10px;pointer-events:none;width:90%;max-width:400px;';
+                document.body.appendChild(container);
+                const style = document.createElement('style');
+                style.textContent = `
+                    .soc-toast { background:#151b22; color:#fff; padding:14px 18px; border-radius:12px; border:2px solid #4facfe; box-shadow:0 10px 30px rgba(0,0,0,0.6); font-size:14px; font-weight:600; opacity:0; transform:translateY(-15px); transition:0.3s; pointer-events:auto; font-family:sans-serif; }
+                    .soc-toast.show { opacity:1; transform:translateY(0); }
+                    .soc-toast.soc-toast-success { border-color:#00ff88; color:#00ff88; }
+                    .soc-toast.soc-toast-warn { border-color:#ffd700; color:#ffd700; }
+                    .soc-toast.soc-toast-error { border-color:#ff0055; color:#ff0055; }
+                `;
+                document.head.appendChild(style);
+            }
+            const el = document.createElement('div');
+            el.className = `soc-toast soc-toast-${type}`;
+            el.textContent = String(message);
+            container.appendChild(el);
+            requestAnimationFrame(() => el.classList.add('show'));
+            setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, duration);
+        };
+    }
 
     function toggleMainMenu(e) {
         if (e) e.stopPropagation();
@@ -1510,230 +1797,558 @@
         } catch(e) { alert('Ошибка сети'); }
     }
 
-    // --- ЧАТ ---
-    function openChatWithFriend(friendId, friendName) {
-        currentFriendId = friendId;
-        currentFriendName = friendName;
-        document.getElementById('chat-window').style.display = 'flex';
-        document.getElementById('chat-friends-list').style.display = 'none';
-        document.getElementById('chat-dialog-area').style.display = 'flex';
-        document.getElementById('dialog-user-name').innerText = friendName;
-        document.getElementById('chat-settings-btn').style.display = 'block';
-        document.getElementById('chat-settings-menu').style.display = 'none';
-        
-        fetch(`${API_URL}/chat/messages/${currentFriendId}`, { headers: { 'Authorization': `Bearer ${token}` } })
-        .then(async res => {
-            if (res.status === 403) {
-                document.getElementById('chat-input-area').style.display = 'none';
-                document.getElementById('chat-blocked-notice').style.display = 'block';
-            } else {
-                document.getElementById('chat-input-area').style.display = 'flex';
-                document.getElementById('chat-blocked-notice').style.display = 'none';
-                renderLocalHistory();
-                
-                fetch(`${API_URL}/chat/mark_read/${currentFriendId}`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } }).catch(()=>{});
-                
-                clearInterval(chatPollInterval);
-                currentPollRate = 5000; 
-                chatPollInterval = setInterval(fetchNewMessages, currentPollRate);
-            }
-        });
-    }
+    // --- НОВЫЙ ЧАТ (ФУЛЛ-СКРИН) ---
+    let currentFriendId = null;
+    let currentFriendName = "";
+    let currentFriendAvatar = '😎';
+    let currentFriendUsername = '';
+    let currentPollRate = 5000;
+    let chatPollInterval = null;
+    let isReportMode = false;
+    let reportMessageId = null;
+    let reportReportedId = null;
+    let isCurrentlyBlocked = false;
+    let isBlockedByMe = false;
 
-    function backToFriendsList() {
-        currentFriendId = null;
-        document.getElementById('chat-friends-list').style.display = 'flex';
-        document.getElementById('chat-dialog-area').style.display = 'none';
-        document.getElementById('chat-settings-btn').style.display = 'none';
-        clearInterval(chatPollInterval);
-        loadFriendsForChat();
-    }
+    let currentUserId = null;
+    try {
+        if (token) {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            currentUserId = payload.userId;
+        }
+    } catch(e) { console.error('JWT parse error', e); }
 
     function toggleChatWindow() {
-        const win = document.getElementById('chat-window');
-        if (win.style.display === 'flex') {
-            win.style.display = 'none';
-            clearInterval(chatPollInterval);
+        const screen = document.getElementById('chat-screen');
+        if (screen.style.display === 'flex') {
+            closeChatScreen();
         } else {
-            win.style.display = 'flex';
-            document.getElementById('chat-friends-list').style.display = 'flex';
-            document.getElementById('chat-dialog-area').style.display = 'none';
-            document.getElementById('chat-settings-btn').style.display = 'none';
-            loadFriendsForChat();
+            openChatScreen();
         }
     }
 
-    async function loadFriendsForChat() {
-        const list = document.getElementById('chat-friends-list');
-        list.innerHTML = '<div style="text-align:center; color:#888; padding:20px;">Загрузка...</div>';
+    function openChatScreen() {
+        document.getElementById('chat-screen').style.display = 'flex';
+        showChatDialogsList();
+        loadChatDialogs();
+    }
+
+    function closeChatScreen() {
+        document.getElementById('chat-screen').style.display = 'none';
+        clearInterval(chatPollInterval);
+        chatPollInterval = null;
+        exitReportMode();
+    }
+
+    // ===== СПИСОК ДИАЛОГОВ =====
+    function showChatDialogsList() {
+        document.getElementById('chat-dialogs-list').style.display = 'flex';
+        document.getElementById('chat-dialog-view').style.display = 'none';
+        document.getElementById('chat-settings-btn-top').style.display = 'none';
+        document.getElementById('chat-report-btn').style.display = 'none';
+        document.getElementById('chat-user-info').onclick = null;
+        document.getElementById('chat-user-avatar').innerText = '💬';
+        document.getElementById('chat-user-name').innerText = 'Чат';
+        currentFriendId = null;
+        clearInterval(chatPollInterval);
+        chatPollInterval = null;
+        exitReportMode();
+    }
+
+    async function loadChatDialogs() {
+        const container = document.getElementById('chat-dialogs-container');
+        container.innerHTML = '<div class="chat-dialog-empty">Загрузка...</div>';
         try {
-            const res = await fetch(`${API_URL}/friends/list`, { headers: { 'Authorization': `Bearer ${token}` } });
-            const data = await res.json();
-            list.innerHTML = '';
-            if (data.friends.length === 0) { list.innerHTML = '<div style="text-align:center; color:#666; padding:20px;">У вас нет друзей</div>'; return; }
-            data.friends.forEach(f => {
-                if (f.status === 'accepted') {
-                    let statusColor = f.isOnline ? '#00ff88' : '#666';
-                    let statusText = f.isOnline ? `🟢 ${f.game}` : '⚪ Офлайн';
-                    let div = document.createElement('div');
-                    div.style.cssText = `display:flex; align-items:center; gap:10px; padding:10px; border-radius:8px; cursor:pointer; transition:0.2s; background: rgba(255,255,255,0.02);`;
-                    div.innerHTML = `
-                        <div style="font-size:24px;">${f.avatar}</div>
-                        <div style="flex:1;">
-                            <div style="font-weight:bold; color:#fff; font-size:14px;">${f.displayName}</div>
-                            <div style="font-size:11px; color:${statusColor};">${statusText}</div>
-                        </div>
-                        <div style="color:#4facfe;">➤</div>
-                    `;
-                    div.onclick = () => openChatWithFriend(f.id, f.displayName);
-                    list.appendChild(div);
-                }
+            const res = await fetch(`${API_URL}/chat/conversations`, {
+                headers: { 'Authorization': `Bearer ${token}` }
             });
-        } catch(e) { list.innerHTML = '<div style="color:#ff0055; padding:20px;">Ошибка загрузки</div>'; }
-    }
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
 
-    function getLocalHistoryKey() { return `chat_history_${currentFriendId}`; }
-
-    function renderLocalHistory() {
-        const box = document.getElementById('chat-messages');
-        const history = JSON.parse(localStorage.getItem(getLocalHistoryKey()) || '[]');
-        
-        box.innerHTML = '';
-        history.forEach(m => {
-            const isMine = m.sender_id !== currentFriendId;
-            
-            let reportBtn = '';
-            if (!isMine) {
-                reportBtn = `<div style="display: flex; justify-content: flex-end; margin-top: 2px;">
-                    <span onclick="reportMessage(${m.id}, ${m.sender_id})" style="font-size: 10px; color: #ff0055; cursor: pointer; background: rgba(255,0,85,0.1); padding: 2px 5px; border-radius: 5px;">🚩 Репорт</span>
-                </div>`;
-            }
-
-            let statusIcon = '';
-            if (isMine) {
-                statusIcon = m.is_read ? '✓✓' : (m.id.toString().startsWith('temp_') ? '⏳' : '✓');
-            }
-
-            box.innerHTML += `
-                <div style="max-width: 80%; align-self: ${isMine ? 'flex-end' : 'flex-start'}; display: flex; flex-direction: column; align-items: ${isMine ? 'flex-end' : 'flex-start'}; margin-bottom: 5px;">
-                    <div style="background: ${isMine ? '#4facfe' : '#333'}; color: ${isMine ? '#000' : '#fff'}; padding: 8px 12px; border-radius: 10px; font-size: 13px; display: flex; align-items: center; gap: 5px;">
-                        ${m.text}
-                        ${isMine ? `<span style="font-size: 10px; color: ${m.is_read ? '#00ff88' : '#666'};">${statusIcon}</span>` : ''}
-                    </div>
-                    ${reportBtn}
-                </div>
-            `;
-        });
-        box.scrollTop = box.scrollHeight;
-    }
-
-    async function fetchNewMessages() {
-        if (!currentFriendId) return;
-        try {
-            const res = await fetch(`${API_URL}/chat/messages/${currentFriendId}`, { headers: { 'Authorization': `Bearer ${token}` } });
-            
-            if (res.status === 403) {
-                document.getElementById('chat-input-area').style.display = 'none';
-                document.getElementById('chat-blocked-notice').style.display = 'block';
-                clearInterval(chatPollInterval);
+            container.innerHTML = '';
+            if (!data.conversations || data.conversations.length === 0) {
+                container.innerHTML = '<div class="chat-dialog-empty">У тебя пока нет активных чатов.<br>Нажми <b>«+ Написать»</b>, чтобы начать.</div>';
                 return;
             }
 
+            data.conversations.forEach(c => {
+                const dotColor = c.isOnline ? '#00ff88' : '#555';
+                const el = document.createElement('div');
+                el.className = 'chat-dialog-item';
+                const isMineMsg = c.lastSenderId === currentUserId;
+                const lastMsgPreview = (isMineMsg ? 'Ты: ' : '') + c.lastMessage;
+                el.innerHTML = `
+                    <div class="chat-dialog-avatar">
+                        ${c.avatar}
+                        <div class="chat-dialog-online" style="background:${dotColor}"></div>
+                    </div>
+                    <div class="chat-dialog-info">
+                        <div class="chat-dialog-name">${escapeHtml(c.displayName)}</div>
+                        <div class="chat-dialog-last">${escapeHtml(lastMsgPreview.substring(0, 60))}</div>
+                    </div>
+                `;
+                el.onclick = () => openChatWithFriend(c.id, c.displayName, c.avatar, c.username);
+                container.appendChild(el);
+            });
+        } catch(e) {
+            container.innerHTML = '<div class="chat-dialog-empty" style="color:#ff0055;">Ошибка загрузки чатов</div>';
+        }
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = String(str);
+        return div.innerHTML;
+    }
+
+    // ===== ОТКРЫТЬ ДИАЛОГ =====
+    async function openChatWithFriend(friendId, friendName, friendAvatar, friendUsername) {
+        currentFriendId = friendId;
+        currentFriendName = friendName;
+        currentFriendAvatar = friendAvatar || '😎';
+        currentFriendUsername = friendUsername || '';
+
+        document.getElementById('chat-screen').style.display = 'flex';
+        document.getElementById('chat-dialogs-list').style.display = 'none';
+        document.getElementById('chat-dialog-view').style.display = 'flex';
+        document.getElementById('chat-settings-btn-top').style.display = 'flex';
+        document.getElementById('chat-report-btn').style.display = 'flex';
+        document.getElementById('chat-user-avatar').innerText = currentFriendAvatar;
+        document.getElementById('chat-user-name').innerText = friendName;
+        
+        document.getElementById('chat-user-info').onclick = () => {
+            if (!isReportMode) openChatUserProfile();
+        };
+
+        exitReportMode();
+        document.getElementById('chat-messages-full').innerHTML = '';
+        document.getElementById('chat-input-bar').style.display = 'flex';
+        document.getElementById('chat-blocked-bar').style.display = 'none';
+        currentPollRate = 5000;
+
+        await fetchChatMessages(true);
+
+        clearInterval(chatPollInterval);
+        chatPollInterval = setInterval(() => fetchChatMessages(false), currentPollRate);
+    }
+
+    async function fetchChatMessages(initial) {
+        if (!currentFriendId) return;
+        try {
+            const res = await fetch(`${API_URL}/chat/messages/${currentFriendId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
             const data = await res.json();
-            
-            if (data.messages && data.messages.length > 0) {
-                let local = JSON.parse(localStorage.getItem(getLocalHistoryKey()) || '[]');
-                const localIds = new Set(local.map(m => m.id));
-                let updated = false;
-                data.messages.forEach(m => {
-                    if (!localIds.has(m.id)) { local.push(m); updated = true; }
-                });
-                if (updated) {
-                    localStorage.setItem(getLocalHistoryKey(), JSON.stringify(local));
-                    renderLocalHistory();
-                }
+
+            if (!res.ok) {
+                if (initial) showToast('Не удалось загрузить сообщения', 'error');
+                return;
             }
+
+            isCurrentlyBlocked = !!data.is_blocked;
+            isBlockedByMe = !!data.blocked_by_me;
+            
+            renderChatMessages(data.messages || []);
+            updateBlockUI();
 
             if (data.next_poll_ms && data.next_poll_ms !== currentPollRate) {
                 currentPollRate = data.next_poll_ms;
                 clearInterval(chatPollInterval);
-                chatPollInterval = setInterval(fetchNewMessages, currentPollRate);
+                chatPollInterval = setInterval(() => fetchChatMessages(false), currentPollRate);
             }
-        } catch(e) {}
+        } catch(e) {
+            if (initial) showToast('Ошибка сети', 'error');
+        }
     }
 
+    function renderChatMessages(messages) {
+        const box = document.getElementById('chat-messages-full');
+        box.innerHTML = '';
+
+        messages.forEach(m => {
+            const isMine = m.sender_id === currentUserId || m.sender_id === 'me' || m.sender_id !== currentFriendId;
+            const row = document.createElement('div');
+            row.className = `chat-msg-row ${isMine ? 'mine' : 'theirs'}`;
+            row.dataset.msgId = m.id;
+
+            let circle = '';
+            if (!isMine) {
+                circle = `<div class="chat-report-circle" onclick="openReportModal(${m.id}, ${currentFriendId})">!</div>`;
+            }
+
+            let statusIcon = '';
+            if (isMine) {
+                statusIcon = m.is_read ? '✓✓' : (String(m.id).startsWith('temp_') ? '⏳' : '✓');
+            }
+
+            const time = m.created_at ? new Date(m.created_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '';
+
+            row.innerHTML = `
+                ${circle}
+                <div class="chat-msg-bubble">
+                    ${escapeHtml(m.text)}
+                    <div class="chat-msg-time">
+                        ${time}
+                        ${isMine ? `<span class="chat-msg-read" style="color:${m.is_read ? '#00ff88' : '#666'}">${statusIcon}</span>` : ''}
+                    </div>
+                </div>
+            `;
+            box.appendChild(row);
+        });
+
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function updateBlockUI() {
+        const inputBar = document.getElementById('chat-input-bar');
+        const blockedBar = document.getElementById('chat-blocked-bar');
+
+        if (!isCurrentlyBlocked) {
+            inputBar.style.display = 'flex';
+            blockedBar.style.display = 'none';
+            return;
+        }
+
+        inputBar.style.display = 'none';
+        blockedBar.style.display = 'flex';
+
+        const safeName = escapeHtml(currentFriendName);
+        if (isBlockedByMe) {
+            blockedBar.innerHTML = `
+                <div class="chat-blocked-text">🚫 Вы заблокировали ${safeName}</div>
+                <button class="chat-unblock-btn" onclick="unblockFromBar()">Разблокировать</button>
+            `;
+            const setBtn = document.getElementById('chat-block-btn');
+            if (setBtn) {
+                setBtn.innerHTML = '✅ Разблокировать';
+                setBtn.classList.remove('chat-settings-danger');
+                setBtn.classList.add('chat-settings-success');
+            }
+        } else {
+            blockedBar.innerHTML = `
+                <div class="chat-blocked-text">🚫 ${safeName} заблокировал вас</div>
+            `;
+            const setBtn = document.getElementById('chat-block-btn');
+            if (setBtn) {
+                setBtn.innerHTML = '🚫 Вы заблокированы';
+                setBtn.disabled = true;
+            }
+        }
+    }
+
+    // ===== ОТПРАВКА =====
     async function sendMessage() {
         const input = document.getElementById('chat-input');
         const text = input.value.trim();
         if (!text || !currentFriendId) return;
+        
         input.value = '';
+        
+        // Оптимистичное добавление
+        const msgsBox = document.getElementById('chat-messages-full');
+        const row = document.createElement('div');
+        row.className = 'chat-msg-row mine';
+        row.innerHTML = `
+            <div class="chat-msg-bubble">
+                ${escapeHtml(text)}
+                <div class="chat-msg-time">
+                    ${new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+                    <span class="chat-msg-read" style="color:#666">⏳</span>
+                </div>
+            </div>
+        `;
+        msgsBox.appendChild(row);
+        msgsBox.scrollTop = msgsBox.scrollHeight;
+
         try {
             const res = await fetch(`${API_URL}/chat/send`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                 body: JSON.stringify({ receiverId: currentFriendId, text: text })
             });
-            if (res.ok) {
-                let local = JSON.parse(localStorage.getItem(getLocalHistoryKey()) || '[]');
-                local.push({ id: 'temp_' + Date.now(), sender_id: 'me', text: text, is_read: false });
-                localStorage.setItem(getLocalHistoryKey(), JSON.stringify(local));
-                renderLocalHistory();
-            } else {
+            
+            if (!res.ok) {
                 const err = await res.json();
-                alert(err.error);
+                showToast(err.error || 'Ошибка отправки', 'error');
+                row.remove(); 
+            } else {
+                setTimeout(() => fetchChatMessages(false), 500);
             }
-        } catch(e) { alert("Ошибка сети"); }
+        } catch(e) {
+            showToast("Ошибка сети", "error");
+            row.remove();
+        }
     }
 
-    async function reportMessage(messageId, reportedId) {
-        if (!confirm("Пожаловаться на это сообщение?")) return;
+    // ===== РЕПОРТ =====
+    function toggleReportMode() {
+        isReportMode = !isReportMode;
+        const screen = document.getElementById('chat-screen');
+        const btn = document.getElementById('chat-report-btn');
+        
+        if (isReportMode) {
+            screen.classList.add('report-mode');
+            btn.classList.add('active');
+            showToast('Нажми на кружок рядом с сообщением', 'info', 2500);
+        } else {
+            exitReportMode();
+        }
+    }
+
+    function exitReportMode() {
+        isReportMode = false;
+        const screen = document.getElementById('chat-screen');
+        if (screen) screen.classList.remove('report-mode');
+        const btn = document.getElementById('chat-report-btn');
+        if (btn) btn.classList.remove('active');
+        closeReportModal();
+    }
+
+    function openReportModal(messageId, reportedId) {
+        if (!isReportMode) return;
+        reportMessageId = messageId;
+        reportReportedId = reportedId;
+        
+        document.getElementById('report-reason').value = '';
+        document.getElementById('report-chars').innerText = '0';
+        document.getElementById('report-modal').style.display = 'flex';
+        
+        setTimeout(() => document.getElementById('report-reason').focus(), 100);
+    }
+
+    function closeReportModal() {
+        document.getElementById('report-modal').style.display = 'none';
+        reportMessageId = null;
+        reportReportedId = null;
+    }
+
+    document.getElementById('report-reason')?.addEventListener('input', function() {
+        document.getElementById('report-chars').innerText = this.value.length;
+    });
+
+    async function submitReport() {
+        if (!reportMessageId || !reportReportedId) return;
+        
+        const reason = document.getElementById('report-reason').value.trim();
+        const btn = document.querySelector('.report-submit-btn');
+        btn.disabled = true;
+        btn.innerText = 'Отправка...';
+        
         try {
             const res = await fetch(`${API_URL}/chat/report`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ messageId, reportedId })
+                body: JSON.stringify({ messageId: reportMessageId, reportedId: reportReportedId, reason: reason || null })
             });
             const data = await res.json();
             
+            closeReportModal();
+            exitReportMode();
+            
             if (data.action === "offer_block") {
-                if (confirm(data.message)) {
-                    await fetch(`${API_URL}/chat/block`, {
+                if (confirm(data.message + "\nЗаблокировать пользователя?")) {
+                    const blockRes = await fetch(`${API_URL}/chat/block`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                        body: JSON.stringify({ friendId: reportedId })
+                        body: JSON.stringify({ friendId: currentFriendId })
                     });
-                    alert("Игрок заблокирован.");
-                    backToFriendsList();
+                    if (blockRes.ok) {
+                        showToast('Пользователь заблокирован', 'success');
+                        fetchChatMessages(true);
+                    }
                 }
+            } else if (res.ok) {
+                showToast(data.message || 'Репорт отправлен', 'success');
             } else {
-                alert(data.message);
+                showToast(data.error || 'Ошибка', 'error');
             }
-        } catch(e) { alert("Ошибка сети"); }
+        } catch(e) {
+            showToast('Ошибка сети', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerText = 'Отправить репорт';
+        }
     }
 
-    function toggleChatSettings() {
-        const menu = document.getElementById('chat-settings-menu');
-        menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+    // ===== НАСТРОЙКИ ЧАТА =====
+    function openChatSettings() {
+        if (!currentFriendId) return;
+        document.getElementById('chat-settings-screen').style.display = 'flex';
+        
+        const btn = document.getElementById('chat-block-btn');
+        btn.disabled = false;
+        btn.classList.remove('chat-settings-success', 'chat-settings-danger');
+
+        if (isCurrentlyBlocked && isBlockedByMe) {
+            btn.innerHTML = '✅ Разблокировать';
+            btn.classList.add('chat-settings-success');
+        } else if (isCurrentlyBlocked && !isBlockedByMe) {
+            btn.innerHTML = '🚫 Вы заблокированы';
+            btn.classList.add('chat-settings-danger');
+            btn.disabled = true;
+        } else {
+            btn.innerHTML = '🚫 Заблокировать';
+            btn.classList.add('chat-settings-danger');
+        }
     }
 
-    function clearLocalHistory() {
-        if (!confirm("Очистить историю у себя? У друга она останется.")) return;
-        localStorage.removeItem(getLocalHistoryKey());
-        renderLocalHistory();
-        document.getElementById('chat-settings-menu').style.display = 'none';
+    function closeChatSettings() {
+        document.getElementById('chat-settings-screen').style.display = 'none';
     }
 
-    async function blockCurrentFriend() {
-        if (!confirm(`Заблокировать ${currentFriendName}?`)) return;
+    async function blockOrUnblock() {
+        if (!currentFriendId) return;
+        
+        const isUnblocking = isCurrentlyBlocked && isBlockedByMe;
+        const action = isUnblocking ? 'unblock' : 'block';
+        
+        if (!confirm(isUnblocking ? `Разблокировать ${currentFriendName}?` : `Заблокировать ${currentFriendName}?`)) return;
+        
         try {
-            const res = await fetch(`${API_URL}/chat/block`, {
+            const res = await fetch(`${API_URL}/chat/${action}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                 body: JSON.stringify({ friendId: currentFriendId })
             });
-            if (res.ok) { alert("Пользователь заблокирован."); backToFriendsList(); }
-        } catch(e) { alert("Ошибка сети"); }
-        document.getElementById('chat-settings-menu').style.display = 'none';
+            
+            const data = await res.json();
+            
+            if (res.ok) {
+                showToast(isUnblocking ? 'Разблокирован' : 'Заблокирован', 'success');
+                closeChatSettings();
+                fetchChatMessages(true);
+            } else {
+                showToast(data.error || 'Ошибка', 'error');
+            }
+        } catch(e) {
+            showToast('Ошибка сети', 'error');
+        }
+    }
+
+    async function unblockFromBar() {
+        if (!currentFriendId) return;
+        if (!confirm(`Разблокировать ${currentFriendName}?`)) return;
+        
+        try {
+            const res = await fetch(`${API_URL}/chat/unblock`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ friendId: currentFriendId })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                showToast('Разблокирован', 'success');
+                fetchChatMessages(true);
+            } else {
+                showToast(data.error || 'Ошибка', 'error');
+            }
+        } catch(e) {
+            showToast('Ошибка сети', 'error');
+        }
+    }
+
+    async function clearChatHistory() {
+        if (!currentFriendId) return;
+        if (!confirm('Очистить историю? У собеседника сообщения останутся.')) return;
+        
+        try {
+            const res = await fetch(`${API_URL}/chat/clear_history`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ friendId: currentFriendId })
+            });
+            if (res.ok) {
+                showToast('История очищена', 'success');
+                closeChatSettings();
+                fetchChatMessages(true);
+            }
+        } catch(e) {
+            showToast('Ошибка сети', 'error');
+        }
+    }
+
+    async function deleteChat() {
+        if (!currentFriendId) return;
+        if (!confirm('Удалить чат? Он исчезнет из списка, пока не придёт новое сообщение.')) return;
+        
+        try {
+            const res = await fetch(`${API_URL}/chat/delete_chat`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ friendId: currentFriendId })
+            });
+            if (res.ok) {
+                showToast('Чат удалён', 'success');
+                closeChatSettings();
+                showChatDialogsList();
+                loadChatDialogs();
+            }
+        } catch(e) {
+            showToast('Ошибка сети', 'error');
+        }
+    }
+
+    // ===== ПИКЕР НОВОГО ЧАТА =====
+    function openNewChatPicker() {
+        document.getElementById('chat-new-picker').style.display = 'flex';
+        loadFriendsForPicker();
+    }
+
+    function closeNewChatPicker() {
+        document.getElementById('chat-new-picker').style.display = 'none';
+    }
+
+    async function loadFriendsForPicker() {
+        const list = document.getElementById('chat-new-picker-list');
+        list.innerHTML = '<div class="chat-dialog-empty">Загрузка...</div>';
+        
+        try {
+            const res = await fetch(`${API_URL}/friends/list`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            
+            list.innerHTML = '';
+            let count = 0;
+            
+            data.friends.forEach(f => {
+                if (f.status === 'accepted') {
+                    count++;
+                    const dotColor = f.isOnline ? '#00ff88' : '#555';
+                    const el = document.createElement('div');
+                    el.className = 'chat-picker-item';
+                    el.innerHTML = `
+                        <div class="chat-dialog-avatar">
+                            ${f.avatar}
+                            <div class="chat-dialog-online" style="background:${dotColor}"></div>
+                        </div>
+                        <div class="chat-dialog-info">
+                            <div class="chat-dialog-name">${escapeHtml(f.displayName)}</div>
+                            <div class="chat-dialog-last">${f.isOnline ? 'В сети' : 'Офлайн'}</div>
+                        </div>
+                    `;
+                    el.onclick = () => {
+                        closeNewChatPicker();
+                        openChatWithFriend(f.id, f.displayName, f.avatar, f.username);
+                    };
+                    list.appendChild(el);
+                }
+            });
+            
+            if (count === 0) {
+                list.innerHTML = '<div class="chat-dialog-empty">У вас нет друзей, чтобы начать чат.</div>';
+            }
+        } catch(e) {
+            list.innerHTML = '<div class="chat-dialog-empty" style="color:#ff0055;">Ошибка загрузки друзей</div>';
+        }
+    }
+
+    // ===== ИНФО О ИГРОКЕ =====
+    function openChatUserProfile() {
+        if (!currentFriendId) return;
+        document.getElementById('chat-screen').style.display = 'none';
+        showUserProfile(currentFriendId);
+        document.getElementById('friends-screen').style.display = 'flex';
     }
 
     // --- 9. СТАРТ ---
@@ -1746,6 +2361,6 @@
             document.getElementById('alpha-modal').classList.remove('active');
         }
     };
-  </script>
+</script>
 </body>
-</html>
+  </html>
