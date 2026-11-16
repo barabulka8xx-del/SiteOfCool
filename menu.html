@@ -46,21 +46,19 @@
     .wallet img { width: 20px; height: 20px; border-radius: 50%; }
     .btn-info { width: 32px; height: 32px; border-radius: 50%; background: rgba(79, 172, 254, 0.2); border: 1px solid #4facfe; color: #4facfe; font-size: 18px; font-weight: bold; font-family: serif; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; margin-left: 5px; }
     .btn-info:active { transform: scale(0.9); background: #4facfe; color: #000; }
-
     .dropdown-item { padding: 12px 15px; font-size: 14px; font-weight: bold; color: #fff; cursor: pointer; border-bottom: 1px solid #333; text-align: left; transition: 0.2s; }
     .dropdown-item:hover, .dropdown-item:active { background: rgba(79, 172, 254, 0.2); color: #4facfe; }
     .dropdown-item:last-child { border-bottom: none; }
 
-    /* 🔥 КРАСИВЫЙ ГРАДИЕНТ ДЛЯ НАЗВАНИЯ САЙТА */
-    .site-title { 
-        font-size: 34px; font-weight: 900; margin-bottom: 5px; margin-top: 10px; text-align: center; letter-spacing: 2px;
+    /* ГРАДИЕНТ НАЗВАНИЯ */
+    .site-title { font-size: 34px; font-weight: 900; margin-bottom: 5px; margin-top: 10px; text-align: center; letter-spacing: 2px;
         background: linear-gradient(90deg, #00f2fe 0%, #4facfe 30%, #8E2DE2 70%, #ff0055 100%);
         background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-        animation: gradientMove 4s linear infinite; filter: drop-shadow(0 0 15px rgba(79, 172, 254, 0.4));
-    }
+        animation: gradientMove 4s linear infinite; filter: drop-shadow(0 0 15px rgba(79, 172, 254, 0.4)); }
     .alpha-badge { background: rgba(79, 172, 254, 0.15); border: 1px solid #4facfe; color: #4facfe; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 5px; animation: pulseBlue 2s infinite; }
     @keyframes pulseBlue { 0% { box-shadow: 0 0 0 0 rgba(79, 172, 254, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(79, 172, 254, 0); } 100% { box-shadow: 0 0 0 0 rgba(79, 172, 254, 0); } }
 
+    /* БАННЕРЫ И ИГРЫ */
     .container { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 15px; padding-bottom: 40px; }
     .banner { width: 100%; border-radius: 20px; padding: 20px; display: flex; align-items: center; justify-content: space-between; text-decoration: none; position: relative; overflow: hidden; transition: 0.3s; cursor: pointer; }
     .banner:active { transform: scale(0.98); }
@@ -85,7 +83,7 @@
     .game-title { font-size: 13px; font-weight: bold; text-align: center; margin-bottom: 5px; }
     .game-desc { font-size: 11px; color: #aaa; text-align: center; line-height: 1.3; }
     
-    /* --- ФУТЕР И СТРЕЛОЧКИ --- */
+    /* ФУТЕР И СТРЕЛОЧКИ */
     .footer { margin-top: 20px; font-size: 12px; color: #ddd; text-align: center; display: flex; align-items: center; justify-content: center; gap: 15px; padding: 10px 0; cursor: pointer; position: relative; }
     .footer-text { text-decoration: underline; position: relative; top: -2px; }
     .arrow-anim { font-size: 24px; font-weight: 900; display: inline-block; animation: floatDiagonal 2s infinite alternate, rainbowGlow 3s infinite alternate; position: relative; top: -6px; }
@@ -94,7 +92,7 @@
     @keyframes floatDiagonal { 0% { transform: translate(0, 0); } 100% { transform: translate(-5px, -8px); } }
     @keyframes rainbowGlow { 0% { color: #4facfe; text-shadow: 0 0 10px #4facfe; } 33% { color: #ff0055; text-shadow: 0 0 10px #ff0055; } 66% { color: #ffd700; text-shadow: 0 0 10px #ffd700; } 100% { color: #00ff88; text-shadow: 0 0 10px #00ff88; } }
 
-    /* --- МОДАЛКИ --- */
+    /* МОДАЛКИ */
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(8px); padding: 20px; }
     .modal-overlay.active { display: flex; }
     .modal-content { background: #151b22; padding: 25px 20px; border-radius: 20px; width: 100%; max-width: 450px; border: 2px solid #4facfe; display: flex; flex-direction: column; align-items: center; gap: 12px; animation: zoomIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center; max-height: 90vh; overflow-y: auto; }
@@ -103,7 +101,7 @@
     .btn-play { background: linear-gradient(90deg, #00f2fe, #4facfe); color: #000; border: none; padding: 15px; border-radius: 12px; font-size: 18px; font-weight: bold; width: 100%; cursor: pointer; flex-shrink: 0; }
     .btn-close-modal { background: transparent; border: 1px solid #444; color: #ccc; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: bold; width: 100%; cursor: pointer; flex-shrink: 0; }
 
-    /* --- ВКЛАДКИ В ПРОФИЛЕ --- */
+    /* ВКЛАДКИ */
     .tabs { display: flex; width: 100%; gap: 5px; margin-bottom: 15px; }
     .tab-btn { flex: 1; padding: 10px 5px; background: #0f2027; border: 1px solid #333; color: #888; border-radius: 10px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; }
     .tab-btn.active { background: rgba(79, 172, 254, 0.2); border-color: #4facfe; color: #4facfe; }
@@ -182,8 +180,8 @@
     .anthem-container p { margin-bottom: 12px; }
     .anthem-container p:last-child { margin-bottom: 0; }
 
-    /* ПОЛНОЭКРАННЫЙ ЧАТ И ДРУЗЬЯ */
-    #chat-window { position: fixed; top: 60px; right: 10px; width: 340px; height: 500px; max-width: 90vw; max-height: 80vh; background: #151b22; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); display: none; flex-direction: column; z-index: 1000; border: 1px solid #4facfe; overflow: hidden; font-family: sans-serif; }
+    /* ЧАТ И ДРУЗЬЯ */
+    #chat-window { position: fixed; top: 60px; right: 10px; width: 340px; height: 500px; max-width: 90vw; max-height: 80vh; background: #151b22; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); display: none; flex-direction: column; z-index: 3000; border: 1px solid #4facfe; overflow: hidden; font-family: sans-serif; }
     
     #friends-screen { position: fixed; inset: 0; background: #0f2027; z-index: 2000; display: none; flex-direction: column; }
     .friends-header { display: flex; align-items: center; padding: 15px; background: #1a2a33; border-bottom: 1px solid #333; }
@@ -212,347 +210,329 @@
   </style>
 </head>
 <body>
-
   <!-- ЭКРАН ВХОДА -->
-  <div id="auth-screen">
-    <div class="auth-box">
-      <h2 id="auth-title">Вход</h2>
-      <div id="auth-error"></div>
-      <input type="text" id="auth-username" class="auth-input" placeholder="Логин" oninput="validateInputs()">
-      <input type="password" id="auth-password" class="auth-input" placeholder="Пароль" oninput="validateInputs()">
-      <div id="validation-rules">
-        <div class="val-item" id="val-login">❌ Логин: 3-20 символов (без пробелов)</div>
-        <div class="val-item" id="val-password">❌ Пароль: от 6 символов (без пробелов)</div>
-      </div>
-      <button class="btn-auth" id="auth-submit" onclick="submitAuth()">Войти</button>
-      <button class="btn-switch" id="auth-switch" onclick="toggleAuthMode()">Нет аккаунта? Зарегистрироваться</button>
+<div id="auth-screen">
+  <div class="auth-box">
+    <h2 id="auth-title">Вход</h2>
+    <div id="auth-error"></div>
+    <input type="text" id="auth-username" class="auth-input" placeholder="Логин" oninput="validateInputs()">
+    <input type="password" id="auth-password" class="auth-input" placeholder="Пароль" oninput="validateInputs()">
+    <div id="validation-rules">
+      <div class="val-item" id="val-login">❌ Логин: 3-20 символов (без пробелов)</div>
+      <div class="val-item" id="val-password">❌ Пароль: от 6 символов (без пробелов)</div>
     </div>
+    <button class="btn-auth" id="auth-submit" onclick="submitAuth()">Войти</button>
+    <button class="btn-switch" id="auth-switch" onclick="toggleAuthMode()">Нет аккаунта? Зарегистрироваться</button>
   </div>
+</div>
 
-  <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
-  <div id="main-app" style="display: none; width: 100%; max-width: 500px; flex-direction: column; align-items: center;">
+<!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+<div id="main-app" style="display: none; width: 100%; max-width: 500px; flex-direction: column; align-items: center;">
+  
+  <div class="top-nav">
+    <div class="user-profile" onclick="openSettings()">
+      <span class="user-avatar" id="user-avatar-display">😎</span>
+      <div class="user-name-box" id="user-name-display">Игрок</div>
+    </div>
     
-    <div class="top-nav">
-      <div class="user-profile" onclick="openSettings()">
-        <span class="user-avatar" id="user-avatar-display">😎</span>
-        <div class="user-name-box" id="user-name-display">Игрок</div>
+    <div class="wallet-area" style="position: relative;">
+      <div class="wallet">
+        <img src="memcoin.png" alt="coin" onerror="this.style.display='none'">
+        <span id="global-coins-display">0</span>
       </div>
       
-      <div class="wallet-area" style="position: relative;">
-        <div class="wallet">
-          <img src="memcoin.png" alt="coin" onerror="this.style.display='none'">
-          <span id="global-coins-display">0</span>
-        </div>
-        
-        <!-- Кнопка бургер-меню -->
-        <div class="btn-info" onclick="toggleMainMenu(event)" style="font-size: 20px; margin-left: 10px;">☰</div>
+      <div class="btn-info" onclick="toggleMainMenu(event)" style="font-size: 20px; margin-left: 10px;">☰</div>
 
-        <!-- ВЫПАДАЮЩЕЕ МЕНЮ -->
-        <div id="main-dropdown-menu" style="display: none; position: absolute; top: 45px; right: 0; background: #1a2a33; border: 1px solid #4facfe; border-radius: 12px; flex-direction: column; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.8); min-width: 160px; overflow: hidden;">
-            <div onclick="openShop(); toggleMainMenu()" class="dropdown-item">🛒 Магазин</div>
-            <div onclick="openFriendsScreen(); toggleMainMenu()" class="dropdown-item">👥 Друзья</div>
-            <div onclick="toggleChatWindow(); toggleMainMenu()" class="dropdown-item">💬 Чат</div>
-            <div onclick="openLeaderboard(); toggleMainMenu()" class="dropdown-item">🏆 Топ Игроков</div>
-            <div onclick="logout()" class="dropdown-item" style="color: #ff0055;">🚪 Выйти</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="site-title">Site Of Cool</div>
-    <div class="alpha-badge">🚧 Альфа-тест 🚧</div>
-
-    <div class="container">
-      <!-- ТОП БАННЕР -->
-      <div class="banner banner-top" onclick="openModal('roblox.html', 'Роблокс-Биржа', '📈', 'Покупай акции игр, следи за графиком онлайна и зарабатывай миллионы. Лови моменты Хайпа и Пика популярности!', '10.11.2026')">
-        <div class="banner-info">
-          <div class="banner-badge">👑 ТОП ИГРА 👑</div>
-          <div class="banner-title">Роблокс-Биржа</div>
-          <div class="banner-desc" id="banner-capital">Загрузка капитала...</div>
-        </div>
-        <div class="banner-icon-box"><div class="banner-icon">📈</div></div>
-      </div>
-
-      <!-- НОВИНКА -->
-      <div class="banner banner-new" onclick="openModal('court.html', 'Мемный Суд', '⚖️', 'Верши правосудие над мемными персонажами. Выноси приговоры, зарабатывай монеты и отправляй Жабу в космос!', '11.11.2026')">
-        <div class="banner-info">
-          <div class="banner-badge">🔥 НОВИНКА 🔥</div>
-          <div class="banner-title">Мемный Суд</div>
-          <div class="banner-desc">Сверши правосудие над мемами.</div>
-        </div>
-        <div class="banner-icon-box"><div class="banner-icon">⚖️</div></div>
-      </div>
-
-      <!-- СЕТКА -->
-      <div class="games-list">
-        <div class="game-card" onclick="openModal('cards.html', 'Битва Мемов', '🃏', 'Атмосферная карточная игра за столом. Используй мемные карты, накладывай стан (ДПС) и уничтожь ботов!', '10.11.2026')"><div class="icon-box"><div class="game-icon">🃏</div></div><div class="game-title">Битва Мемов</div><div class="game-desc">Карточная игра за столом.</div></div>
-        <div class="game-card" onclick="openModal('gravity.html', 'Гравитация', '🌌🪐', 'Создавай планеты тапами, сталкивай их, сливай в огромные шары и превращай в черные дыры с магнитом и режимом хаоса.', '08.11.2026')"><div class="icon-box"><div class="game-icon">🌌🪐</div></div><div class="game-title">Гравитация</div><div class="game-desc">Создавай планеты и черные дыры.</div></div>
-        <div class="game-card" onclick="openModal('universe.html', 'Управление Вселенной', '🌌🎛️', 'Полный контроль над миром: квадратные коты, метеориты, НЛО, смена времени суток и режим наблюдателя.', '05.11.2026')"><div class="icon-box"><div class="game-icon">🌌🎛️</div></div><div class="game-title">Вселенная</div><div class="game-desc">Квадратные коты и хаос.</div></div>
-        <div class="game-card" onclick="openModal('apocalypse.html', 'Кнопка Апокалипсиса', '💣💥', 'Уничтожь 8 миллиардов человек на планете. Тапай по кнопке, покупай улучшения за осколки и запускай автокликер.', '02.11.2026')"><div class="icon-box"><div class="game-icon">💣💥</div></div><div class="game-title">Апокалипсис</div><div class="game-desc">Уничтожь 8 миллиардов человек.</div></div>
-        <div class="game-card" onclick="openModal('index.html', 'Напиток-Миллионера', '🤑🍹', 'Сгенерируй случайный коктейль, который пахнет деньгами. Чем больше пьешь, тем абсурднее становится цена!', '01.11.2026')"><div class="icon-box"><div class="game-icon">🤑🍹</div></div><div class="game-title">Напиток</div><div class="game-desc">Генератор дорогих лимонадов.</div></div>
-        <div class="game-card" onclick="openModal('button.html', 'Опасная кнопка', '😈🔴', 'Классическая кнопка-ловушка. Она убегает, меняет цвета и всячески издевается над тобой. Сможешь нажать 15 раз?', '28.10.2026')"><div class="icon-box"><div class="game-icon">😈🔴</div></div><div class="game-title">Кнопка</div><div class="game-desc">То, что нельзя нажимать.</div></div>
-        <div class="game-card" onclick="openModal('excuse.html', 'Генератор Отмазок', '🗣️📜', 'Железобетонные причины, почему ты опоздал на работу, не сделал домашку или забил на встречу с друзьями.', '20.10.2026')"><div class="icon-box"><div class="game-icon">🗣️📜</div></div><div class="game-title">Отмазки</div><div class="game-desc">Железобетонные причины.</div></div>
-      </div>
-      
-      <!-- ФУТЕР СО СТРЕЛОЧКАМИ -->
-      <div class="footer" onclick="openAbout()">
-        <span class="arrow-anim arrow-left">↘</span>
-        <span class="footer-text">Создано с любовью и котами 🐈</span>
-        <span class="arrow-anim arrow-right">↙</span>
+      <div id="main-dropdown-menu" style="display: none; position: absolute; top: 45px; right: 0; background: #1a2a33; border: 1px solid #4facfe; border-radius: 12px; flex-direction: column; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.8); min-width: 160px; overflow: hidden;">
+          <div onclick="openShop(); toggleMainMenu()" class="dropdown-item">🛒 Магазин</div>
+          <div onclick="openFriendsScreen(); toggleMainMenu()" class="dropdown-item">👥 Друзья</div>
+          <div onclick="toggleChatWindow(); toggleMainMenu()" class="dropdown-item">💬 Чат</div>
+          <div onclick="openLeaderboard(); toggleMainMenu()" class="dropdown-item">🏆 Топ Игроков</div>
+          <div onclick="logout()" class="dropdown-item" style="color: #ff0055;">🚪 Выйти</div>
       </div>
     </div>
   </div>
 
-  <!-- ПОЛНОЭКРАННЫЙ ЭКРАН ДРУЗЕЙ -->
-  <div id="friends-screen">
-    <!-- Шапка с кнопкой Назад -->
-    <div class="friends-header">
-      <button onclick="closeFriendsScreen()">←</button>
-      <div style="font-size: 20px; font-weight: bold; color: #fff;">Друзья</div>
-    </div>
+  <div class="site-title">Site Of Cool</div>
+  <div class="alpha-badge">🚧 Альфа-тест 🚧</div>
 
-    <!-- Вкладки -->
-    <div class="friends-tabs">
-      <div class="friends-tab" id="tab-add-btn" onclick="switchFriendTab('add')">Добавить в друзья</div>
-      <div class="friends-tab active" id="tab-list-btn" onclick="switchFriendTab('list')">Друзья <span id="friends-count"></span></div>
-    </div>
-
-    <!-- Вкладка: Добавить -->
-    <div id="tab-content-add" class="friends-content" style="display: none;">
-      <input type="text" id="friend-search-input" class="settings-input" placeholder="Поиск по @username..." oninput="searchUsers(this.value)" style="background: #1a2a33; border: none; padding: 15px; font-size: 16px;">
-      
-      <div style="margin-top: 20px; font-weight: bold; color: #ffd700;">Входящие заявки:</div>
-      <div id="incoming-requests-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
-
-      <div style="margin-top: 20px; font-weight: bold; color: #ffd700;">Результаты поиска:</div>
-      <div id="search-results-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
-    </div>
-
-    <!-- Вкладка: Друзья -->
-    <div id="tab-content-list" class="friends-content" style="display: flex;">
-      <!-- Сюда будут падать друзья -->
-    </div>
-
-    <!-- Просмотр профиля пользователя -->
-    <div id="friend-profile-view" class="profile-view">
-      <div class="profile-header">
-        <button onclick="closeUserProfile()">←</button>
-        <div style="font-size: 20px; font-weight: bold; color: #fff;" id="profile-name-header">Профиль</div>
+  <div class="container">
+    <div class="banner banner-top" onclick="openModal('roblox.html', 'Роблокс-Биржа', '📈', 'Покупай акции игр, следи за графиком онлайна и зарабатывай миллионы. Лови моменты Хайпа и Пика популярности!', '10.11.2026')">
+      <div class="banner-info">
+        <div class="banner-badge">👑 ТОП ИГРА 👑</div>
+        <div class="banner-title">Роблокс-Биржа</div>
+        <div class="banner-desc" id="banner-capital">Загрузка капитала...</div>
       </div>
-      <div class="profile-body">
-        <div style="font-size: 80px; margin-bottom: 20px;" id="profile-avatar">😎</div>
-        <div style="font-size: 24px; font-weight: bold; color: #fff;" id="profile-name">Игрок</div>
-        <div style="font-size: 14px; color: #888; margin-bottom: 20px;" id="profile-username">@username</div>
-        
-        <div style="display: flex; gap: 20px; margin-bottom: 30px;">
-            <div style="text-align: center;">
-                <div style="font-size: 12px; color: #aaa;">Мемкоины</div>
-                <div style="font-size: 20px; font-weight: bold; color: #ffd700;" id="profile-coins">0</div>
-            </div>
-            <div style="text-align: center;">
-                <div style="font-size: 12px; color: #aaa;">Ачивки</div>
-                <div style="font-size: 20px; font-weight: bold; color: #4facfe;" id="profile-achievements">0</div>
-            </div>
-            <div style="text-align: center;">
-                <div style="font-size: 12px; color: #aaa;">Место в топе</div>
-                <div style="font-size: 20px; font-weight: bold; color: #fff;" id="profile-rank">#10+</div>
-            </div>
-        </div>
+      <div class="banner-icon-box"><div class="banner-icon">📈</div></div>
+    </div>
 
-        <div id="profile-actions" style="display: flex; gap: 10px; width: 100%; justify-content: center;">
-            <!-- Кнопки добавляются через JS -->
-        </div>
+    <div class="banner banner-new" onclick="openModal('court.html', 'Мемный Суд', '⚖️', 'Верши правосудие над мемными персонажами. Выноси приговоры, зарабатывай монеты и отправляй Жабу в космос!', '11.11.2026')">
+      <div class="banner-info">
+        <div class="banner-badge">🔥 НОВИНКА 🔥</div>
+        <div class="banner-title">Мемный Суд</div>
+        <div class="banner-desc">Сверши правосудие над мемами.</div>
       </div>
+      <div class="banner-icon-box"><div class="banner-icon">⚖️</div></div>
+    </div>
+
+    <div class="games-list">
+      <div class="game-card" onclick="openModal('cards.html', 'Битва Мемов', '🃏', 'Атмосферная карточная игра за столом. Используй мемные карты, накладывай стан (ДПС) и уничтожь ботов!', '10.11.2026')"><div class="icon-box"><div class="game-icon">🃏</div></div><div class="game-title">Битва Мемов</div><div class="game-desc">Карточная игра за столом.</div></div>
+      <div class="game-card" onclick="openModal('gravity.html', 'Гравитация', '🌌🪐', 'Создавай планеты тапами, сталкивай их, сливай в огромные шары и превращай в черные дыры с магнитом и режимом хаоса.', '08.11.2026')"><div class="icon-box"><div class="game-icon">🌌🪐</div></div><div class="game-title">Гравитация</div><div class="game-desc">Создавай планеты и черные дыры.</div></div>
+      <div class="game-card" onclick="openModal('universe.html', 'Управление Вселенной', '🌌🎛️', 'Полный контроль над миром: квадратные коты, метеориты, НЛО, смена времени суток и режим наблюдателя.', '05.11.2026')"><div class="icon-box"><div class="game-icon">🌌🎛️</div></div><div class="game-title">Вселенная</div><div class="game-desc">Квадратные коты и хаос.</div></div>
+      <div class="game-card" onclick="openModal('apocalypse.html', 'Кнопка Апокалипсиса', '💣💥', 'Уничтожь 8 миллиардов человек на планете. Тапай по кнопке, покупай улучшения за осколки и запускай автокликер.', '02.11.2026')"><div class="icon-box"><div class="game-icon">💣💥</div></div><div class="game-title">Апокалипсис</div><div class="game-desc">Уничтожь 8 миллиардов человек.</div></div>
+      <div class="game-card" onclick="openModal('index.html', 'Напиток-Миллионера', '🤑🍹', 'Сгенерируй случайный коктейль, который пахнет деньгами. Чем больше пьешь, тем абсурднее становится цена!', '01.11.2026')"><div class="icon-box"><div class="game-icon">🤑🍹</div></div><div class="game-title">Напиток</div><div class="game-desc">Генератор дорогих лимонадов.</div></div>
+      <div class="game-card" onclick="openModal('button.html', 'Опасная кнопка', '😈🔴', 'Классическая кнопка-ловушка. Она убегает, меняет цвета и всячески издевается над тобой. Сможешь нажать 15 раз?', '28.10.2026')"><div class="icon-box"><div class="game-icon">😈🔴</div></div><div class="game-title">Кнопка</div><div class="game-desc">То, что нельзя нажимать.</div></div>
+      <div class="game-card" onclick="openModal('excuse.html', 'Генератор Отмазок', '🗣️📜', 'Железобетонные причины, почему ты опоздал на работу, не сделал домашку или забил на встречу с друзьями.', '20.10.2026')"><div class="icon-box"><div class="game-icon">🗣️📜</div></div><div class="game-title">Отмазки</div><div class="game-desc">Железобетонные причины.</div></div>
+    </div>
+    
+    <div class="footer" onclick="openAbout()">
+      <span class="arrow-anim arrow-left">↘</span>
+      <span class="footer-text">Создано с любовью и котами 🐈</span>
+      <span class="arrow-anim arrow-right">↙</span>
     </div>
   </div>
+</div>
 
-  <!-- МОДАЛКА ИГРЫ -->
-  <div class="modal-overlay" id="game-modal" onclick="closeModal(event)">
-    <div class="modal-content" onclick="event.stopPropagation()">
-      <div class="modal-icon-box" style="font-size: 45px;" id="modal-icon">🎮</div>
-      <div class="modal-title" id="modal-title">Название</div>
-      <div class="modal-desc" id="modal-desc" style="color:#aaa; font-size:13px;">Описание...</div>
-      <button class="btn-play" id="modal-btn-play">Играть 🚀</button>
-      <button class="btn-close-modal" onclick="closeModal(event)">Закрыть</button>
-    </div>
+<!-- ПОЛНОЭКРАННЫЙ ЭКРАН ДРУЗЕЙ -->
+<div id="friends-screen">
+  <div class="friends-header">
+    <button onclick="closeFriendsScreen()">←</button>
+    <div style="font-size: 20px; font-weight: bold; color: #fff;">Друзья</div>
   </div>
 
-  <!-- МОДАЛКА ПРОФИЛЯ -->
-  <div class="modal-overlay" id="settings-modal" onclick="closeSettings(event)">
-    <div class="modal-content" onclick="event.stopPropagation()">
-      <div class="modal-title" style="margin-bottom: 15px;">👤 Личный кабинет</div>
-      <div class="tabs">
-        <button class="tab-btn active" id="tab-btn-profile" onclick="switchTab('profile')">⚙️ Профиль</button>
-        <button class="tab-btn" id="tab-btn-achievements" onclick="switchTab('achievements')">🏆 Ачивки</button>
-        <button class="tab-btn" id="tab-btn-inventory" onclick="switchTab('inventory')">🎒 Инвентарь</button>
-      </div>
-      <div class="tab-content active" id="tab-content-profile">
-        <div class="settings-label">Аватарки (20 🪙 за новую):</div>
-        <div class="avatar-grid" id="avatar-grid"></div>
-        <div class="settings-label">Логин (навсегда):</div>
-        <input type="text" id="settings-username" class="settings-input" disabled>
-        <div class="settings-label">Имя:</div>
-        <input type="text" id="settings-name" class="settings-input" maxlength="20">
-        <div class="settings-label">Старый пароль:</div>
-        <input type="password" id="settings-old-password" class="settings-input">
-        <div class="settings-label">Новый пароль:</div>
-        <input type="password" id="settings-new-password" class="settings-input">
-        <button class="btn-play" style="margin-top: 10px;" onclick="saveProfile()">Сохранить</button>
-      </div>
-      <div class="tab-content" id="tab-content-achievements">
-        <div class="achievements-grid" id="achievements-grid"></div>
-      </div>
-      <div class="tab-content" id="tab-content-inventory">
-        <div class="settings-label" style="margin-top: 5px;">👑 Твои титулы:</div>
-        <div class="inventory-grid" id="inv-titles"></div>
-        <div class="settings-label" style="margin-top: 15px;">🎨 Твои цвета:</div>
-        <div class="inventory-grid" id="inv-colors"></div>
-        <div class="settings-label" style="margin-top: 15px;">✨ Твои стили:</div>
-        <div class="inventory-grid" id="inv-styles"></div>
-      </div>
-      <button class="btn-close-modal" onclick="closeSettings(event)" style="margin-top: 15px;">Закрыть</button>
-    </div>
+  <div class="friends-tabs">
+    <div class="friends-tab" id="tab-add-btn" onclick="switchFriendTab('add')">Добавить в друзья</div>
+    <div class="friends-tab active" id="tab-list-btn" onclick="switchFriendTab('list')">Друзья <span id="friends-count"></span></div>
   </div>
 
-  <!-- МОДАЛКА МАГАЗИНА -->
-  <div class="modal-overlay" id="shop-modal" onclick="closeShop(event)">
-    <div class="modal-content" onclick="event.stopPropagation()" style="border-color: #8E2DE2;">
-      <div class="modal-title" style="color: #b06ef7; margin-bottom: 15px;">🛒 Магазин Титулов</div>
-      <div class="daily-bonus-box" id="daily-bonus-box">
-        <div class="daily-title">🎁 Ежедневный бонус</div>
-        <div class="daily-timer" id="daily-timer">00:00:00</div>
-        <button class="daily-btn" id="daily-btn" onclick="claimDaily()">Забрать 10 🪙</button>
-      </div>
-      <div style="background: rgba(0,0,0,0.4); width: 100%; padding: 10px; border-radius: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
-          <div style="font-size: 12px; color: #aaa;">Текущий титул:</div>
-          <div id="current-title-display" style="font-size: 16px; font-weight: bold; color: #fff;">Нет</div>
-      </div>
-      <div class="shop-item">
-        <div class="shop-info"><span class="shop-title">🎲 Имя</span><span class="shop-desc">Случайный титул</span></div>
-        <button class="btn-buy" onclick="rollTitle('name', event)">35 <img src="memcoin.png" onerror="this.style.display='none'"></button>
-      </div>
-      <button class="chances-btn" onclick="toggleChances('name', event)">Показать шансы ▼</button>
-      <div class="chances-list" id="chances-name"></div>
-      <div class="shop-item">
-        <div class="shop-info"><span class="shop-title">🎨 Цвет</span><span class="shop-desc">Краска для титула</span></div>
-        <button class="btn-buy" onclick="rollTitle('color', event)">35 <img src="memcoin.png" onerror="this.style.display='none'"></button>
-      </div>
-      <button class="chances-btn" onclick="toggleChances('color', event)">Показать шансы ▼</button>
-      <div class="chances-list" id="chances-color"></div>
-      <div class="shop-item">
-        <div class="shop-info"><span class="shop-title">✨ Стиль</span><span class="shop-desc">Шрифт титула</span></div>
-        <button class="btn-buy" onclick="rollTitle('style', event)">35 <img src="memcoin.png" onerror="this.style.display='none'"></button>
-      </div>
-      <button class="chances-btn" onclick="toggleChances('style', event)">Показать шансы ▼</button>
-      <div class="chances-list" id="chances-style"></div>
-      <button class="btn-close-modal" onclick="closeShop(event)" style="margin-top: 15px;">Закрыть</button>
-    </div>
+  <div id="tab-content-add" class="friends-content" style="display: none;">
+    <input type="text" id="friend-search-input" class="settings-input" placeholder="Поиск по @username..." oninput="searchUsers(this.value)" style="background: #1a2a33; border: none; padding: 15px; font-size: 16px;">
+    <div style="margin-top: 20px; font-weight: bold; color: #ffd700;">Входящие заявки:</div>
+    <div id="incoming-requests-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+    <div style="margin-top: 20px; font-weight: bold; color: #ffd700;">Результаты поиска:</div>
+    <div id="search-results-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
   </div>
 
-  <!-- МОДАЛКА КЕЙСА -->
-  <div class="modal-overlay" id="case-modal" onclick="closeCaseModal(event)">
-    <div class="case-modal-content" onclick="event.stopPropagation()">
-      <div class="win-flash" id="win-flash"></div>
-      <div class="modal-title" id="case-title" style="color: #ffd700; margin-bottom: 15px; font-size: 18px;">Крутим...</div>
-      <div class="case-container" id="case-container">
-          <div class="case-pointer"></div>
-          <div class="case-strip" id="case-strip"></div>
-      </div>
-      <div id="roll-result" style="display: none; text-align: center; width: 100%;">
-        <div style="font-size: 14px; margin-bottom: 5px; color: #aaa;">Ты выбил:</div>
-        <div id="roll-result-text" style="font-size: 22px; font-weight: bold; margin-bottom: 15px;"></div>
-        <button class="btn-play" onclick="closeCaseModal()">Забрать</button>
-      </div>
-      <button class="btn-close-modal" onclick="closeCaseModal()" style="margin-top: 15px;">Закрыть</button>
-    </div>
+  <div id="tab-content-list" class="friends-content" style="display: flex;">
+    <!-- Сюда будут падать друзья -->
   </div>
 
-  <!-- МОДАЛКА ЛИДЕРОВ -->
-  <div class="modal-overlay" id="leaderboard-modal" onclick="closeLeaderboard(event)">
-    <div class="modal-content" onclick="event.stopPropagation()" style="border-color: #ffd700;">
-      <div class="modal-title" style="color: #ffd700; margin-bottom: 15px;">🏆 Топ Игроков</div>
-      <div id="leaderboard-list" style="width: 100%; display: flex; flex-direction: column; gap: 8px;">
-        <p style="text-align: center; color: #888;">Загрузка...</p>
+  <div id="friend-profile-view" class="profile-view">
+    <div class="profile-header">
+      <button onclick="closeUserProfile()">←</button>
+      <div style="font-size: 20px; font-weight: bold; color: #fff;" id="profile-name-header">Профиль</div>
+    </div>
+    <div class="profile-body">
+      <div style="font-size: 80px; margin-bottom: 20px;" id="profile-avatar">😎</div>
+      <div style="font-size: 24px; font-weight: bold; color: #fff;" id="profile-name">Игрок</div>
+      <div style="font-size: 14px; color: #888; margin-bottom: 20px;" id="profile-username">@username</div>
+      <div style="display: flex; gap: 20px; margin-bottom: 30px;">
+          <div style="text-align: center;">
+              <div style="font-size: 12px; color: #aaa;">Мемкоины</div>
+              <div style="font-size: 20px; font-weight: bold; color: #ffd700;" id="profile-coins">0</div>
+          </div>
+          <div style="text-align: center;">
+              <div style="font-size: 12px; color: #aaa;">Ачивки</div>
+              <div style="font-size: 20px; font-weight: bold; color: #4facfe;" id="profile-achievements">0</div>
+          </div>
+          <div style="text-align: center;">
+              <div style="font-size: 12px; color: #aaa;">Место в топе</div>
+              <div style="font-size: 20px; font-weight: bold; color: #fff;" id="profile-rank">#10+</div>
+          </div>
       </div>
-      <div style="margin-top: 15px; font-size: 12px; color: #888; text-align: center;">
-        Обновление через: <span id="leaderboard-timer" style="color: #4facfe; font-weight: bold;">15:00</span>
-      </div>
-      <button class="btn-close-modal" onclick="closeLeaderboard(event)" style="margin-top: 15px;">Закрыть</button>
+      <div id="profile-actions" style="display: flex; gap: 10px; width: 100%; justify-content: center;"></div>
     </div>
   </div>
+</div>
 
-  <!-- МОДАЛКА АЛЬФА-ТЕСТА -->
-  <div class="modal-overlay active" id="alpha-modal">
-    <div class="modal-content alpha-modal">
-      <div class="alpha-title">🚧 АЛЬФА-ТЕСТ 🚧</div>
-      <div class="alpha-text">
-        Добро пожаловать в ранний доступ!<br>Сайт находится в активной разработке.<br>Возможны <b>баги, вылеты и перезагрузки</b>. Мы всё чиним! 🛠️
-      </div>
-      <div class="alpha-title-box">
-        <div style="font-size: 12px; color: #aaa;">Ты получаешь титул:</div>
-        <div class="alpha-title-name">🧪 Альфа-тестер</div>
-      </div>
-      <button class="btn-play" style="background: #ff0055; color: #fff;" onclick="closeAlphaModal()">Я понял, погнали!</button>
-    </div>
+<!-- МОДАЛКА ИГРЫ -->
+<div class="modal-overlay" id="game-modal" onclick="closeModal(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-icon-box" style="font-size: 45px;" id="modal-icon">🎮</div>
+    <div class="modal-title" id="modal-title">Название</div>
+    <div class="modal-desc" id="modal-desc" style="color:#aaa; font-size:13px;">Описание...</div>
+    <button class="btn-play" id="modal-btn-play">Играть 🚀</button>
+    <button class="btn-close-modal" onclick="closeModal(event)">Закрыть</button>
   </div>
+</div>
 
-  <!-- МОДАЛКА "О ПРОЕКТЕ" -->
-  <div class="modal-overlay" id="about-modal" onclick="closeAbout(event)">
-    <div class="modal-content" onclick="event.stopPropagation()">
-      <div class="modal-title" style="margin-bottom: 15px;">🚀 SiteOfCool 🚀</div>
-      <div class="anthem-container">
-        <p><b>🎵 Гимн Наших Проектов</b></p>
-        <p>— Скажи-ка, дядя, ведь недаром<br>Тот сервер, что горел пожаром,<br>Был отдан дяде моему?<br>Ведь были ж схватки боевые,<br>Да, говорят, еще какие!<br>Недаром помнит весь наш сайт<br>Про день Бэкенда сего!</p>
-        <p>— Да, были люди в наше время,<br>Не то, что нынешнее племя:<br>Могучие кодеры — не вы!<br>Плохая им досталась доля:<br>Немногие вернулись с поля...<br>Не будь на то Господня воля,<br><span style="color:#ff0055; font-weight:bold;">Не отдали б порта 27490!</span></p>
-        <p>Мы долго молча отступали,<br>Досадно было, бага ждали,<br>Ворчали старики:<br>«Что ж мы? На зимние квартиры?<br>Не смеют, что ли, командиры<br>Свои скрипты зашить на швы<br>Нам заменили? Уж не мы ли<br>Вставили &lt;script&gt; не в те места?»</p>
-        <p>И вот нашли большое поле:<br>Есть разгуляться где на воле!<br>Построили наш апп-массив.<br>База данных в темной ночи,<br>И трижды прерванный наш fetch,<br>И JWT-ключи.</p>
-        <p>Забил заряд наш сервер чинно,<br>Вложил в index.js старинный<br>Свой новый пароль.<br>И вот на поле грозной сечи<br>Ночная пала тень.<br>Прилег вздремнуть я у лафета,<br>И слышно было до рассвета,<br>Как ликовал наш интерфейс.</p>
-        <p>Слились в протяжный вой<br>Ошибки 500, 403, 404,<br>И не было конца им,<br>И отклик дан,<br>И шестьсот секунд длился бой!</p>
-        <p>Вам не видать таких багов!<br>Как мы боролись с переменной,<br>И БД, и JWT молчали,<br>Как будто в страшной пустоте.<br>Я сам порой терялся в коде,<br>И скобки падали в блокноте,<br>И крестик красный в DevTools<br>Сводил меня с ума, но я держался!</p>
-        <p>Ну ж был денек! Сквозь дым летучий<br>Ошибки двигались, как тучи,<br>А мы их давили в мобильном!<br>И всё носилось предо мной:<br>Гранит БД, порт 27490,<br>Работы тяжкой вдохновенье,<br>Терпенье, нервы, труд ночной.</p>
-        <p>И молвил он, сверкнув очами:<br>«Ребята! Не порт ль за нами?<br>Умремте ж под портом,<br>Как наши братья умирали!»<br>И умереть мы обещали,<br>И клятву верности сдержали<br>Мы в Серверный бой.</p>
-        <p>Тогда считать мы стали раны,<br>Товарищей считать...<br>Да, были люди в наше время,<br>Могучие кодеры — не вы.<br>Плохая им досталась доля,<br>Немногие вернулись с поля,<br>Не будь на то Господня воля,<br>Не отдали б порта 27490!</p>
-        <p>И вот на месте бурной сечи,<br>Где мы ломали руки, плечи,<br>Стоит теперь сервер живой.<br>Он, как и мы, не унывает,<br>И не забудет нас, кодеров,<br>Кто свой index.js писал,<br>Кто ради багов умирал!</p>
-      </div>
-      <div style="text-align: center; width: 100%; font-size: 12px; color: #666; margin-top: 5px;">
-        <p>© 2026 SiteOfCool. Все права защищены.</p>
-        <p style="margin-top: 8px;">📧 Почта поддержки: <a href="mailto:chesssupport.lord@gmail.com" style="color: #4facfe; text-decoration: none;">chesssupport.lord@gmail.com</a></p>
-      </div>
-      <button class="btn-close-modal" onclick="closeAbout()" style="margin-top: 15px;">Закрыть</button>
+<!-- МОДАЛКА ПРОФИЛЯ -->
+<div class="modal-overlay" id="settings-modal" onclick="closeSettings(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-title" style="margin-bottom: 15px;">👤 Личный кабинет</div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-btn-profile" onclick="switchTab('profile')">⚙️ Профиль</button>
+      <button class="tab-btn" id="tab-btn-achievements" onclick="switchTab('achievements')">🏆 Ачивки</button>
+      <button class="tab-btn" id="tab-btn-inventory" onclick="switchTab('inventory')">🎒 Инвентарь</button>
     </div>
+    <div class="tab-content active" id="tab-content-profile">
+      <div class="settings-label">Аватарки (20 🪙 за новую):</div>
+      <div class="avatar-grid" id="avatar-grid"></div>
+      <div class="settings-label">Логин (навсегда):</div>
+      <input type="text" id="settings-username" class="settings-input" disabled>
+      <div class="settings-label">Имя:</div>
+      <input type="text" id="settings-name" class="settings-input" maxlength="20">
+      <div class="settings-label">Старый пароль:</div>
+      <input type="password" id="settings-old-password" class="settings-input">
+      <div class="settings-label">Новый пароль:</div>
+      <input type="password" id="settings-new-password" class="settings-input">
+      <button class="btn-play" style="margin-top: 10px;" onclick="saveProfile()">Сохранить</button>
+    </div>
+    <div class="tab-content" id="tab-content-achievements">
+      <div class="achievements-grid" id="achievements-grid"></div>
+    </div>
+    <div class="tab-content" id="tab-content-inventory">
+      <div class="settings-label" style="margin-top: 5px;">👑 Твои титулы:</div>
+      <div class="inventory-grid" id="inv-titles"></div>
+      <div class="settings-label" style="margin-top: 15px;">🎨 Твои цвета:</div>
+      <div class="inventory-grid" id="inv-colors"></div>
+      <div class="settings-label" style="margin-top: 15px;">✨ Твои стили:</div>
+      <div class="inventory-grid" id="inv-styles"></div>
+    </div>
+    <button class="btn-close-modal" onclick="closeSettings(event)" style="margin-top: 15px;">Закрыть</button>
   </div>
+</div>
 
-  <!-- ОКНО ЧАТА -->
-  <div id="chat-window">
-    <div style="background: #4facfe; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; color: #000; font-weight: bold;">
-        <span id="chat-header-title">Друзья</span>
-        <div style="display: flex; gap: 10px; align-items: center;">
-            <span id="chat-settings-btn" onclick="toggleChatSettings()" style="cursor: pointer; font-size: 18px; display: none;">⚙️</span>
-            <span onclick="toggleChatWindow()" style="cursor: pointer; font-size: 20px;">✖</span>
-        </div>
+<!-- МОДАЛКА МАГАЗИНА -->
+<div class="modal-overlay" id="shop-modal" onclick="closeShop(event)">
+  <div class="modal-content" onclick="event.stopPropagation()" style="border-color: #8E2DE2;">
+    <div class="modal-title" style="color: #b06ef7; margin-bottom: 15px;">🛒 Магазин Титулов</div>
+    <div class="daily-bonus-box" id="daily-bonus-box">
+      <div class="daily-title">🎁 Ежедневный бонус</div>
+      <div class="daily-timer" id="daily-timer">00:00:00</div>
+      <button class="daily-btn" id="daily-btn" onclick="claimDaily()">Забрать 10 🪙</button>
     </div>
-    <div id="chat-friends-list" style="flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 5px;"></div>
-    <div id="chat-dialog-area" style="display: none; flex-direction: column; height: 100%; position: absolute; top: 0; left: 0; width: 100%; background: #151b22;">
-        <div style="background: #1a2a33; padding: 10px 15px; display: flex; align-items: center; border-bottom: 1px solid #333;">
-            <button onclick="backToFriendsList()" style="background: none; border: none; color: #4facfe; font-size: 20px; cursor: pointer; margin-right: 10px;">←</button>
-            <span id="dialog-user-name" style="font-weight: bold; color: #fff;">Друг</span>
-        </div>
-        <div id="chat-messages" style="flex: 1; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
-        <div id="chat-blocked-notice" style="display: none; padding: 15px; text-align: center; background: #1a2a33; border-top: 1px solid #333; font-size: 13px; color: #ff0055; font-weight: bold;">
-            🚫 Вы заблокированы и не можете писать сообщения.
-        </div>
-        <div id="chat-input-area" style="display: flex; padding: 10px; border-top: 1px solid #333; background: #0f2027;">
-            <input type="text" id="chat-input" placeholder="Сообщение..." style="flex: 1; padding: 10px; border: none; border-radius: 8px; background: #1a2a33; color: #fff; outline: none;" onkeypress="if(event.key==='Enter') sendMessage()">
-            <button onclick="sendMessage()" style="background: #4facfe; color: #000; border: none; padding: 0 15px; margin-left: 8px; border-radius: 8px; cursor: pointer; font-weight: bold;">➤</button>
-        </div>
+    <div style="background: rgba(0,0,0,0.4); width: 100%; padding: 10px; border-radius: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+        <div style="font-size: 12px; color: #aaa;">Текущий титул:</div>
+        <div id="current-title-display" style="font-size: 16px; font-weight: bold; color: #fff;">Нет</div>
     </div>
-    <div id="chat-settings-menu" style="display: none; position: absolute; top: 50px; right: 10px; background: #1a2a33; border: 1px solid #444; border-radius: 10px; padding: 5px; z-index: 10; box-shadow: 0 5px 15px rgba(0,0,0,0.5);">
-        <div onclick="clearLocalHistory()" style="padding: 10px; font-size: 13px; color: #fff; cursor: pointer; border-bottom: 1px solid #333;">🗑️ Очистить у себя</div>
-        <div onclick="blockCurrentFriend()" style="padding: 10px; font-size: 13px; color: #ff0055; cursor: pointer;">🚫 Заблокировать</div>
+    <div class="shop-item">
+      <div class="shop-info"><span class="shop-title">🎲 Имя</span><span class="shop-desc">Случайный титул</span></div>
+      <button class="btn-buy" onclick="rollTitle('name', event)">35 <img src="memcoin.png" onerror="this.style.display='none'"></button>
     </div>
+    <button class="chances-btn" onclick="toggleChances('name', event)">Показать шансы ▼</button>
+    <div class="chances-list" id="chances-name"></div>
+    <div class="shop-item">
+      <div class="shop-info"><span class="shop-title">🎨 Цвет</span><span class="shop-desc">Краска для титула</span></div>
+      <button class="btn-buy" onclick="rollTitle('color', event)">35 <img src="memcoin.png" onerror="this.style.display='none'"></button>
+    </div>
+    <button class="chances-btn" onclick="toggleChances('color', event)">Показать шансы ▼</button>
+    <div class="chances-list" id="chances-color"></div>
+    <div class="shop-item">
+      <div class="shop-info"><span class="shop-title">✨ Стиль</span><span class="shop-desc">Шрифт титула</span></div>
+      <button class="btn-buy" onclick="rollTitle('style', event)">35 <img src="memcoin.png" onerror="this.style.display='none'"></button>
+    </div>
+    <button class="chances-btn" onclick="toggleChances('style', event)">Показать шансы ▼</button>
+    <div class="chances-list" id="chances-style"></div>
+    <button class="btn-close-modal" onclick="closeShop(event)" style="margin-top: 15px;">Закрыть</button>
   </div>
+</div>
 
-  <script>
-    // --- 1. НАСТРОЙКИ СЕРВЕРА ---
+<!-- МОДАЛКА КЕЙСА -->
+<div class="modal-overlay" id="case-modal" onclick="closeCaseModal(event)">
+  <div class="case-modal-content" onclick="event.stopPropagation()">
+    <div class="win-flash" id="win-flash"></div>
+    <div class="modal-title" id="case-title" style="color: #ffd700; margin-bottom: 15px; font-size: 18px;">Крутим...</div>
+    <div class="case-container" id="case-container">
+        <div class="case-pointer"></div>
+        <div class="case-strip" id="case-strip"></div>
+    </div>
+    <div id="roll-result" style="display: none; text-align: center; width: 100%;">
+      <div style="font-size: 14px; margin-bottom: 5px; color: #aaa;">Ты выбил:</div>
+      <div id="roll-result-text" style="font-size: 22px; font-weight: bold; margin-bottom: 15px;"></div>
+      <button class="btn-play" onclick="closeCaseModal()">Забрать</button>
+    </div>
+    <button class="btn-close-modal" onclick="closeCaseModal()" style="margin-top: 15px;">Закрыть</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА ЛИДЕРОВ -->
+<div class="modal-overlay" id="leaderboard-modal" onclick="closeLeaderboard(event)">
+  <div class="modal-content" onclick="event.stopPropagation()" style="border-color: #ffd700;">
+    <div class="modal-title" style="color: #ffd700; margin-bottom: 15px;">🏆 Топ Игроков</div>
+    <div id="leaderboard-list" style="width: 100%; display: flex; flex-direction: column; gap: 8px;">
+      <p style="text-align: center; color: #888;">Загрузка...</p>
+    </div>
+    <div style="margin-top: 15px; font-size: 12px; color: #888; text-align: center;">
+      Обновление через: <span id="leaderboard-timer" style="color: #4facfe; font-weight: bold;">15:00</span>
+    </div>
+    <button class="btn-close-modal" onclick="closeLeaderboard(event)" style="margin-top: 15px;">Закрыть</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА АЛЬФА-ТЕСТА -->
+<div class="modal-overlay active" id="alpha-modal">
+  <div class="modal-content alpha-modal">
+    <div class="alpha-title">🚧 АЛЬФА-ТЕСТ 🚧</div>
+    <div class="alpha-text">
+      Добро пожаловать в ранний доступ!<br>Сайт находится в активной разработке.<br>Возможны <b>баги, вылеты и перезагрузки</b>. Мы всё чиним! 🛠️
+    </div>
+    <div class="alpha-title-box">
+      <div style="font-size: 12px; color: #aaa;">Ты получаешь титул:</div>
+      <div class="alpha-title-name">🧪 Альфа-тестер</div>
+    </div>
+    <button class="btn-play" style="background: #ff0055; color: #fff;" onclick="closeAlphaModal()">Я понял, погнали!</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА "О ПРОЕКТЕ" -->
+<div class="modal-overlay" id="about-modal" onclick="closeAbout(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-title" style="margin-bottom: 15px;">🚀 SiteOfCool 🚀</div>
+    <div class="anthem-container">
+      <p><b>🎵 Гимн Наших Проектов</b></p>
+      <p>— Скажи-ка, дядя, ведь недаром<br>Тот сервер, что горел пожаром,<br>Был отдан дяде моему?<br>Ведь были ж схватки боевые,<br>Да, говорят, еще какие!<br>Недаром помнит весь наш сайт<br>Про день Бэкенда сего!</p>
+      <p>— Да, были люди в наше время,<br>Не то, что нынешнее племя:<br>Могучие кодеры — не вы!<br>Плохая им досталась доля:<br>Немногие вернулись с поля...<br>Не будь на то Господня воля,<br><span style="color:#ff0055; font-weight:bold;">Не отдали б порта 27490!</span></p>
+      <p>Мы долго молча отступали,<br>Досадно было, бага ждали,<br>Ворчали старики:<br>«Что ж мы? На зимние квартиры?<br>Не смеют, что ли, командиры<br>Свои скрипты зашить на швы<br>Нам заменили? Уж не мы ли<br>Вставили &lt;script&gt; не в те места?»</p>
+      <p>И вот нашли большое поле:<br>Есть разгуляться где на воле!<br>Построили наш апп-массив.<br>База данных в темной ночи,<br>И трижды прерванный наш fetch,<br>И JWT-ключи.</p>
+      <p>Забил заряд наш сервер чинно,<br>Вложил в index.js старинный<br>Свой новый пароль.<br>И вот на поле грозной сечи<br>Ночная пала тень.<br>Прилег вздремнуть я у лафета,<br>И слышно было до рассвета,<br>Как ликовал наш интерфейс.</p>
+      <p>Слились в протяжный вой<br>Ошибки 500, 403, 404,<br>И не было конца им,<br>И отклик дан,<br>И шестьсот секунд длился бой!</p>
+      <p>Вам не видать таких багов!<br>Как мы боролись с переменной,<br>И БД, и JWT молчали,<br>Как будто в страшной пустоте.<br>Я сам порой терялся в коде,<br>И скобки падали в блокноте,<br>И крестик красный в DevTools<br>Сводил меня с ума, но я держался!</p>
+      <p>Ну ж был денек! Сквозь дым летучий<br>Ошибки двигались, как тучи,<br>А мы их давили в мобильном!<br>И всё носилось предо мной:<br>Гранит БД, порт 27490,<br>Работы тяжкой вдохновенье,<br>Терпенье, нервы, труд ночной.</p>
+      <p>И молвил он, сверкнув очами:<br>«Ребята! Не порт ль за нами?<br>Умремте ж под портом,<br>Как наши братья умирали!»<br>И умереть мы обещали,<br>И клятву верности сдержали<br>Мы в Серверный бой.</p>
+      <p>Тогда считать мы стали раны,<br>Товарищей считать...<br>Да, были люди в наше время,<br>Могучие кодеры — не вы.<br>Плохая им досталась доля,<br>Немногие вернулись с поля,<br>Не будь на то Господня воля,<br>Не отдали б порта 27490!</p>
+      <p>И вот на месте бурной сечи,<br>Где мы ломали руки, плечи,<br>Стоит теперь сервер живой.<br>Он, как и мы, не унывает,<br>И не забудет нас, кодеров,<br>Кто свой index.js писал,<br>Кто ради багов умирал!</p>
+    </div>
+    <div style="text-align: center; width: 100%; font-size: 12px; color: #666; margin-top: 5px;">
+      <p>© 2026 SiteOfCool. Все права защищены.</p>
+      <p style="margin-top: 8px;">📧 Почта поддержки: <a href="mailto:chesssupport.lord@gmail.com" style="color: #4facfe; text-decoration: none;">chesssupport.lord@gmail.com</a></p>
+    </div>
+    <button class="btn-close-modal" onclick="closeAbout()" style="margin-top: 15px;">Закрыть</button>
+  </div>
+</div>
+
+<!-- ОКНО ЧАТА -->
+<div id="chat-window">
+  <div style="background: #4facfe; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; color: #000; font-weight: bold;">
+      <span id="chat-header-title">Друзья</span>
+      <div style="display: flex; gap: 10px; align-items: center;">
+          <span id="chat-settings-btn" onclick="toggleChatSettings()" style="cursor: pointer; font-size: 18px; display: none;">⚙️</span>
+          <span onclick="toggleChatWindow()" style="cursor: pointer; font-size: 20px;">✖</span>
+      </div>
+  </div>
+  <div id="chat-friends-list" style="flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 5px;"></div>
+  <div id="chat-dialog-area" style="display: none; flex-direction: column; height: 100%; position: absolute; top: 0; left: 0; width: 100%; background: #151b22;">
+      <div style="background: #1a2a33; padding: 10px 15px; display: flex; align-items: center; border-bottom: 1px solid #333;">
+          <button onclick="backToFriendsList()" style="background: none; border: none; color: #4facfe; font-size: 20px; cursor: pointer; margin-right: 10px;">←</button>
+          <span id="dialog-user-name" style="font-weight: bold; color: #fff;">Друг</span>
+      </div>
+      <div id="chat-messages" style="flex: 1; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
+      <div id="chat-blocked-notice" style="display: none; padding: 15px; text-align: center; background: #1a2a33; border-top: 1px solid #333; font-size: 13px; color: #ff0055; font-weight: bold;">
+          🚫 Вы заблокированы и не можете писать сообщения.
+      </div>
+      <div id="chat-input-area" style="display: flex; padding: 10px; border-top: 1px solid #333; background: #0f2027;">
+          <input type="text" id="chat-input" placeholder="Сообщение..." style="flex: 1; padding: 10px; border: none; border-radius: 8px; background: #1a2a33; color: #fff; outline: none;" onkeypress="if(event.key==='Enter') sendMessage()">
+          <button onclick="sendMessage()" style="background: #4facfe; color: #000; border: none; padding: 0 15px; margin-left: 8px; border-radius: 8px; cursor: pointer; font-weight: bold;">➤</button>
+      </div>
+  </div>
+  <div id="chat-settings-menu" style="display: none; position: absolute; top: 50px; right: 10px; background: #1a2a33; border: 1px solid #444; border-radius: 10px; padding: 5px; z-index: 10; box-shadow: 0 5px 15px rgba(0,0,0,0.5);">
+      <div onclick="clearLocalHistory()" style="padding: 10px; font-size: 13px; color: #fff; cursor: pointer; border-bottom: 1px solid #333;">🗑️ Очистить у себя</div>
+      <div onclick="blockCurrentFriend()" style="padding: 10px; font-size: 13px; color: #ff0055; cursor: pointer;">🚫 Заблокировать</div>
+  </div>
+</div>
+
+<script>
+      // --- 1. НАСТРОЙКИ СЕРВЕРА ---
     const WORKER_URL = 'https://solitary-math-e969.potapivan1999.workers.dev';
     const WAIFLY_SERVER = 'http://node.waifly.com:27490/api'; 
     const API_URL = `${WORKER_URL}/?url=${WAIFLY_SERVER}`;
@@ -688,7 +668,6 @@
             document.getElementById('alpha-modal').classList.remove('active');
         }
 
-        // Heartbeat
         setInterval(() => {
             if (token) {
                 fetch(`${API_URL}/user/heartbeat`, {
@@ -1298,7 +1277,7 @@
     function openAbout() { document.getElementById('about-modal').classList.add('active'); }
     function closeAbout(event) { if (event) { if (event.target.id !== 'about-modal' && !event.target.closest('.btn-close-modal')) return; } document.getElementById('about-modal').classList.remove('active'); }
 
-    // --- 8. СИСТЕМА ДРУЗЕЙ (ПОЛНОЭКРАННАЯ) ---
+    // --- 8. ДРУЗЬЯ И ЧАТ ---
     let currentFriendId = null;
     let currentFriendName = "";
     let currentPollRate = 5000;
@@ -1467,7 +1446,7 @@
             const actions = document.getElementById('profile-actions');
             
             if (data.isFriend) {
-                actions.innerHTML = `<button class="btn-play" onclick="closeUserProfile(); openChatWithFriend(${data.id}, '${data.displayName}')">💬 Написать сообщение</button>`;
+                actions.innerHTML = `<button class="btn-play" onclick="startChatFromProfile(${data.id}, '${data.displayName}')">💬 Написать сообщение</button>`;
             } else if (data.isIncoming) {
                 actions.innerHTML = `<button class="btn-play" style="background:#00ff88;" onclick="acceptFriend(${data.id}); closeUserProfile();">✅ Принять заявку</button>`;
             } else if (data.isPending) {
@@ -1484,14 +1463,17 @@
         document.getElementById('friend-profile-view').style.display = 'none';
     }
 
+    function startChatFromProfile(friendId, friendName) {
+        closeUserProfile();
+        closeFriendsScreen();
+        openChatWithFriend(friendId, friendName);
+    }
+
     async function addFriendById(userId, btn) {
         btn.innerText = "Отправка...";
         btn.disabled = true;
         try {
-            // Нам нужно получить username по ID. Но проще сделать добавление по ID на сервере.
-            // Но у нас эндпоинт принимает username. Давай вытащим его из профиля.
             const username = document.getElementById('profile-username').innerText.replace('@', '');
-            
             const res = await fetch(`${API_URL}/friends/add`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
@@ -1676,7 +1658,6 @@
                 currentPollRate = data.next_poll_ms;
                 clearInterval(chatPollInterval);
                 chatPollInterval = setInterval(fetchNewMessages, currentPollRate);
-                console.log(`📡 Интервал обновления чата: ${currentPollRate} мс`);
             }
         } catch(e) {}
     }
@@ -1767,4 +1748,4 @@
     };
   </script>
 </body>
-        </html>
+</html>
