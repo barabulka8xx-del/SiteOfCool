@@ -41,27 +41,22 @@
     @keyframes gradientMove { to { background-position: 200% center; } }
 
     /* КОШЕЛЕК */
-    .wallet-area { display: flex; align-items: center; gap: 8px; }
+    .wallet-area { display: flex; align-items: center; gap: 8px; position: relative; }
     .wallet { display: flex; align-items: center; gap: 5px; background: rgba(255, 215, 0, 0.1); padding: 5px 10px; border-radius: 20px; border: 1px solid #ffd700; color: #ffd700; font-weight: bold; font-size: 15px; box-shadow: 0 0 10px rgba(255, 215, 0, 0.2); }
     .wallet img { width: 20px; height: 20px; border-radius: 50%; }
     .btn-info { width: 32px; height: 32px; border-radius: 50%; background: rgba(79, 172, 254, 0.2); border: 1px solid #4facfe; color: #4facfe; font-size: 18px; font-weight: bold; font-family: serif; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; margin-left: 5px; }
     .btn-info:active { transform: scale(0.9); background: #4facfe; color: #000; }
 
+    .dropdown-item { padding: 12px 15px; font-size: 14px; font-weight: bold; color: #fff; cursor: pointer; border-bottom: 1px solid #333; text-align: left; transition: 0.2s; }
+    .dropdown-item:hover, .dropdown-item:active { background: rgba(79, 172, 254, 0.2); color: #4facfe; }
+    .dropdown-item:last-child { border-bottom: none; }
+
     /* 🔥 КРАСИВЫЙ ГРАДИЕНТ ДЛЯ НАЗВАНИЯ САЙТА */
     .site-title { 
-        font-size: 34px; 
-        font-weight: 900; 
-        margin-bottom: 5px; 
-        margin-top: 10px; 
-        text-align: center; 
-        letter-spacing: 2px;
+        font-size: 34px; font-weight: 900; margin-bottom: 5px; margin-top: 10px; text-align: center; letter-spacing: 2px;
         background: linear-gradient(90deg, #00f2fe 0%, #4facfe 30%, #8E2DE2 70%, #ff0055 100%);
-        background-size: 200% auto;
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-        animation: gradientMove 4s linear infinite;
-        filter: drop-shadow(0 0 15px rgba(79, 172, 254, 0.4));
+        background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        animation: gradientMove 4s linear infinite; filter: drop-shadow(0 0 15px rgba(79, 172, 254, 0.4));
     }
     .alpha-badge { background: rgba(79, 172, 254, 0.15); border: 1px solid #4facfe; color: #4facfe; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 5px; animation: pulseBlue 2s infinite; }
     @keyframes pulseBlue { 0% { box-shadow: 0 0 0 0 rgba(79, 172, 254, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(79, 172, 254, 0); } 100% { box-shadow: 0 0 0 0 rgba(79, 172, 254, 0); } }
@@ -98,9 +93,6 @@
     .arrow-right { animation-delay: 0.5s; }
     @keyframes floatDiagonal { 0% { transform: translate(0, 0); } 100% { transform: translate(-5px, -8px); } }
     @keyframes rainbowGlow { 0% { color: #4facfe; text-shadow: 0 0 10px #4facfe; } 33% { color: #ff0055; text-shadow: 0 0 10px #ff0055; } 66% { color: #ffd700; text-shadow: 0 0 10px #ffd700; } 100% { color: #00ff88; text-shadow: 0 0 10px #00ff88; } }
-
-    .floating-shop-btn { position: fixed; bottom: 20px; right: 20px; z-index: 900; background: linear-gradient(135deg, #8E2DE2, #4A00E0); color: white; border: 2px solid #b06ef7; border-radius: 50px; padding: 12px 20px; font-size: 14px; font-weight: bold; cursor: pointer; box-shadow: 0 10px 25px rgba(142, 45, 226, 0.5); display: flex; align-items: center; gap: 8px; transition: transform 0.2s; }
-    .floating-shop-btn:active { transform: scale(0.95); }
 
     /* --- МОДАЛКИ --- */
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(8px); padding: 20px; }
@@ -190,9 +182,33 @@
     .anthem-container p { margin-bottom: 12px; }
     .anthem-container p:last-child { margin-bottom: 0; }
 
-    /* ЧАТ И ДРУЗЬЯ */
-    #chat-toggle-btn { position: fixed; bottom: 20px; left: 20px; width: 60px; height: 60px; background: #4facfe; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; cursor: pointer; box-shadow: 0 5px 20px rgba(79,172,254,0.5); z-index: 1000; transition: 0.3s; }
-    #chat-window { position: fixed; bottom: 90px; left: 20px; width: 340px; height: 500px; background: #151b22; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); display: none; flex-direction: column; z-index: 1000; border: 1px solid #4facfe; overflow: hidden; font-family: sans-serif; }
+    /* ПОЛНОЭКРАННЫЙ ЧАТ И ДРУЗЬЯ */
+    #chat-window { position: fixed; top: 60px; right: 10px; width: 340px; height: 500px; max-width: 90vw; max-height: 80vh; background: #151b22; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); display: none; flex-direction: column; z-index: 1000; border: 1px solid #4facfe; overflow: hidden; font-family: sans-serif; }
+    
+    #friends-screen { position: fixed; inset: 0; background: #0f2027; z-index: 2000; display: none; flex-direction: column; }
+    .friends-header { display: flex; align-items: center; padding: 15px; background: #1a2a33; border-bottom: 1px solid #333; }
+    .friends-header button { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; padding-right: 15px; }
+    .friends-tabs { display: flex; background: #1a2a33; }
+    .friends-tab { flex: 1; text-align: center; padding: 15px; font-weight: bold; color: #888; cursor: pointer; border-bottom: 2px solid transparent; }
+    .friends-tab.active { color: #4facfe; border-bottom-color: #4facfe; }
+    .friends-content { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    
+    .friend-card { display: flex; align-items: center; background: #1a2a33; border-radius: 12px; padding: 12px; gap: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); cursor: pointer; transition: 0.2s; }
+    .friend-card:hover { background: #203a43; }
+    .friend-avatar-box { position: relative; }
+    .friend-avatar-img { font-size: 34px; }
+    .friend-online-dot { position: absolute; bottom: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #1a2a33; }
+    .friend-info { flex: 1; overflow: hidden; }
+    .friend-name-row { display: flex; align-items: center; gap: 6px; }
+    .friend-name { font-weight: 900; color: #fff; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .friend-rank { font-size: 10px; color: #ffd700; background: rgba(255,215,0,0.15); padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+    .friend-stats { font-size: 11px; color: #aaa; display: flex; gap: 8px; margin-top: 4px; }
+    .friend-game { font-size: 11px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-chat-friend { background: #4facfe; color: #000; border: none; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; flex-shrink: 0; }
+    
+    .profile-view { position: absolute; inset: 0; background: #0f2027; z-index: 10; flex-direction: column; display: none; }
+    .profile-header { display: flex; align-items: center; padding: 15px; background: #1a2a33; border-bottom: 1px solid #333; }
+    .profile-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
   </style>
 </head>
 <body>
@@ -222,14 +238,23 @@
         <div class="user-name-box" id="user-name-display">Игрок</div>
       </div>
       
-      <div class="wallet-area">
+      <div class="wallet-area" style="position: relative;">
         <div class="wallet">
           <img src="memcoin.png" alt="coin" onerror="this.style.display='none'">
           <span id="global-coins-display">0</span>
         </div>
-        <div class="btn-info" onclick="openFriends()" style="font-size: 16px;">👥</div>
-        <div class="btn-info" onclick="openLeaderboard()" style="font-size: 16px;">🏆</div>
-        <button onclick="logout()" style="background: rgba(255, 0, 85, 0.15); border: 1px solid #ff0055; color: #ff0055; border-radius: 10px; padding: 6px 10px; font-size: 11px; font-weight: bold; cursor: pointer; margin-left: 5px;">Выйти</button>
+        
+        <!-- Кнопка бургер-меню -->
+        <div class="btn-info" onclick="toggleMainMenu(event)" style="font-size: 20px; margin-left: 10px;">☰</div>
+
+        <!-- ВЫПАДАЮЩЕЕ МЕНЮ -->
+        <div id="main-dropdown-menu" style="display: none; position: absolute; top: 45px; right: 0; background: #1a2a33; border: 1px solid #4facfe; border-radius: 12px; flex-direction: column; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.8); min-width: 160px; overflow: hidden;">
+            <div onclick="openShop(); toggleMainMenu()" class="dropdown-item">🛒 Магазин</div>
+            <div onclick="openFriendsScreen(); toggleMainMenu()" class="dropdown-item">👥 Друзья</div>
+            <div onclick="toggleChatWindow(); toggleMainMenu()" class="dropdown-item">💬 Чат</div>
+            <div onclick="openLeaderboard(); toggleMainMenu()" class="dropdown-item">🏆 Топ Игроков</div>
+            <div onclick="logout()" class="dropdown-item" style="color: #ff0055;">🚪 Выйти</div>
+        </div>
       </div>
     </div>
 
@@ -277,10 +302,68 @@
     </div>
   </div>
 
-  <!-- ПЛАВАЮЩАЯ КНОПКА МАГАЗИНА -->
-  <button class="floating-shop-btn" onclick="openShop()">
-    <span>🛒</span> Магазин
-  </button>
+  <!-- ПОЛНОЭКРАННЫЙ ЭКРАН ДРУЗЕЙ -->
+  <div id="friends-screen">
+    <!-- Шапка с кнопкой Назад -->
+    <div class="friends-header">
+      <button onclick="closeFriendsScreen()">←</button>
+      <div style="font-size: 20px; font-weight: bold; color: #fff;">Друзья</div>
+    </div>
+
+    <!-- Вкладки -->
+    <div class="friends-tabs">
+      <div class="friends-tab" id="tab-add-btn" onclick="switchFriendTab('add')">Добавить в друзья</div>
+      <div class="friends-tab active" id="tab-list-btn" onclick="switchFriendTab('list')">Друзья <span id="friends-count"></span></div>
+    </div>
+
+    <!-- Вкладка: Добавить -->
+    <div id="tab-content-add" class="friends-content" style="display: none;">
+      <input type="text" id="friend-search-input" class="settings-input" placeholder="Поиск по @username..." oninput="searchUsers(this.value)" style="background: #1a2a33; border: none; padding: 15px; font-size: 16px;">
+      
+      <div style="margin-top: 20px; font-weight: bold; color: #ffd700;">Входящие заявки:</div>
+      <div id="incoming-requests-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+
+      <div style="margin-top: 20px; font-weight: bold; color: #ffd700;">Результаты поиска:</div>
+      <div id="search-results-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+    </div>
+
+    <!-- Вкладка: Друзья -->
+    <div id="tab-content-list" class="friends-content" style="display: flex;">
+      <!-- Сюда будут падать друзья -->
+    </div>
+
+    <!-- Просмотр профиля пользователя -->
+    <div id="friend-profile-view" class="profile-view">
+      <div class="profile-header">
+        <button onclick="closeUserProfile()">←</button>
+        <div style="font-size: 20px; font-weight: bold; color: #fff;" id="profile-name-header">Профиль</div>
+      </div>
+      <div class="profile-body">
+        <div style="font-size: 80px; margin-bottom: 20px;" id="profile-avatar">😎</div>
+        <div style="font-size: 24px; font-weight: bold; color: #fff;" id="profile-name">Игрок</div>
+        <div style="font-size: 14px; color: #888; margin-bottom: 20px;" id="profile-username">@username</div>
+        
+        <div style="display: flex; gap: 20px; margin-bottom: 30px;">
+            <div style="text-align: center;">
+                <div style="font-size: 12px; color: #aaa;">Мемкоины</div>
+                <div style="font-size: 20px; font-weight: bold; color: #ffd700;" id="profile-coins">0</div>
+            </div>
+            <div style="text-align: center;">
+                <div style="font-size: 12px; color: #aaa;">Ачивки</div>
+                <div style="font-size: 20px; font-weight: bold; color: #4facfe;" id="profile-achievements">0</div>
+            </div>
+            <div style="text-align: center;">
+                <div style="font-size: 12px; color: #aaa;">Место в топе</div>
+                <div style="font-size: 20px; font-weight: bold; color: #fff;" id="profile-rank">#10+</div>
+            </div>
+        </div>
+
+        <div id="profile-actions" style="display: flex; gap: 10px; width: 100%; justify-content: center;">
+            <!-- Кнопки добавляются через JS -->
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- МОДАЛКА ИГРЫ -->
   <div class="modal-overlay" id="game-modal" onclick="closeModal(event)">
@@ -397,37 +480,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА ДРУЗЕЙ (В СТИЛЕ ROBLOX) -->
-  <div class="modal-overlay" id="friends-modal" onclick="closeFriends(event)">
-    <div class="modal-content" onclick="event.stopPropagation()" style="border-color: #4facfe; max-width: 400px; height: 80vh; padding: 0; overflow: hidden; display: flex; flex-direction: column;">
-      
-      <!-- ШАПКА С ВКЛАДКАМИ -->
-      <div style="display: flex; border-bottom: 1px solid #333; background: #1a2a33;">
-        <div id="tab-add-btn" onclick="switchFriendTab('add')" style="flex: 1; text-align: center; padding: 15px; font-weight: bold; color: #888; cursor: pointer; border-bottom: 2px solid transparent;">Добавить в друзья</div>
-        <div id="tab-list-btn" onclick="switchFriendTab('list')" style="flex: 1; text-align: center; padding: 15px; font-weight: bold; color: #4facfe; cursor: pointer; border-bottom: 2px solid #4facfe;">Друзья <span id="friends-count" style="font-size: 12px; opacity: 0.7;"></span></div>
-      </div>
-
-      <!-- ВКЛАДКА: ДОБАВИТЬ -->
-      <div id="tab-content-add" style="display: none; flex-direction: column; padding: 20px; gap: 15px; flex: 1; overflow-y: auto;">
-        <div style="font-size: 12px; color: #aaa;">Введите @username игрока, чтобы отправить заявку.</div>
-        <div style="display: flex; gap: 10px;">
-            <input type="text" id="friend-input" class="settings-input" placeholder="Поиск по @username..." style="margin:0; background: #0f2027;">
-            <button class="btn" onclick="addFriend()" style="padding: 0 20px; border-radius: 8px;">Найти</button>
-        </div>
-        
-        <div style="margin-top: 10px; font-weight: bold; color: #ffd700;">Входящие заявки:</div>
-        <div id="incoming-requests-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
-      </div>
-
-      <!-- ВКЛАДКА: СПИСОК ДРУЗЕЙ -->
-      <div id="tab-content-list" style="display: flex; flex-direction: column; padding: 10px; gap: 8px; flex: 1; overflow-y: auto;">
-        <!-- Сюда будут падать друзья -->
-      </div>
-
-      <button class="btn-close-modal" onclick="closeFriends()" style="border-radius: 0; border: none; border-top: 1px solid #333; padding: 15px; margin: 0; background: #0f2027;">Закрыть</button>
-    </div>
-  </div>
-
   <!-- МОДАЛКА АЛЬФА-ТЕСТА -->
   <div class="modal-overlay active" id="alpha-modal">
     <div class="modal-content alpha-modal">
@@ -469,10 +521,7 @@
     </div>
   </div>
 
-  <!-- ИКОНКА ЧАТА -->
-  <div id="chat-toggle-btn" onclick="toggleChatWindow()">💬</div>
-
-  <!-- ОКНО ЧАТА (ВЫПАДАЮЩЕЕ) -->
+  <!-- ОКНО ЧАТА -->
   <div id="chat-window">
     <div style="background: #4facfe; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; color: #000; font-weight: bold;">
         <span id="chat-header-title">Друзья</span>
@@ -1249,13 +1298,33 @@
     function openAbout() { document.getElementById('about-modal').classList.add('active'); }
     function closeAbout(event) { if (event) { if (event.target.id !== 'about-modal' && !event.target.closest('.btn-close-modal')) return; } document.getElementById('about-modal').classList.remove('active'); }
 
-    // --- 8. ЧАТ И ДРУЗЬЯ (В СТИЛЕ ROBLOX) ---
+    // --- 8. СИСТЕМА ДРУЗЕЙ (ПОЛНОЭКРАННАЯ) ---
     let currentFriendId = null;
     let currentFriendName = "";
-    let chatPollInterval = null;
-    let currentPollRate = 5000; // Стартуем с 5 сек
+    let currentPollRate = 5000;
 
-    // Переключение вкладок
+    function toggleMainMenu(e) {
+        if (e) e.stopPropagation();
+        const menu = document.getElementById('main-dropdown-menu');
+        if (menu) menu.style.display = menu.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    document.addEventListener('click', (e) => {
+        const menu = document.getElementById('main-dropdown-menu');
+        if (menu && menu.style.display === 'flex' && !e.target.closest('#main-dropdown-menu') && !e.target.closest('.btn-info')) {
+            menu.style.display = 'none';
+        }
+    });
+
+    function openFriendsScreen() {
+        document.getElementById('friends-screen').style.display = 'flex';
+        switchFriendTab('list');
+    }
+
+    function closeFriendsScreen() {
+        document.getElementById('friends-screen').style.display = 'none';
+    }
+
     function switchFriendTab(tab) {
         const btnAdd = document.getElementById('tab-add-btn');
         const btnList = document.getElementById('tab-list-btn');
@@ -1263,104 +1332,182 @@
         const contentList = document.getElementById('tab-content-list');
 
         if (tab === 'add') {
-            btnAdd.style.color = '#4facfe'; btnAdd.style.borderBottomColor = '#4facfe';
-            btnList.style.color = '#888'; btnList.style.borderBottomColor = 'transparent';
-            contentAdd.style.display = 'flex';
-            contentList.style.display = 'none';
+            btnAdd.classList.add('active'); btnList.classList.remove('active');
+            contentAdd.style.display = 'flex'; contentList.style.display = 'none';
+            loadIncomingRequests();
         } else {
-            btnList.style.color = '#4facfe'; btnList.style.borderBottomColor = '#4facfe';
-            btnAdd.style.color = '#888'; btnAdd.style.borderBottomColor = 'transparent';
-            contentAdd.style.display = 'none';
-            contentList.style.display = 'flex';
+            btnList.classList.add('active'); btnAdd.classList.remove('active');
+            contentAdd.style.display = 'none'; contentList.style.display = 'flex';
+            loadFriendsListFull();
         }
     }
 
-    function openFriends() { 
-        document.getElementById('friends-modal').classList.add('active'); 
-        switchFriendTab('list'); // По умолчанию открываем список друзей
-        loadFriendsList(); 
-    }
-    
-    function closeFriends(e) { 
-        if (e && e.target.id !== 'friends-modal') return; 
-        document.getElementById('friends-modal').classList.remove('active'); 
-    }
-
-    async function loadFriendsList() {
+    async function loadFriendsListFull() {
         const list = document.getElementById('tab-content-list');
-        const incomingList = document.getElementById('incoming-requests-list');
-        const countSpan = document.getElementById('friends-count');
-        
         list.innerHTML = '<div style="text-align:center; color:#888;">Загрузка...</div>';
-        incomingList.innerHTML = '<div style="text-align:center; color:#666; font-size:12px;">Нет входящих заявок</div>';
-
         try {
             const res = await fetch(`${API_URL}/friends/list`, { headers: { 'Authorization': `Bearer ${token}` } });
             const data = await res.json();
             
-            let friendsCount = 0;
-            let friendsHtml = '';
-            let incomingHtml = '';
+            list.innerHTML = '';
+            let count = 0;
 
             data.friends.forEach(f => {
-                let isOnline = f.isOnline;
-                let statusColor = isOnline ? '#00ff88' : '#666';
-                let gameText = isOnline ? f.game : 'Офлайн';
-                
-                // Карточка друга (Вкладка "Друзья")
                 if (f.status === 'accepted') {
-                    friendsCount++;
-                    friendsHtml += `
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 10px; background: rgba(0,0,0,0.3); border-left: 3px solid ${statusColor}; margin-bottom: 8px;">
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <div style="position: relative;">
-                                    <span style="font-size: 28px;">${f.avatar}</span>
-                                    <div style="position: absolute; bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background: ${statusColor}; border: 1px solid #000;"></div>
-                                </div>
-                                <div>
-                                    <div style="font-weight: bold; color: #fff; font-size: 14px; display: flex; align-items: center; gap: 5px;">
-                                        ${f.displayName} 
-                                        <span style="font-size: 10px; color: #ffd700; background: rgba(255,215,0,0.1); padding: 1px 4px; border-radius: 4px;">${f.rankText}</span>
-                                    </div>
-                                    
-                                    <!-- Новая инфа: Мемкоины и Ачивки -->
-                                    <div style="font-size: 11px; color: #ccc; margin-top: 2px; display: flex; gap: 10px;">
-                                        <span style="color: #ffd700;">💰 ${f.coins}</span>
-                                        <span style="color: #4facfe;">🏆 ${f.achievementsCount}</span>
-                                    </div>
-                                    
-                                    <div style="font-size: 10px; color: #888; margin-top: 2px;">${gameText}</div>
-                                </div>
+                    count++;
+                    let statusColor = f.isOnline ? '#00ff88' : '#666';
+                    let gameText = f.isOnline ? f.game : 'Офлайн';
+
+                    let div = document.createElement('div');
+                    div.className = 'friend-card';
+                    div.onclick = () => showUserProfile(f.id);
+                    
+                    div.innerHTML = `
+                        <div class="friend-avatar-box">
+                            <div class="friend-avatar-img">${f.avatar}</div>
+                            <div class="friend-online-dot" style="background: ${statusColor};"></div>
+                        </div>
+                        <div class="friend-info">
+                            <div class="friend-name-row">
+                                <span class="friend-name">${f.displayName}</span>
+                                <span class="friend-rank">${f.rankText}</span>
                             </div>
-                            <button class="btn" style="background: #4facfe; color: #000; padding: 6px 12px; font-size: 12px; border-radius: 8px; flex-shrink: 0;" onclick="openDialog(${f.id}, '${f.displayName}', '${f.avatar}'); closeFriends();">Чат</button>
+                            <div class="friend-stats">
+                                <span style="color: #ffd700;">💰 ${f.coins}</span>
+                                <span style="color: #4facfe;">🏆 ${f.achievementsCount}</span>
+                            </div>
+                            <div class="friend-game" style="color: ${statusColor};">${gameText}</div>
                         </div>
                     `;
+                    list.appendChild(div);
                 }
-                
-                // Карточка входящей заявки (Вкладка "Добавить")
+            });
+
+            document.getElementById('friends-count').innerText = `(${count})`;
+            if (count === 0) list.innerHTML = '<div style="text-align:center; color:#666;">У вас пока нет друзей</div>';
+        } catch(e) { list.innerHTML = '<div style="color:#ff0055;">Ошибка загрузки</div>'; }
+    }
+
+    async function loadIncomingRequests() {
+        const container = document.getElementById('incoming-requests-list');
+        container.innerHTML = '<div style="color:#888; font-size:12px;">Нет заявок</div>';
+        try {
+            const res = await fetch(`${API_URL}/friends/list`, { headers: { 'Authorization': `Bearer ${token}` } });
+            const data = await res.json();
+            
+            let html = '';
+            data.friends.forEach(f => {
                 if (f.status === 'pending' && f.isIncoming) {
-                    incomingHtml += `
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); margin-bottom: 5px;">
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <span style="font-size: 22px;">${f.avatar}</span>
-                                <div>
-                                    <div style="font-weight: bold; color: #fff; font-size: 13px;">${f.displayName}</div>
-                                    <div style="font-size: 10px; color: #888;">@${f.username}</div>
-                                </div>
+                    html += `
+                        <div class="friend-card" style="border-left: 3px solid #ffd700;">
+                            <div class="friend-avatar-box"><div class="friend-avatar-img">${f.avatar}</div></div>
+                            <div class="friend-info">
+                                <div class="friend-name">${f.displayName}</div>
+                                <div style="font-size: 11px; color: #888;">@${f.username}</div>
                             </div>
-                            <button class="btn" style="background: #00ff88; color: #000; padding: 5px 10px; font-size: 11px;" onclick="acceptFriend(${f.id})">Принять</button>
+                            <button class="btn-chat-friend" style="background: #00ff88;" onclick="acceptFriend(${f.id})">Принять</button>
                         </div>
                     `;
                 }
             });
+            if (html) container.innerHTML = html;
+        } catch(e) {}
+    }
 
-            list.innerHTML = friendsHtml || '<div style="text-align:center; color:#666; margin-top:20px;">У вас пока нет друзей</div>';
-            incomingList.innerHTML = incomingHtml || '<div style="text-align:center; color:#666; font-size:12px;">Нет входящих заявок</div>';
-            countSpan.innerText = `(${friendsCount})`;
+    let searchTimeout = null;
+    function searchUsers(query) {
+        clearTimeout(searchTimeout);
+        const list = document.getElementById('search-results-list');
+        
+        if (query.length < 2) { list.innerHTML = ''; return; }
+        list.innerHTML = '<div style="text-align:center; color:#888; font-size:12px; padding:10px;">Поиск...</div>';
 
-        } catch(e) { 
-            list.innerHTML = '<div style="color:#ff0055;">Ошибка загрузки</div>'; 
+        searchTimeout = setTimeout(async () => {
+            try {
+                const res = await fetch(`${API_URL}/users/search?q=${encodeURIComponent(query)}`, { headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await res.json();
+                
+                list.innerHTML = '';
+                if (data.users.length === 0) { list.innerHTML = '<div style="text-align:center; color:#666; font-size:12px;">Никого не найдено</div>'; return; }
+
+                data.users.forEach(u => {
+                    let div = document.createElement('div');
+                    div.className = 'friend-card';
+                    div.onclick = () => showUserProfile(u.id);
+                    div.innerHTML = `
+                        <div class="friend-avatar-box"><div class="friend-avatar-img">${u.avatar}</div></div>
+                        <div class="friend-info">
+                            <div class="friend-name">${u.display_name || u.username}</div>
+                            <div style="font-size: 11px; color: #888;">@${u.username}</div>
+                        </div>
+                        <div style="color:#4facfe; font-size: 20px;">➤</div>
+                    `;
+                    list.appendChild(div);
+                });
+            } catch(e) { list.innerHTML = '<div style="color:#ff0055; font-size:12px;">Ошибка поиска</div>'; }
+        }, 500);
+    }
+
+    async function showUserProfile(userId) {
+        document.getElementById('friend-profile-view').style.display = 'flex';
+        document.getElementById('profile-name').innerText = 'Загрузка...';
+        document.getElementById('profile-actions').innerHTML = '';
+
+        try {
+            const res = await fetch(`${API_URL}/user/${userId}/public`, { headers: { 'Authorization': `Bearer ${token}` } });
+            const data = await res.json();
+            
+            document.getElementById('profile-avatar').innerText = data.avatar;
+            document.getElementById('profile-name').innerText = data.displayName;
+            document.getElementById('profile-username').innerText = '@' + data.username;
+            document.getElementById('profile-coins').innerText = data.coins;
+            document.getElementById('profile-achievements').innerText = data.achievementsCount;
+            document.getElementById('profile-rank').innerText = data.rankText;
+
+            const actions = document.getElementById('profile-actions');
+            
+            if (data.isFriend) {
+                actions.innerHTML = `<button class="btn-play" onclick="closeUserProfile(); openChatWithFriend(${data.id}, '${data.displayName}')">💬 Написать сообщение</button>`;
+            } else if (data.isIncoming) {
+                actions.innerHTML = `<button class="btn-play" style="background:#00ff88;" onclick="acceptFriend(${data.id}); closeUserProfile();">✅ Принять заявку</button>`;
+            } else if (data.isPending) {
+                actions.innerHTML = `<button class="btn-play" style="background:#333; color:#888;" disabled>⏳ Заявка отправлена</button>`;
+            } else {
+                actions.innerHTML = `<button class="btn-play" onclick="addFriendById(${data.id}, this)">➕ Добавить в друзья</button>`;
+            }
+        } catch(e) {
+            document.getElementById('profile-name').innerText = 'Ошибка';
         }
+    }
+
+    function closeUserProfile() {
+        document.getElementById('friend-profile-view').style.display = 'none';
+    }
+
+    async function addFriendById(userId, btn) {
+        btn.innerText = "Отправка...";
+        btn.disabled = true;
+        try {
+            // Нам нужно получить username по ID. Но проще сделать добавление по ID на сервере.
+            // Но у нас эндпоинт принимает username. Давай вытащим его из профиля.
+            const username = document.getElementById('profile-username').innerText.replace('@', '');
+            
+            const res = await fetch(`${API_URL}/friends/add`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ friendUsername: username })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                btn.innerText = "⏳ Ожидает";
+                btn.style.background = "#333";
+                btn.style.color = "#888";
+            } else {
+                alert(data.error);
+                btn.innerText = "➕ Добавить в друзья";
+                btn.disabled = false;
+            }
+        } catch(e) { alert("Ошибка сервера"); btn.disabled = false; }
     }
 
     async function acceptFriend(friendId) {
@@ -1372,26 +1519,52 @@
             });
             if (res.ok) {
                 alert('Теперь вы друзья!');
-                loadFriendsList(); // Обновляем список
+                closeUserProfile();
+                loadFriendsListFull();
+                loadIncomingRequests();
             } else {
                 alert('Ошибка при принятии заявки');
             }
         } catch(e) { alert('Ошибка сети'); }
     }
 
-    async function addFriend() {
-        const input = document.getElementById('friend-input');
-        const name = input.value.trim();
-        if (!name) return;
-        try {
-            const res = await fetch(`${API_URL}/friends/add`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ friendUsername: name })
-            });
-            const data = await res.json();
-            if (res.ok) { alert('Заявка отправлена!'); input.value = ''; loadFriendsList(); } else { alert(data.error); }
-        } catch(e) { alert('Ошибка сервера'); }
+    // --- ЧАТ ---
+    function openChatWithFriend(friendId, friendName) {
+        currentFriendId = friendId;
+        currentFriendName = friendName;
+        document.getElementById('chat-window').style.display = 'flex';
+        document.getElementById('chat-friends-list').style.display = 'none';
+        document.getElementById('chat-dialog-area').style.display = 'flex';
+        document.getElementById('dialog-user-name').innerText = friendName;
+        document.getElementById('chat-settings-btn').style.display = 'block';
+        document.getElementById('chat-settings-menu').style.display = 'none';
+        
+        fetch(`${API_URL}/chat/messages/${currentFriendId}`, { headers: { 'Authorization': `Bearer ${token}` } })
+        .then(async res => {
+            if (res.status === 403) {
+                document.getElementById('chat-input-area').style.display = 'none';
+                document.getElementById('chat-blocked-notice').style.display = 'block';
+            } else {
+                document.getElementById('chat-input-area').style.display = 'flex';
+                document.getElementById('chat-blocked-notice').style.display = 'none';
+                renderLocalHistory();
+                
+                fetch(`${API_URL}/chat/mark_read/${currentFriendId}`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } }).catch(()=>{});
+                
+                clearInterval(chatPollInterval);
+                currentPollRate = 5000; 
+                chatPollInterval = setInterval(fetchNewMessages, currentPollRate);
+            }
+        });
+    }
+
+    function backToFriendsList() {
+        currentFriendId = null;
+        document.getElementById('chat-friends-list').style.display = 'flex';
+        document.getElementById('chat-dialog-area').style.display = 'none';
+        document.getElementById('chat-settings-btn').style.display = 'none';
+        clearInterval(chatPollInterval);
+        loadFriendsForChat();
     }
 
     function toggleChatWindow() {
@@ -1401,6 +1574,9 @@
             clearInterval(chatPollInterval);
         } else {
             win.style.display = 'flex';
+            document.getElementById('chat-friends-list').style.display = 'flex';
+            document.getElementById('chat-dialog-area').style.display = 'none';
+            document.getElementById('chat-settings-btn').style.display = 'none';
             loadFriendsForChat();
         }
     }
@@ -1427,50 +1603,11 @@
                         </div>
                         <div style="color:#4facfe;">➤</div>
                     `;
-                    div.onclick = () => openDialog(f.id, f.displayName, f.avatar);
+                    div.onclick = () => openChatWithFriend(f.id, f.displayName);
                     list.appendChild(div);
                 }
             });
         } catch(e) { list.innerHTML = '<div style="color:#ff0055; padding:20px;">Ошибка загрузки</div>'; }
-    }
-
-    function openDialog(friendId, friendName, avatar) {
-        currentFriendId = friendId;
-        currentFriendName = friendName;
-        document.getElementById('chat-friends-list').style.display = 'none';
-        document.getElementById('chat-dialog-area').style.display = 'flex';
-        document.getElementById('dialog-user-name').innerText = friendName;
-        document.getElementById('chat-settings-btn').style.display = 'block';
-        document.getElementById('chat-settings-menu').style.display = 'none';
-        
-        // Проверка на блокировку
-        fetch(`${API_URL}/chat/messages/${currentFriendId}`, { headers: { 'Authorization': `Bearer ${token}` } })
-        .then(async res => {
-            if (res.status === 403) {
-                document.getElementById('chat-input-area').style.display = 'none';
-                document.getElementById('chat-blocked-notice').style.display = 'block';
-            } else {
-                document.getElementById('chat-input-area').style.display = 'flex';
-                document.getElementById('chat-blocked-notice').style.display = 'none';
-                renderLocalHistory();
-                
-                // Отмечаем прочитанным
-                fetch(`${API_URL}/chat/mark_read/${currentFriendId}`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } }).catch(()=>{});
-                
-                clearInterval(chatPollInterval);
-                currentPollRate = 5000; // Сбрасываем на 5 сек (т.к. мало игроков)
-                chatPollInterval = setInterval(fetchNewMessages, currentPollRate);
-            }
-        });
-    }
-
-    function backToFriendsList() {
-        currentFriendId = null;
-        document.getElementById('chat-friends-list').style.display = 'flex';
-        document.getElementById('chat-dialog-area').style.display = 'none';
-        document.getElementById('chat-settings-btn').style.display = 'none';
-        clearInterval(chatPollInterval);
-        loadFriendsForChat();
     }
 
     function getLocalHistoryKey() { return `chat_history_${currentFriendId}`; }
@@ -1630,4 +1767,4 @@
     };
   </script>
 </body>
-</html>
+        </html>
