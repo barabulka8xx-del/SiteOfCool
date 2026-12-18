@@ -311,11 +311,8 @@
             startEventLoop();
         } catch (error) {
             console.error('Ошибка загрузки:', error);
-            alert('Не удалось подключиться к серверу. Включен офлайн-режим (прогресс не сохранится).');
-            state.gamesData = JSON.parse(JSON.stringify(BASE_GAMES));
-            state.gamesData.forEach(g => g.online = g.baseOnline);
-            updateUI();
-            startGameLoop();
+            alert('Не удалось загрузить сохранение с сервера. Проверьте подключение и попробуйте снова. Игра не будет запускаться без серверного сохранения.');
+            window.location.href = 'menu.html';
         }
     }
 

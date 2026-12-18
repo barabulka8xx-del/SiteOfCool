@@ -340,6 +340,7 @@
             });
 
             if (res.status === 401 || res.status === 403) { showError(); return; }
+            if (!res.ok) throw new Error(`Ошибка сервера: ${res.status}`);
 
             const data = await res.json();
             if (data && typeof data === 'object') {
@@ -360,9 +361,8 @@
         } catch (e) {
             console.error('Ошибка загрузки:', e);
             isLoaded = false;
-            document.getElementById('loading-screen').style.display = 'none';
-            document.getElementById('menu').style.display = 'flex';
-            showToast('⚠️ Офлайн-режим (прогресс не сохранится)', 'error');
+            showError();
+            showToast('⚠️ Нет связи с сервером. Игра доступна только после загрузки серверного сохранения.', 'error');
         }
     }
 
