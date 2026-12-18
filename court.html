@@ -337,7 +337,7 @@ if (type === 'space') {
           });
           if (!res.ok) return;
           const data = await res.json();
-          if (data.progress === 10) {
+          if (data.progress >= 10) {
               await unlockAchievement('court_space', '🔨', 'Строгий судья');
           }
       } catch(e) { console.error('Не удалось записать действие суда:', e); }
