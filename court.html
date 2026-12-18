@@ -167,6 +167,7 @@
             
             const data = await res.json();
             coins = data.coins || 0; // Если пусто, ставим 0
+            spaceCount = Number(data.spaceCount) || 0;
             
             // Показываем игру
             document.getElementById('loading-screen').style.display = 'none';
@@ -195,7 +196,7 @@
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
                 },
-                body: JSON.stringify({ coins: coins })
+                body: JSON.stringify({ coins: coins, spaceCount: spaceCount })
             });
         } catch (error) {}
     }
@@ -252,7 +253,6 @@
       let reward = type === 'innocent' ? 10 : type === 'guilty' ? 20 : 35;
       coins += reward;
       updateCoinsUI();
-      saveGameToServer();
       // Логика для ачивки "Строгий судья"
 if (type === 'space') {
     spaceCount++;
@@ -260,6 +260,7 @@ if (type === 'space') {
         unlockAchievement('court_space', '🔨', 'Строгий судья');
     }
 }
+      saveGameToServer();
       const coinEl = document.createElement('div');
       coinEl.className = 'floating-coin';
       coinEl.innerText = `+${reward} 🪙`;
