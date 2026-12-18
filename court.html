@@ -123,7 +123,6 @@
     let coins = 0;
     let currentCrime = null;
     let canVerdict = true;
-    let spaceCount = 0; // Счетчик отправок в космос
 
     const elAvatar = document.getElementById('defendant-emoji');
     const elRocket = document.getElementById('rocket');
@@ -252,14 +251,11 @@
       let reward = type === 'innocent' ? 10 : type === 'guilty' ? 20 : 35;
       coins += reward;
       updateCoinsUI();
-      saveGameToServer();
       // Логика для ачивки "Строгий судья"
 if (type === 'space') {
-    spaceCount++;
-    if (spaceCount === 10) {
-        unlockAchievement('court_space', '🔨', 'Строгий судья');
-    }
+    recordCourtSpace();
 }
+      saveGameToServer();
       const coinEl = document.createElement('div');
       coinEl.className = 'floating-coin';
       coinEl.innerText = `+${reward} 🪙`;
@@ -330,6 +326,21 @@ if (type === 'space') {
               showAchievementToast(icon, name);
           }
       } catch(e) { console.error(e); }
+  }
+
+  async function recordCourtSpace() {
+      if (!token) return;
+      try {
+          const res = await fetch(`${API_URL}/game/court/space`, {
+              method: 'POST',
+              headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data.progress >= 10) {
+              await unlockAchievement('court_space', '🔨', 'Строгий судья');
+          }
+      } catch(e) { console.error('Не удалось записать действие суда:', e); }
   }
 </script>
 </body>
