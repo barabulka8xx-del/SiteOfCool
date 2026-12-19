@@ -697,7 +697,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
         grid.innerHTML = '';
         state.gamesData.forEach(game => {
           const card = document.createElement('div');
-          card.className = 'game-card' + (game.isCustom ? ' custom-game' : '') + (game.id === topGame.id ? ' top-game' : '');
+          card.className = 'game-card' + (game.isCustom ? ' custom-game' : '');
           card.id = 'card-' + game.id;
           card.onclick = () => openModal(game.id);
           grid.appendChild(card);
@@ -706,6 +706,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
       state.gamesData.forEach(game => {
         const card = document.getElementById('card-' + game.id);
         if (!card) return;
+        card.classList.toggle('top-game', game.id === topGame.id);
         const shares = state.portfolio[game.id] ? state.portfolio[game.id].shares : 0;
         const isUp = game.online >= game.baseOnline;
         const marketPrice = Math.max(5, Math.floor(Math.sqrt(Number(game.online) || 1) * 0.5));
