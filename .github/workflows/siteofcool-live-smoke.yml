@@ -1,0 +1,110 @@
+name: SiteOfCool live API smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/siteofcool-live-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  live-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Run end-to-end live API checks
+        uses: actions/checkout@v4
+      - name: Test real production API through the frontend Worker
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Register temporary users and test production flows
+        shell: bash
+        run: |
+          node <<'NODE'
+          const crypto = require('node:crypto');
+
+          // Exact API proxy URL used by SiteOfCool/login.html on main.
+          const API = 'https://solitary-math-e969.potapivan1999.workers.dev/?url=http://node.waifly.com:27490/api';
+          const results = [];
+          const pass = (name, detail) => { results.push({step:name,status:'PASS',detail}); console.log('PASS | '+name+' | '+detail); };
+          const fail = (name, detail) => { results.push({step:name,status:'FAIL',detail}); console.error('FAIL | '+name+' | '+detail); throw new Error(name+': '+detail); };
+          async function request(path, {token, method='GET', body}={}) {
+            const response = await fetch(API + path, {
+              method,
+              headers: {
+                ...(body === undefined ? {} : {'Content-Type':'application/json'}),
+                ...(token ? {Authorization:'Bearer '+token} : {})
+              },
+              ...(body === undefined ? {} : {body:JSON.stringify(body)}),
+              signal: AbortSignal.timeout(20000)
+            });
+            let data = {};
+            try { data = await response.json(); } catch {}
+            return {status:response.status, ok:response.ok, data};
+          }
+          async function expect(name, path, opts, predicate, detail) {
+            const r = await request(path,opts);
+            if (!predicate(r)) fail(name, 'HTTP '+r.status+' '+JSON.stringify(r.data));
+            pass(name, typeof detail === 'function' ? detail(r) : detail);
+            return r;
+          }
+          const delay = ms => new Promise(resolve => setTimeout(resolve,ms));
+          (async()=>{
+            const suffix = Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
+            const userA = 'smoke'+suffix.slice(-12);
+            const userB = 'smokef'+suffix.slice(-11);
+            const password = crypto.randomBytes(18).toString('base64url');
+            let tokenA, tokenB, idA, idB;
+
+            await expect('API health', '/health', {}, r=>r.ok, r=>'production API reachable (HTTP '+r.status+')');
+            const regA = await expect('Register temporary primary user','/register',{method:'POST',body:{username:userA,password}},r=>r.ok&&!!r.data.token, 'new isolated account created');
+            tokenA = regA.data.token;
+            const regB = await expect('Register temporary chat peer','/register',{method:'POST',body:{username:userB,password}},r=>r.ok&&!!r.data.token, 'second isolated account created for friend/chat test');
+            tokenB = regB.data.token;
+
+            const profile = await expect('Load profile','/user/profile',{token:tokenA},r=>r.ok&&r.data.username===userA&&typeof r.data.canClaimDaily==='boolean',r=>'profile loaded; canClaimDaily='+r.data.canClaimDaily+', coins='+r.data.coins);
+            const daily = await expect('Claim daily bonus','/user/claim_daily',{token:tokenA,method:'POST',body:{}},r=>r.ok&&r.data.success===true&&Number(r.data.newBalance)>=10,r=>'bonus claimed; balance='+r.data.newBalance+', streak='+r.data.dailyStreak);
+            await expect('Reload profile after daily bonus','/user/profile',{token:tokenA},r=>r.ok&&Number(r.data.coins)>=10&&r.data.canClaimDaily===false,r=>'daily bonus persisted in database; coins='+r.data.coins);
+
+            const robloxBefore = await expect('Load Roblox market state','/game/roblox/state',{token:tokenA},r=>r.ok&&Array.isArray(r.data.gamesData)&&r.data.gamesData.length>0&&r.data.portfolio&&typeof r.data.balance==='number',r=>'catalog loaded; balance='+r.data.balance);
+            const stockId = robloxBefore.data.gamesData[0].id;
+            await expect('Roblox market buy action','/game/roblox/action',{token:tokenA,method:'POST',body:{action:'buy',gameId:stockId}},r=>r.ok&&r.data.success===true,'server accepted one share purchase: '+stockId);
+            await expect('Reload Roblox state','/game/roblox/state',{token:tokenA},r=>r.ok&&Number(r.data.portfolio?.[stockId]?.shares)>=1,r=>'share count persisted after fresh /state load');
+
+            await expect('Court verdict action','/game/court/action',{token:tokenA,method:'POST',body:{action:'verdict',verdict:'innocent'}},r=>r.ok&&r.data.success===true,'server processed innocent verdict');
+            await expect('Reload Court state','/game/court/state',{token:tokenA},r=>r.ok&&Number(r.data.coins)>=10,r=>'court coins persisted after fresh /state load');
+
+            await expect('Clicker action','/game/button/action',{token:tokenA,method:'POST',body:{action:'click',count:1}},r=>r.ok&&r.data.success===true,'server processed one click');
+            await expect('Reload clicker state','/game/button/state',{token:tokenA},r=>r.ok&&Number(r.data.totalClicks)>=1,r=>'click progress persisted after fresh /state load');
+
+            const cheat = await request('/game/button/action',{token:tokenA,method:'POST',body:{action:'click',count:-999}});
+            if (cheat.status < 400) fail('Anti-cheat negative click rejection','server accepted negative count: '+JSON.stringify(cheat.data));
+            pass('Anti-cheat negative click rejection','server rejected negative count with HTTP '+cheat.status);
+            const badConvert = await request('/economy/convert',{token:tokenA,method:'POST',body:{gameId:'cards',amount:-1}});
+            if (badConvert.status !== 400) fail('Anti-cheat negative conversion rejection','expected HTTP 400, got '+badConvert.status);
+            pass('Anti-cheat negative conversion rejection','HTTP 400 for negative amount');
+
+            await expect('Start card match','/game/cards/action',{token:tokenA,method:'POST',body:{action:'start_match'}},r=>r.ok&&r.data.success===true,'server match timer started');
+            await delay(31000);
+            await expect('Finish card match','/game/cards/action',{token:tokenA,method:'POST',body:{action:'finish_match',result:'win'}},r=>r.ok&&r.data.success===true,'server recorded one test win');
+            await expect('Reload card match state','/game/cards/state',{token:tokenA},r=>r.ok&&Number(r.data.wins)>=1,r=>'card win persisted after fresh /state load');
+            const converted = await expect('Convert game currency to Memcoins','/economy/convert',{token:tokenA,method:'POST',body:{gameId:'cards',amount:1}},r=>r.ok&&r.data.success===true&&Number(r.data.coins)>=1,r=>'converted '+r.data.coins+' Memcoin(s)');
+            await expect('Verify converted wallet balance','/user/profile',{token:tokenA},r=>r.ok&&Number(r.data.coins)>=Number(daily.data.newBalance)+6,r=>'wallet reflects daily bonus, card win reward and conversion; coins='+r.data.coins);
+
+            await expect('Send friend request for chat','/friends/add',{token:tokenA,method:'POST',body:{friendUsername:userB}},r=>r.ok&&r.data.success===true,'friend request created between temporary accounts');
+            const peerFriends = await expect('Find incoming friend request','/friends/list',{token:tokenB},r=>r.ok&&Array.isArray(r.data.friends)&&r.data.friends.some(f=>f.username===userA&&f.isIncoming), 'peer found incoming request');
+            idA = peerFriends.data.friends.find(f=>f.username===userA).id;
+            await expect('Accept friend request','/friends/accept',{token:tokenB,method:'POST',body:{friendId:idA}},r=>r.ok&&r.data.success===true,'temporary accounts are now friends');
+            const ownFriends = await expect('Resolve chat recipient','/friends/list',{token:tokenA},r=>r.ok&&Array.isArray(r.data.friends)&&r.data.friends.some(f=>f.username===userB&&f.status==='accepted'),'accepted peer visible to sender');
+            idB = ownFriends.data.friends.find(f=>f.username===userB).id;
+            const message = 'SiteOfCool live smoke test '+suffix;
+            await expect('Send chat message','/chat/send',{token:tokenA,method:'POST',body:{receiverId:idB,text:message}},r=>r.ok&&r.data.success===true,'message accepted and stored by chat API');
+            await expect('Read back chat message','/chat/messages/'+idB,{token:tokenB},r=>r.ok&&JSON.stringify(r.data).includes(message),'recipient can read the persisted test message');
+
+            console.log('\n=== SITE OF COOL LIVE SMOKE REPORT ===');
+            console.log(JSON.stringify({api:API,temporaryUsers:[userA,userB],steps:results,passed:results.filter(x=>x.status==='PASS').length,failed:results.filter(x=>x.status==='FAIL').length,note:'Temporary accounts are left in the database; this API exposes no account-delete endpoint.'},null,2));
+          })().catch(error=>{ console.error('\nSMOKE TEST ABORTED:',error.message); console.log('\nPartial report:',JSON.stringify(results,null,2)); process.exitCode=1; });
+          NODE
