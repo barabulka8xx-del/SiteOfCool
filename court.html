@@ -279,8 +279,7 @@ async function saveGameToServer(verdict) {
       });
 
       let reward = type === 'innocent' ? 10 : type === 'guilty' ? 20 : 35;
-      coins += reward;
-      updateCoinsUI();
+      // The server applies the reward after validating the verdict.
       // Логика для ачивки "Строгий судья"
 if (type === 'space') {
     recordCourtSpace();
