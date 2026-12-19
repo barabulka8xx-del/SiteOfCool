@@ -800,7 +800,8 @@
     const API_URL = `${WORKER_URL}/?url=${WAIFLY_SERVER}`;
 
     let token = localStorage.getItem('auth_token');
-    let currentUsername = localStorage.getItem('auth_username');
+    let currentUsername = '';
+    try { if (token) currentUsername = JSON.parse(atob(token.split('.')[1])).username || ''; } catch (e) {}
     let isRegisterMode = false;
     let currentGameUrl = '';
 
@@ -899,8 +900,7 @@
                 token = data.token;
                 currentUsername = data.username;
                 localStorage.setItem('auth_token', token);
-                localStorage.setItem('auth_username', currentUsername);
-                startApp();
+                    startApp();
             } else {
                 err.innerText = data.error || "Ошибка входа";
                 err.style.display = 'block';
@@ -913,7 +913,6 @@
 
     function logout() {
         localStorage.removeItem('auth_token');
-        localStorage.removeItem('auth_username');
         location.reload();
     }
 
@@ -1814,7 +1813,7 @@
     try {
         if (token) {
             const payload = JSON.parse(atob(token.split('.')[1]));
-            currentUserId = payload.userId;
+            currentUserId = payload.id ?? payload.userId;
         }
     } catch(e) { console.error('JWT parse error', e); }
 
