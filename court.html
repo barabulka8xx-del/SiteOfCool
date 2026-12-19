@@ -210,7 +210,7 @@ async function saveGameToServer() {
             return;
         }
         lastSaveRequestAt = Date.now();try {
-            await fetch(`${API_URL}/game/${GAME_ID}/action`, {
+            await fetch(`${API_URL}/game/${GAME_ID}/save`, {
                 method: 'POST',
                 headers: { 
                     'Content-Type': 'application/json',
