@@ -261,6 +261,7 @@
             
             // Восстанавливаем состояние
             if (data.toggles) {
+                lastServerToggles = { ...data.toggles };
                 catsToggle.checked = data.toggles.cats || false;
                 gravityToggle.checked = data.toggles.gravity !== false;
                 pizzaToggle.checked = data.toggles.pizza || false;
@@ -307,36 +308,22 @@
             let lastSaveRequestAt = 0;
         let saveDebounceTimer = null;
 
-async function saveGameToServer() {
-        if (!token || !isGameLoaded) return;
-        
-        const forceSave = arguments[0] === true;
-        const elapsed = Date.now() - lastSaveRequestAt;
-        if (!forceSave && elapsed < 2500) {
-            clearTimeout(saveDebounceTimer);
-            saveDebounceTimer = setTimeout(() => saveGameToServer(false), 2500 - elapsed);
-            return;
-        }
-        lastSaveRequestAt = Date.now();const toggles = {
-            cats: catsToggle.checked,
-            gravity: gravityToggle.checked,
-            pizza: pizzaToggle.checked,
-            fish: fishToggle.checked,
-            aliens: alienToggle.checked,
-            meteor: meteorToggle.checked,
-            trees: treesToggle.checked,
-            balloons: balloonsToggle.checked,
-            peace: peaceToggle.checked
-        };
+let lastServerToggles = {};
+    async function saveGameToServer() {
+      const current={cats:catsToggle.checked,gravity:gravityToggle.checked,pizza:pizzaToggle.checked,fish:fishToggle.checked,aliens:alienToggle.checked,meteor:meteorToggle.checked,trees:treesToggle.checked,balloons:balloonsToggle.checked,peace:peaceToggle.checked};
+      for (const [key,enabled] of Object.entries(current)) {
+        if (lastServerToggles[key] === enabled) continue;
         try {
-            await fetch(`${API_URL}/game/${GAME_ID}/save`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ toggles: toggles, played: played, skyState: currentSkyState })
-            });
-        } catch (e) {}
+          const res=await fetch(`${API_URL}/game/${GAME_ID}/action`,{
+            method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+            body:JSON.stringify({action:'toggle',key,enabled})
+          });
+          const data=await res.json();
+          if(!res.ok)throw new Error(data.error||'Переключатель не сохранён');
+          lastServerToggles[key]=enabled;
+        }catch(error){console.error('Вселенная:',error);}
+      }
     }
-
     // --- НОВОСТИ ---
     const pressList = [
       { name: "Daily Pixel", color: "#4facfe", topic: "all" },
