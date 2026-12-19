@@ -228,23 +228,28 @@
             let lastSaveRequestAt = 0;
         let saveDebounceTimer = null;
 
-async function saveGameToServer() {
-      if (!token || pendingServerClicks < 1) return;
-      const count=pendingServerClicks;
-      try {
-        const res=await fetch(`${API_URL}/game/${GAME_ID}/action`,{
-          method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
-          body:JSON.stringify({action:'click',count})
-        });
-        const data=await res.json();
-        if(!res.ok)throw new Error(data.error||'Клики отклонены сервером');
-        pendingServerClicks-=count;
-        totalClicks=Number(data.state.totalClicks)||totalClicks;
-        currentLevel=Number(data.state.currentLevel)||currentLevel;
-        clicksThisLevel=Number(data.state.clicksThisLevel)||0;
-        brokenButtons=Number(data.state.brokenButtons)||0;
-        updateUI();
-      }catch(error){console.error('Кликер:',error);}
+let pendingServerTimer=null;
+    async function saveGameToServer() {
+      if (!token || pendingServerClicks < 1 || pendingServerTimer) return;
+      pendingServerTimer=setTimeout(async()=>{
+        pendingServerTimer=null;
+        const count=Math.min(3,pendingServerClicks);
+        try {
+          const res=await fetch(`${API_URL}/game/${GAME_ID}/action`,{
+            method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+            body:JSON.stringify({action:'click',count})
+          });
+          const data=await res.json();
+          if(!res.ok)throw new Error(data.error||'Клики отклонены сервером');
+          pendingServerClicks-=count;
+          totalClicks=Number(data.state.totalClicks)||totalClicks;
+          currentLevel=Number(data.state.currentLevel)||currentLevel;
+          clicksThisLevel=Number(data.state.clicksThisLevel)||0;
+          brokenButtons=Number(data.state.brokenButtons)||0;
+          updateUI();
+          if(pendingServerClicks>0)saveGameToServer();
+        }catch(error){console.error('Кликер:',error);}
+      },250);
     }
     function startAutoSave() {
         setInterval(saveGameToServer, 5000);
