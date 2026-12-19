@@ -799,6 +799,10 @@
     const WAIFLY_SERVER = 'http://node.waifly.com:27490/api'; 
     const API_URL = `${WORKER_URL}/?url=${WAIFLY_SERVER}`;
 
+    function decodeAuthToken(rawToken) {
+        const encoded = rawToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        return JSON.parse(atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, '=')));
+    }
     let token = localStorage.getItem('auth_token');
     const siteFetch = window.fetch.bind(window);
     window.fetch = async (input, init) => {
@@ -811,7 +815,7 @@
         return response;
     };
     let currentUsername = '';
-    try { if (token) currentUsername = JSON.parse(atob(token.split('.')[1])).username || ''; } catch (e) {}
+    try { if (token) currentUsername = decodeAuthToken(token).username || ''; } catch (e) {}
     let isRegisterMode = false;
     let currentGameUrl = '';
 
@@ -1822,7 +1826,7 @@
     let currentUserId = null;
     try {
         if (token) {
-            const payload = JSON.parse(atob(token.split('.')[1]));
+            const payload = decodeAuthToken(token);
             currentUserId = payload.id ?? payload.userId;
         }
     } catch(e) { console.error('JWT parse error', e); }
