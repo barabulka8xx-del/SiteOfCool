@@ -404,28 +404,18 @@
             let lastSaveRequestAt = 0;
         let saveDebounceTimer = null;
 
-async function saveGameToServer() {
-        if (!token || !isLoaded) return;
-        
-        const forceSave = arguments[0] === true;
-        const elapsed = Date.now() - lastSaveRequestAt;
-        if (!forceSave && elapsed < 2500) {
-            clearTimeout(saveDebounceTimer);
-            saveDebounceTimer = setTimeout(() => saveGameToServer(false), 2500 - elapsed);
-            return;
-        }
-        lastSaveRequestAt = Date.now();try {
-            await fetchWithTimeout(`${API_URL}/game/${GAME_ID}/save`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify(state)
-            });
-        } catch (e) { console.error('Ошибка сохранения:', e); }
+async function cardAction(action,result) {
+      try {
+        const res=await fetchWithTimeout(`${API_URL}/game/${GAME_ID}/action`,{
+          method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+          body:JSON.stringify({action,result})
+        });
+        const data=await res.json();
+        if(!res.ok)throw new Error(data.error||'Матч не принят сервером');
+        if(data.state) state.wins=Number(data.state.wins)||state.wins;
+      }catch(error){console.error('Карточная игра:',error);showToast(error.message,'error');}
     }
-
+    async function saveGameToServer() { /* complete client snapshots are disabled */ }
     // ============================================================
     // 🏆 АЧИВКИ
     // ============================================================
@@ -519,6 +509,7 @@ async function saveGameToServer() {
         isTargeting = false;
         drawCards(4);
         updateUI();
+        cardAction('start_match');
         nextTurn();
     }
 
@@ -742,7 +733,7 @@ async function saveGameToServer() {
             state.losses++;
             state.currentStreak = 0;
             addHistory('lose', players.length);
-            saveGameToServer();
+            cardAction('finish_match','loss');
 
             const overlay = document.getElementById('game-over-overlay');
             const title = document.getElementById('game-over-title');
@@ -759,7 +750,7 @@ async function saveGameToServer() {
             state.currentStreak++;
             if (state.currentStreak > state.bestStreak) state.bestStreak = state.currentStreak;
             addHistory('win', players.length);
-            saveGameToServer();
+            cardAction('finish_match','win');
             checkAchievements();
 
             const overlay = document.getElementById('game-over-overlay');
