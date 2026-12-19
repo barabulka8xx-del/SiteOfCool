@@ -977,7 +977,7 @@
         loadProfile();
         loadCapital();
         
-        if (!localStorage.getItem('alpha_seen')) {
+        if (!sessionStorage.getItem('alpha_seen')) {
             document.getElementById('alpha-modal').classList.add('active');
         } else {
             document.getElementById('alpha-modal').classList.remove('active');
@@ -996,7 +996,7 @@
 
     function closeAlphaModal() {
         document.getElementById('alpha-modal').classList.remove('active');
-        localStorage.setItem('alpha_seen', 'true');
+        sessionStorage.setItem('alpha_seen', 'true');
     }
 
     async function loadProfile() {
