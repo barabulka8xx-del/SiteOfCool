@@ -69,10 +69,12 @@ jobs:
             const daily = await expect('Claim daily bonus','/user/claim_daily',{token:tokenA,method:'POST',body:{}},r=>r.ok&&r.data.success===true&&Number(r.data.newBalance)>=10,r=>'bonus claimed; balance='+r.data.newBalance+', streak='+r.data.dailyStreak);
             await expect('Reload profile after daily bonus','/user/profile',{token:tokenA},r=>r.ok&&Number(r.data.coins)>=10&&r.data.canClaimDaily===false,r=>'daily bonus persisted in database; coins='+r.data.coins);
 
-            await expect('Load initial Roblox market state','/game/roblox/state',{token:tokenA},r=>r.ok,'new account has no saved Roblox snapshot yet; server initializes it on first action');
-            const stockId = 'grow_a_garden';
-            await expect('Roblox market buy action','/game/roblox/action',{token:tokenA,method:'POST',body:{action:'buy',gameId:stockId}},r=>r.ok&&r.data.success===true,'server accepted one share purchase: '+stockId);
-            await expect('Reload Roblox state','/game/roblox/state',{token:tokenA},r=>r.ok&&Number(r.data.portfolio?.[stockId]?.shares)>=1,r=>'share count persisted after fresh /state load');
+            await expect('Load initial Apocalypse state','/game/apocalypse/state',{token:tokenA},r=>r.ok,'new account game state endpoint reachable');
+            await expect('Apocalypse click action','/game/apocalypse/action',{token:tokenA,method:'POST',body:{action:'click',count:1}},r=>r.ok&&r.data.success===true,'server processed one click and awarded shards');
+            await expect('Reload Apocalypse state','/game/apocalypse/state',{token:tokenA},r=>r.ok&&Number(r.data.totalClicks)>=1&&Number(r.data.shards)>=1,r=>'clicks and shards persisted after fresh /state load');
+
+            await expect('Drinks brew action','/game/drinks/action',{token:tokenA,method:'POST',body:{action:'brew'}},r=>r.ok&&r.data.success===true,'server generated a drink reward');
+            await expect('Reload Drinks state','/game/drinks/state',{token:tokenA},r=>r.ok&&Number(r.data.totalEarned)>0,r=>'drink earnings persisted after fresh /state load');
 
             await expect('Court verdict action','/game/court/action',{token:tokenA,method:'POST',body:{action:'verdict',verdict:'innocent'}},r=>r.ok&&r.data.success===true,'server processed innocent verdict');
             await expect('Reload Court state','/game/court/state',{token:tokenA},r=>r.ok&&Number(r.data.coins)>=10,r=>'court coins persisted after fresh /state load');
