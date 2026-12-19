@@ -311,7 +311,7 @@ async function saveGameToServer() {
             peace: peaceToggle.checked
         };
         try {
-            await fetch(`${API_URL}/game/${GAME_ID}/action`, {
+            await fetch(`${API_URL}/game/${GAME_ID}/save`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                 body: JSON.stringify({ toggles: toggles, played: played, skyState: currentSkyState })
