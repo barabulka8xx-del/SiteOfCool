@@ -153,7 +153,8 @@
     };
     
     // Состояние игры
-    let totalClicks = 0; // Всего кликов за все время
+    let totalClicks = 0;
+    let pendingServerClicks = 0; // Всего кликов за все время
     let currentLevel = 1; // Текущий уровень кнопки
     let clicksThisLevel = 0; // Кликов на текущем уровне
     let brokenButtons = 0; // Сколько раз сломали кнопку
@@ -228,29 +229,23 @@
         let saveDebounceTimer = null;
 
 async function saveGameToServer() {
-        if (!token) return;
-        
-        const forceSave = arguments[0] === true;
-        const elapsed = Date.now() - lastSaveRequestAt;
-        if (!forceSave && elapsed < 2500) {
-            clearTimeout(saveDebounceTimer);
-            saveDebounceTimer = setTimeout(() => saveGameToServer(false), 2500 - elapsed);
-            return;
-        }
-        lastSaveRequestAt = Date.now();try {
-            await fetch(`${API_URL}/game/${GAME_ID}/save`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ 
-                    totalClicks: totalClicks, 
-                    currentLevel: currentLevel, 
-                    clicksThisLevel: clicksThisLevel,
-                    brokenButtons: brokenButtons
-                })
-            });
-        } catch (e) {}
+      if (!token || pendingServerClicks < 1) return;
+      const count=pendingServerClicks;
+      try {
+        const res=await fetch(`${API_URL}/game/${GAME_ID}/action`,{
+          method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+          body:JSON.stringify({action:'click',count})
+        });
+        const data=await res.json();
+        if(!res.ok)throw new Error(data.error||'Клики отклонены сервером');
+        pendingServerClicks-=count;
+        totalClicks=Number(data.state.totalClicks)||totalClicks;
+        currentLevel=Number(data.state.currentLevel)||currentLevel;
+        clicksThisLevel=Number(data.state.clicksThisLevel)||0;
+        brokenButtons=Number(data.state.brokenButtons)||0;
+        updateUI();
+      }catch(error){console.error('Кликер:',error);}
     }
-
     function startAutoSave() {
         setInterval(saveGameToServer, 5000);
     }
@@ -327,6 +322,7 @@ async function saveGameToServer() {
       body.classList.add('shake');
       setTimeout(() => body.classList.remove('shake'), 400);
 
+      pendingServerClicks++;
       totalClicks++;
       clicksThisLevel++;
       
