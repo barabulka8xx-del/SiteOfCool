@@ -391,8 +391,6 @@ async function saveGameToServer() { /* server actions persist progress */ }
     async function buyUpgrade(id) {
       if (!UPGRADES.some(up=>up.id===id)) return;
       await sendApocalypseAction('upgrade',{upgradeId:id});
-      const up=UPGRADES.find(item=>item.id===id);
-      if(up && upgradeLevels[id] > 0) up.effect();
     }
 
     window.onload = loadGameFromServer;
