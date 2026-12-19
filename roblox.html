@@ -348,46 +348,7 @@
             let lastSaveRequestAt = 0;
         let saveDebounceTimer = null;
 
-async function saveGameToServer() {
-        if (!isGameLoaded || !token) return;
-        
-        const forceSave = arguments[0] === true;
-        const elapsed = Date.now() - lastSaveRequestAt;
-        if (!forceSave && elapsed < 2500) {
-            clearTimeout(saveDebounceTimer);
-            saveDebounceTimer = setTimeout(() => saveGameToServer(false), 2500 - elapsed);
-            return;
-        }
-        lastSaveRequestAt = Date.now();try {
-            await fetch(`${API_URL}/game/${GAME_ID}/save`, {
-                method: 'POST',
-                headers: { 
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}` 
-                },
-                body: JSON.stringify({
-                    balance: state.balance,
-                    portfolio: state.portfolio,
-                    nextGamePrice: state.nextGamePrice,
-                    gamesData: state.gamesData
-                })
-            });
-        } catch (error) {
-            console.error('Ошибка сохранения:', error);
-        }
-    }
-
-async function performRobloxAction(action, gameId) {
-      try {
-        const response = await fetch(`${API_URL}/game/${GAME_ID}/action`, {
-          method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
-          body:JSON.stringify({action,gameId})
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Действие отклонено сервером');
-        state = data.state; updateUI(); if (currentGameId) updateModalData();
-      } catch (error) { console.error('Биржа:',error); alert(error.message); }
-    }
+async function saveGameToServer() { /* market state is persisted by server actions */ }
 
     // --- 3. ИГРОВАЯ ЛОГИКА ---
     function createGame() { performRobloxAction('create_game'); }
