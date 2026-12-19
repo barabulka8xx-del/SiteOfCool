@@ -509,13 +509,31 @@ body { position:relative !important; isolation:isolate !important; background-co
   background-size: cover !important;
   background-position: center top !important;
 }
+
+/* Responsive courtroom layout and stable mobile sizing */
+html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+body{align-items:stretch!important;min-height:100dvh;height:100dvh}
+#main-app{width:100%!important;max-width:100%!important;min-height:100dvh;align-self:stretch;overflow:hidden}
+.top-bar{width:100%;max-width:620px;margin-inline:auto;padding:clamp(10px,2.8vw,18px) clamp(14px,4vw,22px)}
+.courtroom{width:100%;max-width:620px;min-width:0;margin-inline:auto;padding:0 clamp(8px,2vw,16px) 18px;flex:1}
+.defendant-area{margin-top:clamp(12px,3vh,30px)}
+.desk-wrapper{width:100%;max-width:440px;height:clamp(145px,23vh,180px);margin-inline:auto}
+.desk-top{width:min(330px,88vw);max-width:100%}
+.folder{max-width:48%;left:clamp(0px,2vw,10px)}
+.verdicts{width:100%;max-width:390px;margin:clamp(8px,2vh,20px) auto 0;padding:0 6px;gap:clamp(6px,2vw,10px)}
+.btn-verdict{min-width:0;min-height:68px;padding:12px 3px;font-size:clamp(11px,3.2vw,14px);overflow-wrap:anywhere}
+#achievement-toast{right:auto;left:50%;top:max(12px,env(safe-area-inset-top));width:min(300px,calc(100vw - 28px));transform:translate(-50%,-16px);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+#achievement-toast.show{right:auto;left:50%;transform:translate(-50%,0);opacity:1}
+@media(min-width:700px){.courtroom{max-width:620px}.desk-wrapper{max-width:500px}}
+@media(max-height:650px){.defendant-area{margin-top:4px}.defendant-avatar{width:78px;height:78px;font-size:46px;margin-bottom:4px}.desk-wrapper{height:125px;margin-top:0}.verdicts{margin-top:4px}.courtroom{padding-bottom:8px}}
+
 </style>
 
 <div id="achievement-toast">
   <div class="toast-icon" id="toast-icon">🏆</div>
   <div>
       <div class="toast-title">Ачивка получена!</div>
-      <div class="toast-name" id="toast-name">Название</div>
+      <div class="toast-name" id="toast-name">Строгий судья</div>
   </div>
 </div>
 
@@ -523,7 +541,7 @@ body { position:relative !important; isolation:isolate !important; background-co
   function showAchievementToast(icon, name) {
       const toast = document.getElementById('achievement-toast');
       document.getElementById('toast-icon').innerText = icon;
-      document.getElementById('toast-name').innerText = name;
+      document.getElementById('toast-name').innerText = (name && name !== 'Название') ? name : 'Строгий судья';
       
       toast.classList.add('show');
       
