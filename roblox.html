@@ -363,6 +363,9 @@ body { position:relative !important; isolation:isolate !important; background-co
 }
 </style>
 <style id="sc-device-parallax-css">html{background:#070914!important}body{isolation:isolate!important;background-image:none!important;background-color:transparent!important}#sc-device-parallax{position:fixed;inset:-7%;z-index:-1;pointer-events:none;overflow:hidden;transform:translate3d(var(--sc-parallax-x,0px),var(--sc-parallax-y,0px),0) scale(1.08);will-change:transform;background-image:linear-gradient(180deg,rgba(4,7,18,.20),rgba(4,7,18,.43) 58%,rgba(4,7,18,.72)),url("./images/bg-gaming-room.jpg");background-size:cover;background-position:center;background-repeat:no-repeat;transition:transform .16s ease-out}@media(prefers-reduced-motion:reduce){#sc-device-parallax{transition:none;will-change:auto}}</style>
+<style id="sc-market-refresh">
+.header{background:rgba(8,13,29,.92)!important;border-bottom:1px solid rgba(91,167,255,.32)!important;box-shadow:0 8px 28px rgba(0,0,0,.28)!important}.balance-box{padding:8px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(22,42,74,.9),rgba(12,23,45,.85));border:1px solid rgba(112,175,255,.25)}.balance-val{font-size:clamp(18px,4vw,25px)!important;color:#7dffbd!important;text-shadow:0 0 16px rgba(60,255,170,.22)!important}.actions-bar{flex-wrap:wrap;justify-content:flex-end}.btn-action{min-height:38px;border-radius:11px!important;padding:9px 11px!important;font-size:11px!important}.btn-dividend{background:linear-gradient(135deg,#ffbd4a,#ff7a35)!important;color:#241000!important;border:1px solid rgba(255,225,153,.8)!important;box-shadow:0 5px 18px rgba(255,137,48,.2)!important}.games-grid{max-width:900px!important;grid-template-columns:repeat(auto-fill,minmax(155px,1fr))!important;gap:14px!important;padding:18px!important}.game-card{min-height:190px;padding:17px 12px!important;border-radius:20px!important;background:linear-gradient(150deg,rgba(22,39,68,.94),rgba(9,17,35,.92))!important;border:1px solid rgba(112,166,255,.26)!important}.game-card:active{transform:scale(.985)}.game-icon{font-size:43px!important}.game-name{font-size:14px!important;min-height:34px}.game-online{padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.2)}.game-price{font-size:14px!important;color:#ffd477!important;margin:5px 0 10px!important}.portfolio-info{background:rgba(0,0,0,.23)!important;border:1px solid rgba(145,174,255,.12)}.chart-container{height:145px!important;background:linear-gradient(180deg,#101e38,#0b1428)!important;border-color:rgba(110,165,255,.24)!important}.modal-content{background:linear-gradient(150deg,#182b4a,#0d172d)!important;border:1px solid rgba(119,177,255,.55)!important}.btn-trade{min-height:46px!important;border-radius:13px!important}@media(max-width:520px){.header{align-items:flex-start!important}.actions-bar{max-width:68%;gap:5px!important}.btn-action{padding:8px!important}.games-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:12px!important;gap:10px!important}.game-card{min-height:184px!important}.modal-content{padding:16px!important}}
+</style>
 </head>
 <body><div id="sc-device-parallax" aria-hidden="true"></div>
 
@@ -374,6 +377,7 @@ body { position:relative !important; isolation:isolate !important; background-co
     </div>
     <div class="actions-bar">
       <button class="btn-action btn-create" onclick="createGame()" id="btn-create">➕ Создать</button>
+      <button class="btn-action btn-dividend" onclick="collectDividend()" id="btn-dividend">💸 Дивиденды</button>
       <button class="btn-action btn-reset" onclick="resetGame()">🔄 Сброс</button>
     </div>
   </div>
@@ -573,12 +577,14 @@ async function saveGameToServer() { /* market state is persisted by server actio
       if (!game) return;
       const shares = state.portfolio[game.id] ? state.portfolio[game.id].shares : 0;
       document.getElementById('modal-online').innerText = game.online.toLocaleString('ru-RU');
-      document.getElementById('modal-price').innerText = game.online.toLocaleString('ru-RU') + ' 💵';
+      const price = Math.max(5, Math.floor(Math.sqrt(Number(game.online) || 1) * 0.5));
+      game.price = price;
+      document.getElementById('modal-price').innerText = price.toLocaleString('ru-RU') + ' 💵';
       document.getElementById('modal-shares').innerText = shares + ' шт.';
       const btnBuy = document.getElementById('modal-btn-buy');
       const btnSell = document.getElementById('modal-btn-sell');
-      btnBuy.innerText = `Купить (${game.online.toLocaleString('ru-RU')})`;
-      btnBuy.disabled = state.balance < game.online;
+      btnBuy.innerText = `Купить (${price.toLocaleString('ru-RU')} 💵)`;
+      btnBuy.disabled = state.balance < price;
       btnSell.disabled = shares === 0;
       btnBuy.onclick = () => { buy(game.id); updateModalData(); };
       btnSell.onclick = () => { sell(game.id); updateModalData(); };
@@ -638,6 +644,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
     function buy(gameId) { performRobloxAction('buy', gameId); }
 
     function sell(gameId) { performRobloxAction('sell', gameId); }
+    function collectDividend() { performRobloxAction('collect_dividend'); }
 
     function startGameLoop() {
       if (gameLoopInterval) clearInterval(gameLoopInterval);
@@ -705,7 +712,9 @@ async function saveGameToServer() { /* market state is persisted by server actio
         const card = document.getElementById('card-' + game.id);
         if (!card) return;
         const shares = state.portfolio[game.id] ? state.portfolio[game.id].shares : 0;
-        const isUp = game.online >= game.baseOnline; 
+        const isUp = game.online >= game.baseOnline;
+        const marketPrice = Math.max(5, Math.floor(Math.sqrt(Number(game.online) || 1) * 0.5));
+        game.price = marketPrice; 
         let customHTML = '';
         if (game.isCustom) {
           const upgradeCost = state.nextGamePrice;
@@ -715,7 +724,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
           <div class="game-icon">${game.icon}</div>
           <div class="game-name">${game.name}</div>
           <div class="game-online ${isUp ? 'trend-up' : 'trend-down'}">${game.online.toLocaleString('ru-RU')} ${isUp ? '▲' : '▼'}</div>
-          <div class="game-price">Цена: ${game.online.toLocaleString('ru-RU')}</div>
+          <div class="game-price">Цена акции: ${marketPrice.toLocaleString('ru-RU')} 💵</div>
           <div class="portfolio-info">Акции: ${shares} ${shares > 0 ? '✅' : '❌'}</div>
           ${customHTML}
         `;
