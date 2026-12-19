@@ -104,7 +104,7 @@ jobs:
             idB = ownFriends.data.friends.find(f=>f.username===userB).id;
             const message = 'SiteOfCool live smoke test '+suffix;
             await expect('Send chat message','/chat/send',{token:tokenA,method:'POST',body:{receiverId:idB,text:message}},r=>r.ok&&r.data.success===true,'message accepted and stored by chat API');
-            await expect('Read back chat message','/chat/messages/'+idB,{token:tokenB},r=>r.ok&&JSON.stringify(r.data).includes(message),'recipient can read the persisted test message');
+            await expect('Read back chat message','/chat/messages/'+idA,{token:tokenB},r=>r.ok&&JSON.stringify(r.data).includes(message),'recipient can read the persisted test message');
 
             console.log('\n=== SITE OF COOL LIVE SMOKE REPORT ===');
             console.log(JSON.stringify({api:API,temporaryUsers:[userA,userB],steps:results,passed:results.filter(x=>x.status==='PASS').length,failed:results.filter(x=>x.status==='FAIL').length,note:'Temporary accounts are left in the database; this API exposes no account-delete endpoint.'},null,2));
