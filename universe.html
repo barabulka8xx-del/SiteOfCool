@@ -612,64 +612,6 @@ let lastServerToggles = {};
 
     window.onload = initGame;
   </script>
-<div class="game-exchange-widget" id="game-exchange-widget">
-  <div class="game-exchange-head"><span>🔄 Обмен в Мемкоины</span><span class="game-exchange-pill">Только эта игра</span></div>
-  <div class="game-exchange-row"><input id="game-exchange-amount" type="number" inputmode="numeric" min="5" step="1" placeholder="От 5"><button id="game-exchange-submit" type="button" onclick="submitGameExchange()">Обменять</button></div>
-  <div class="game-exchange-status" id="game-exchange-status">Минимум — 5 Мемкоинов за обмен. Кулдаун 15 сек.</div>
- </div>
-
-<script>
-(function () {
-  const exchangeRates = {roblox:1000,court:100,cards:1,gravity:100,universe:1,apocalypse:1000,button:1000,excuses:100,drinks:1000000000};
-  const rate = exchangeRates[GAME_ID];
-  const button = document.getElementById('game-exchange-submit');
-  const amountInput = document.getElementById('game-exchange-amount');
-  const status = document.getElementById('game-exchange-status');
-  let busy = false, cooldownUntil = 0, cooldownTimer = null;
-  if (!rate || !button || !amountInput || !status) return;
-  function setCooldown(seconds) {
-    cooldownUntil = Date.now() + Math.max(0, seconds) * 1000;
-    clearInterval(cooldownTimer);
-    const tick = () => {
-      const left = Math.ceil((cooldownUntil - Date.now()) / 1000);
-      if (left > 0) { button.disabled = true; button.textContent = 'Подождите ' + left + ' сек...'; }
-      else { clearInterval(cooldownTimer); cooldownTimer = null; button.disabled = busy; button.textContent = 'Обменять'; }
-    };
-    tick();
-    if (cooldownUntil > Date.now()) cooldownTimer = setInterval(tick, 250);
-  }
-  window.submitGameExchange = async function () {
-    if (busy || Date.now() < cooldownUntil) return;
-    const amount = Number(amountInput.value);
-    if (!Number.isSafeInteger(amount) || amount < rate * 5) {
-      status.textContent = 'Минимальная сумма: ' + (rate * 5).toLocaleString('ru-RU') + ' игровой валюты.';
-      return;
-    }
-    if (!token) { status.textContent = 'Войдите в аккаунт, чтобы обменять валюту.'; return; }
-    busy = true; button.disabled = true; button.textContent = 'Обмен...'; status.textContent = 'Проверяем баланс и лимиты...';
-    try {
-      const response = await fetch(API_URL + '/economy/convert', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json','Authorization':'Bearer ' + token},
-        body: JSON.stringify({gameId: GAME_ID, amount})
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        if (response.status === 429 && Number(data.retryAfter) > 0) setCooldown(Number(data.retryAfter));
-        throw new Error(data.error || 'Обмен не выполнен');
-      }
-      amountInput.value = '';
-      status.textContent = 'Готово: +' + data.coins + ' Мемкоинов. Остаток: ' + Number(data.remaining).toLocaleString('ru-RU') + '.';
-      setCooldown(15);
-      document.dispatchEvent(new CustomEvent('siteofcool:coins-updated', {detail:{coins:data.coins,balance:data.balance}}));
-    } catch (error) {
-      status.textContent = error.message || 'Ошибка обмена.';
-    } finally {
-      busy = false;
-      if (Date.now() >= cooldownUntil) { button.disabled = false; button.textContent = 'Обменять'; }
-    }
-  };
-})();
-</script>
+<div class="game-exchange-widget" id="game-exchange-widget"><div class="game-exchange-head"><span>🔄 Обмен в Мемкоины</span><span class="game-exchange-pill">Вселенная</span></div><div class="game-exchange-status">В этой игре нет отдельной игровой валюты для обмена.</div></div>
 </body>
 </html>
