@@ -377,30 +377,22 @@ async function saveGameToServer() {
         }
     }
 
-    // --- 3. ИГРОВАЯ ЛОГИКА ---
-    function createGame() {
-      if (state.balance < state.nextGamePrice) { alert(`Недостаточно средств! Нужно: ${state.nextGamePrice.toLocaleString('ru-RU')} 💵`); return; }
-      state.balance -= state.nextGamePrice;
-      const newGameId = 'custom_' + Date.now();
-      state.gamesData.unshift({
-        id: newGameId, name: 'Твоя игра ' + (state.gamesData.filter(g => g.id.startsWith('custom_')).length + 1),
-        icon: '🛠️', baseOnline: 100, online: 100, isCustom: true, upgrades: 0
-      });
-      state.nextGamePrice += 50000;
-      updateUI(); saveGameToServer();
+async function performRobloxAction(action, gameId) {
+      try {
+        const response = await fetch(`${API_URL}/game/${GAME_ID}/action`, {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+          body:JSON.stringify({action,gameId})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Действие отклонено сервером');
+        state = data.state; updateUI(); if (currentGameId) updateModalData();
+      } catch (error) { console.error('Биржа:',error); alert(error.message); }
     }
 
-    function upgradeGame(gameId, e) {
-      if(e) e.stopPropagation();
-      const game = state.gamesData.find(g => g.id === gameId);
-      if (!game) return;
-      const upgradeCost = state.nextGamePrice;
-      if (state.balance < upgradeCost) { alert(`Недостаточно средств для обновы! Нужно: ${upgradeCost.toLocaleString('ru-RU')} 💵`); return; }
-      state.balance -= upgradeCost;
-      game.upgrades = (game.upgrades || 0) + 1;
-      game.baseOnline += 10; game.online += 10;
-      updateUI(); saveGameToServer();
-    }
+    // --- 3. ИГРОВАЯ ЛОГИКА ---
+    function createGame() { performRobloxAction('create_game'); }
+
+    function upgradeGame(gameId, e) { if(e) e.stopPropagation(); performRobloxAction('upgrade_game', gameId); }
 
     function openModal(gameId) {
       currentGameId = gameId;
@@ -481,33 +473,9 @@ async function saveGameToServer() {
       ctx.fillStyle = gradient; ctx.fill();
     }
 
-    function buy(gameId) {
-      const game = state.gamesData.find(g => g.id === gameId);
-      if (!game) return;
-      const price = game.online;
-      if (state.balance < price) { showFloatIncome('-', price, '#ff0055', document.getElementById('modal-content-box')); return; }
-      state.balance -= price;
-      state.portfolio[gameId] = state.portfolio[gameId] || { shares: 0, avgBuyPrice: 0 };
-      const port = state.portfolio[gameId];
-      const totalCost = (port.avgBuyPrice * port.shares) + price;
-      port.shares += 1;
-      port.avgBuyPrice = totalCost / port.shares;
-      updateUI(); saveGameToServer();
-    }
+    function buy(gameId) { performRobloxAction('buy', gameId); }
 
-    function sell(gameId) {
-      const game = state.gamesData.find(g => g.id === gameId);
-      if (!game) return;
-      const port = state.portfolio[gameId];
-      if (!port || port.shares <= 0) return;
-      const price = game.online;
-      const profit = price - (port.avgBuyPrice || 0);
-      state.balance += price;
-      port.shares -= 1;
-      if (profit > 0) showFloatIncome('+', profit, '#00ff00', document.getElementById('modal-content-box'), true);
-      else if (profit < 0) showFloatIncome('', profit, '#ff0055', document.getElementById('modal-content-box'), true);
-      updateUI(); saveGameToServer();
-    }
+    function sell(gameId) { performRobloxAction('sell', gameId); }
 
     function startGameLoop() {
       if (gameLoopInterval) clearInterval(gameLoopInterval);
