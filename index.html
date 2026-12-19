@@ -311,32 +311,7 @@
             let lastSaveRequestAt = 0;
         let saveDebounceTimer = null;
 
-async function saveGameToServer(isManual = false) {
-        if (!token || !isGameLoaded) return;
-        
-        const forceSave = arguments[0] === true;
-        const elapsed = Date.now() - lastSaveRequestAt;
-        if (!forceSave && elapsed < 2500) {
-            clearTimeout(saveDebounceTimer);
-            saveDebounceTimer = setTimeout(() => saveGameToServer(false), 2500 - elapsed);
-            return;
-        }
-        lastSaveRequestAt = Date.now();try {
-            await fetchWithTimeout(`${API_URL}/game/${GAME_ID}/save`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ 
-                    totalEarned: totalEarned, 
-                    claimedTrillion: claimedTrillion, 
-                    lastManualSaveTs: isManual ? Date.now() : lastManualSaveTs 
-                })
-            });
-            if (isManual) {
-                lastManualSaveTs = Date.now();
-                updateManualSaveBtn();
-            }
-        } catch (e) { console.error('Ошибка сохранения:', e); }
-    }
+async function saveGameToServer() { /* progress is persisted by brew actions */ }
 
     function manualSave() {
         if (Date.now() - lastManualSaveTs < SAVE_CONFIG.MANUAL_COOLDOWN) return;
@@ -401,7 +376,7 @@ async function saveGameToServer(isManual = false) {
       }
     }
 
-    function makeCocktail() {
+    async function makeCocktail() {
       const name = pick(names);
       const base = pick(bases);
       const mixer = pick(mixers);
@@ -409,13 +384,22 @@ async function saveGameToServer(isManual = false) {
       
       cocktailEl.textContent = `${name}: ${base} + ${mixer} + ${topping}`;
       
-      const priceValue = Math.floor(Math.random() * 999_999_999) + 1000;
-      priceEl.textContent = "Цена: " + new Intl.NumberFormat("ru-RU").format(priceValue) + " ₽";
-      
-      totalEarned += priceValue;
-      updateTotalUI();
-      
-      checkTrillionAchievement();
+      try {
+        const response = await fetchWithTimeout(`${API_URL}/game/${GAME_ID}/action`, {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+          body:JSON.stringify({action:'brew'})
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Сервер не принял напиток');
+        const priceValue = Number(result.reward) || 0;
+        totalEarned = Number(result.state.totalEarned) || totalEarned;
+        priceEl.textContent = "Цена: " + new Intl.NumberFormat("ru-RU").format(priceValue) + " ₽";
+        updateTotalUI();
+        checkTrillionAchievement();
+      } catch (error) {
+        console.error('Бар:', error);
+        priceEl.textContent = 'Сервер временно недоступен';
+      }
       
       if (Math.random() < 0.2) {
           saveGameToServer(false);
