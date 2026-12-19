@@ -170,7 +170,43 @@
     .game-exchange-status { min-height:16px; margin-top:6px; color:#bfc6d9; font-size:11px; }
     @media (max-width:520px) { .game-exchange-widget { right:8px; bottom:8px; width:min(270px,calc(100vw - 16px)); } }
 
-  </style>
+  
+/* Performance-first premium skin: static gradients, cheap compositing */
+html { background:#080b18 !important; }
+body {
+ background: radial-gradient(ellipse at 12% 0%, rgba(48,75,150,.25), transparent 42%),
+             radial-gradient(ellipse at 90% 95%, rgba(102,45,145,.18), transparent 38%),
+             linear-gradient(145deg,#080b18 0%,#10152a 52%,#090b17 100%) !important;
+ background-attachment:scroll !important;
+}
+body::before, body::after { content:none !important; display:none !important; animation:none !important; filter:none !important; }
+.game-card,.banner,.modal-content,.modal-box,.settings-panel,.settings-modal,.profile-modal,.shop-modal,
+.auth-box,#auth-container,.game-exchange-widget {
+ backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+ box-shadow:0 8px 24px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.07) !important;
+}
+.game-card { background:linear-gradient(145deg,#18243b,#111a2d) !important; border:1px solid rgba(130,165,255,.2) !important; }
+.banner { box-shadow:0 8px 24px rgba(0,0,0,.22) !important; }
+.game-card,.banner,.icon-box,.banner-icon-box,button,.btn-auth,.btn-play,.btn-buy {
+ transition:transform .16s ease,border-color .16s ease,background-color .16s ease !important;
+}
+.game-card:hover,.banner:hover { transform:translateY(-2px) !important; }
+.game-card::before,.banner::after { display:none !important; animation:none !important; }
+.icon-box,.banner-icon-box { filter:none !important; }
+.site-title,.logo-title { animation:none !important; }
+.title-gradient { animation:none !important; }
+.alpha-badge,.daily-btn,.arrow-anim,.title-glitch { animation:none !important; }
+.modal-overlay { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+.modal-content,.case-modal-content { animation:zoomIn .16s ease-out !important; }
+img { content-visibility:auto; }
+@media (max-width:700px) {
+ .game-card,.banner { box-shadow:0 5px 16px rgba(0,0,0,.2) !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+ *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}
+
+</style>
 </head>
 <body>
 
