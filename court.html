@@ -124,13 +124,31 @@
     window.fetch = async (input, init) => {
         const response = await siteFetch(input, init);
         const requestUrl = typeof input === 'string' ? input : (input && input.url) || '';
+        const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
         if (response.status === 401 && requestUrl.startsWith(API_URL)) {
             localStorage.removeItem('auth_token');
             localStorage.removeItem('auth_username');
             window.location.replace('login.html');
         }
+        if (requestUrl.startsWith(API_URL) && method === 'POST' && /\/game\/[^/]+\/save(?:[?#]|$)/.test(requestUrl)) {
+            let indicator = document.getElementById('cloud-save-status');
+            if (!indicator) {
+                indicator = document.createElement('div');
+                indicator.id = 'cloud-save-status';
+                indicator.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:99999;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.82);color:#fff;font:12px Arial,sans-serif;pointer-events:none;transition:opacity .2s';
+                document.body.appendChild(indicator);
+            }
+            indicator.textContent = response.ok ? '☁ Прогресс сохранён' :
+                response.status === 429 ? '⏳ Слишком частое сохранение' :
+                response.status === 403 ? '⛔ Сохранение отклонено сервером' :
+                response.status === 400 ? '⚠ Некорректный прогресс' :
+                response.status >= 500 ? '⚠ Сервер временно недоступен' : '⚠ Не удалось сохранить';
+            indicator.style.opacity = '1';
+            clearTimeout(indicator.hideTimer);
+            indicator.hideTimer = setTimeout(() => { indicator.style.opacity = '0'; }, 2500);
+        }
         return response;
-    };
+    };;
     let coins = 0;
     let currentCrime = null;
     let canVerdict = true;
