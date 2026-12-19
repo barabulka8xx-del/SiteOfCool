@@ -274,6 +274,11 @@
                 
                 played = data.played || played;
             }
+            lastServerToggles = {
+                cats: catsToggle.checked, gravity: gravityToggle.checked, pizza: pizzaToggle.checked,
+                fish: fishToggle.checked, aliens: alienToggle.checked, meteor: meteorToggle.checked,
+                trees: treesToggle.checked, balloons: balloonsToggle.checked, peace: peaceToggle.checked
+            };
             if (data.skyState !== undefined) {
                 currentSkyState = data.skyState;
                 applySky(currentSkyState);
