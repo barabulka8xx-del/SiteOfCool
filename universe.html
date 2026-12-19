@@ -223,7 +223,7 @@
         if (!token) { showError(); return; }
 
         try {
-            const res = await fetch(`${API_URL}/game/load/${GAME_ID}`, {
+            const res = await fetch(`${API_URL}/game/${GAME_ID}/state`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (res.status === 401 || res.status === 403) { showError(); return; }
@@ -275,9 +275,20 @@
         document.getElementById('btn-back').style.display = 'inline-block';
     }
 
-    async function saveGameToServer() {
+            let lastSaveRequestAt = 0;
+        let saveDebounceTimer = null;
+
+async function saveGameToServer() {
         if (!token || !isGameLoaded) return;
-        const toggles = {
+        
+        const forceSave = arguments[0] === true;
+        const elapsed = Date.now() - lastSaveRequestAt;
+        if (!forceSave && elapsed < 2500) {
+            clearTimeout(saveDebounceTimer);
+            saveDebounceTimer = setTimeout(() => saveGameToServer(false), 2500 - elapsed);
+            return;
+        }
+        lastSaveRequestAt = Date.now();const toggles = {
             cats: catsToggle.checked,
             gravity: gravityToggle.checked,
             pizza: pizzaToggle.checked,
@@ -289,7 +300,7 @@
             peace: peaceToggle.checked
         };
         try {
-            await fetch(`${API_URL}/game/save/${GAME_ID}`, {
+            await fetch(`${API_URL}/game/${GAME_ID}/action`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                 body: JSON.stringify({ toggles: toggles, played: played, skyState: currentSkyState })
