@@ -151,25 +151,19 @@
             let lastSaveRequestAt = 0;
         let saveDebounceTimer = null;
 
-async function saveGameToServer() {
-        if (!token) return;
-        
-        const forceSave = arguments[0] === true;
-        const elapsed = Date.now() - lastSaveRequestAt;
-        if (!forceSave && elapsed < 2500) {
-            clearTimeout(saveDebounceTimer);
-            saveDebounceTimer = setTimeout(() => saveGameToServer(false), 2500 - elapsed);
-            return;
-        }
-        lastSaveRequestAt = Date.now();try {
-            await fetch(`${API_URL}/game/${GAME_ID}/save`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ score: score })
-            });
-        } catch (e) {}
+async function saveGameToServer() { /* merge actions persist score */ }
+    async function recordGravityMerge() {
+      try {
+        const res=await fetch(`${API_URL}/game/${GAME_ID}/action`,{
+          method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+          body:JSON.stringify({action:'merge',count:1})
+        });
+        const data=await res.json();
+        if(!res.ok)throw new Error(data.error||'Слияние отклонено');
+        score=Number(data.state.score)||score;
+        document.getElementById('score-display').innerText=score;
+      }catch(error){console.error('Гравитация:',error);}
     }
-
     function startAutoSave() {
         setInterval(() => {
             if (score > 0) saveGameToServer();
@@ -287,6 +281,7 @@ async function saveGameToServer() {
 
                     // Награда за слияние
                     score += Math.floor(newRadius);
+                    recordGravityMerge();
                     document.getElementById('score-display').innerText = score;
                     createExplosion(newX, newY, 20, p1.color);
                 }
