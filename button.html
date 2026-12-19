@@ -251,6 +251,19 @@ let pendingServerTimer=null;
         }catch(error){console.error('Кликер:',error);}
       },250);
     }
+    async function resetButtonProgress() {
+      try {
+        const res=await fetch(`${API_URL}/game/${GAME_ID}/action`,{
+          method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+          body:JSON.stringify({action:'restart'})
+        });
+        const data=await res.json();
+        if(!res.ok)throw new Error(data.error||'Сброс отклонён');
+        clicksThisLevel=Number(data.state.clicksThisLevel)||0;
+        updateUI();
+      }catch(error){console.error('Сброс кнопки:',error);}
+    }
+
     function startAutoSave() {
         setInterval(saveGameToServer, 5000);
     }
@@ -379,7 +392,7 @@ let pendingServerTimer=null;
             btn.style.display = 'block';
             text.style.color = "#fff";
             restart.style.display = 'none';
-            saveGameToServer();
+            resetButtonProgress();
         }
     });
 
