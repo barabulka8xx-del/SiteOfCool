@@ -1,0 +1,32 @@
+name: Frontend syntax check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check inline JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          const files = ['roblox.html', 'court.html', 'cards.html', 'gravity.html', 'universe.html', 'apocalypse.html', 'button.html', 'excuse.html', 'index.html', 'menu.html', 'login.html'];
+          for (const file of files) {
+            const html = fs.readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
+            scripts.forEach((match, index) => new vm.Script(match[1], { filename: file + '#script' + (index + 1) }));
+            console.log('OK ' + file + ' (' + scripts.length + ' inline scripts)');
+          }
+          NODE
