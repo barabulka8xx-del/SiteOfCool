@@ -58,17 +58,7 @@
     .ach-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .ach-toast .title { font-size: 12px; color: #ffd700; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
     .ach-toast .name { font-size: 16px; color: #fff; font-weight: bold; margin-top: 3px; }
-  
-    .game-exchange-widget { position: fixed; right: 12px; bottom: 12px; z-index: 1900; width: min(290px, calc(100vw - 24px)); padding: 11px 12px; border-radius: 17px; color: #f8f8ff; background: rgba(13,15,27,.82); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 12px 35px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.08); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); font: 13px/1.35 system-ui,sans-serif; }
-    .game-exchange-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; font-weight:800; }
-    .game-exchange-pill { border:1px solid rgba(125,155,255,.3); border-radius:999px; padding:3px 8px; color:#b8c7ff; font-size:10px; letter-spacing:.03em; }
-    .game-exchange-row { display:flex; gap:7px; }
-    .game-exchange-widget input { min-width:0; flex:1; width:100%; padding:9px 10px; color:#fff; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.13); border-radius:10px; outline:none; font:inherit; }
-    .game-exchange-widget input:focus { border-color:rgba(130,160,255,.7); }
-    .game-exchange-widget button { border:0; border-radius:10px; padding:9px 12px; background:linear-gradient(135deg,#8d9cff,#b98cff); color:#090b17; font-weight:850; cursor:pointer; white-space:nowrap; }
-    .game-exchange-widget button:disabled { opacity:.48; cursor:not-allowed; }
-    .game-exchange-status { min-height:16px; margin-top:6px; color:#bfc6d9; font-size:11px; }
-    @media (max-width:520px) { .game-exchange-widget { right:8px; bottom:8px; width:min(270px,calc(100vw - 16px)); } }
+}
 
   
 /* Performance-first premium skin: static gradients, cheap compositing */
@@ -81,7 +71,7 @@ body {
 }
 body::before, body::after { content:none !important; display:none !important; animation:none !important; filter:none !important; }
 .game-card,.banner,.modal-content,.modal-box,.settings-panel,.settings-modal,.profile-modal,.shop-modal,
-.auth-box,#auth-container,.game-exchange-widget {
+.auth-box,#auth-container {
  backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
  box-shadow:0 8px 24px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.07) !important;
 }
@@ -443,64 +433,6 @@ async function saveGameToServer() { /* server actions persist progress */ }
 
     window.onload = loadGameFromServer;
   </script>
-<div class="game-exchange-widget" id="game-exchange-widget">
-  <div class="game-exchange-head"><span>🔄 Обмен в Мемкоины</span><span class="game-exchange-pill">Только эта игра</span></div>
-  <div class="game-exchange-row"><input id="game-exchange-amount" type="number" inputmode="numeric" min="5000" step="1000" placeholder="От 5000"><button id="game-exchange-submit" type="button" onclick="submitGameExchange()">Обменять</button></div>
-  <div class="game-exchange-status" id="game-exchange-status">Минимум — 5 Мемкоинов за обмен. Кулдаун 15 сек.</div>
- </div>
 
-<script>
-(function () {
-  const exchangeRates = {roblox:1000,court:100,cards:1,gravity:100,universe:1,apocalypse:1000,button:1000,excuses:100,drinks:1000000000};
-  const rate = exchangeRates[GAME_ID];
-  const button = document.getElementById('game-exchange-submit');
-  const amountInput = document.getElementById('game-exchange-amount');
-  const status = document.getElementById('game-exchange-status');
-  let busy = false, cooldownUntil = 0, cooldownTimer = null;
-  if (!rate || !button || !amountInput || !status) return;
-  function setCooldown(seconds) {
-    cooldownUntil = Date.now() + Math.max(0, seconds) * 1000;
-    clearInterval(cooldownTimer);
-    const tick = () => {
-      const left = Math.ceil((cooldownUntil - Date.now()) / 1000);
-      if (left > 0) { button.disabled = true; button.textContent = 'Подождите ' + left + ' сек...'; }
-      else { clearInterval(cooldownTimer); cooldownTimer = null; button.disabled = busy; button.textContent = 'Обменять'; }
-    };
-    tick();
-    if (cooldownUntil > Date.now()) cooldownTimer = setInterval(tick, 250);
-  }
-  window.submitGameExchange = async function () {
-    if (busy || Date.now() < cooldownUntil) return;
-    const amount = Number(amountInput.value);
-    if (!Number.isSafeInteger(amount) || amount < rate * 5) {
-      status.textContent = 'Минимальная сумма: ' + (rate * 5).toLocaleString('ru-RU') + ' игровой валюты.';
-      return;
-    }
-    if (!token) { status.textContent = 'Войдите в аккаунт, чтобы обменять валюту.'; return; }
-    busy = true; button.disabled = true; button.textContent = 'Обмен...'; status.textContent = 'Проверяем баланс и лимиты...';
-    try {
-      const response = await fetch(API_URL + '/economy/convert', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json','Authorization':'Bearer ' + token},
-        body: JSON.stringify({gameId: GAME_ID, amount})
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        if (response.status === 429 && Number(data.retryAfter) > 0) setCooldown(Number(data.retryAfter));
-        throw new Error(data.error || 'Обмен не выполнен');
-      }
-      amountInput.value = '';
-      status.textContent = 'Готово: +' + data.coins + ' Мемкоинов. Остаток: ' + Number(data.remaining).toLocaleString('ru-RU') + '.';
-      setCooldown(15);
-      document.dispatchEvent(new CustomEvent('siteofcool:coins-updated', {detail:{coins:data.coins,balance:data.balance}}));
-    } catch (error) {
-      status.textContent = error.message || 'Ошибка обмена.';
-    } finally {
-      busy = false;
-      if (Date.now() >= cooldownUntil) { button.disabled = false; button.textContent = 'Обменять'; }
-    }
-  };
-})();
-</script>
 </body>
 </html>
