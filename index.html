@@ -693,8 +693,9 @@ body { position:relative !important; isolation:isolate !important; background-co
   background-position: center top !important;
 }
 </style>
+<style id="sc-device-parallax-css">html{background:#070914!important}body{isolation:isolate!important;background-image:none!important;background-color:transparent!important}#sc-device-parallax{position:fixed;inset:-7%;z-index:-1;pointer-events:none;overflow:hidden;transform:translate3d(var(--sc-parallax-x,0px),var(--sc-parallax-y,0px),0) scale(1.08);will-change:transform;background-image:linear-gradient(180deg,rgba(4,7,18,.20),rgba(4,7,18,.43) 58%,rgba(4,7,18,.72)),url("./images/bg-cyan-skyline.jpg");background-size:cover;background-position:center;background-repeat:no-repeat;transition:transform .16s ease-out}@media(prefers-reduced-motion:reduce){#sc-device-parallax{transition:none;will-change:auto}}</style>
 </head>
-<body>
+<body><div id="sc-device-parallax" aria-hidden="true"></div>
 <div class="sc-scroll-background" aria-hidden="true"></div>
 
 <!-- ЭКРАН ВХОДА -->
@@ -2648,5 +2649,5 @@ body { position:relative !important; isolation:isolate !important; background-co
         }
     };
 </script>
-</body>
+<script id="sc-device-parallax-script">(()=>{const layer=document.getElementById('sc-device-parallax');if(!layer)return;let tx=0,ty=0,x=0,y=0,raf=0;const apply=()=>{raf=0;x+=(tx-x)*.16;y+=(ty-y)*.16;document.documentElement.style.setProperty('--sc-parallax-x',x.toFixed(2)+'px');document.documentElement.style.setProperty('--sc-parallax-y',y.toFixed(2)+'px');if(Math.abs(tx-x)>.12||Math.abs(ty-y)>.12)raf=requestAnimationFrame(apply)};const move=(a,b)=>{tx=Math.max(-22,Math.min(22,a));ty=Math.max(-18,Math.min(18,b));if(!raf)raf=requestAnimationFrame(apply)};const orientation=e=>{if(e.gamma==null||e.beta==null)return;move(e.gamma/45*22,e.beta/55*18)};if(window.DeviceOrientationEvent)window.addEventListener('deviceorientation',orientation,{passive:true});const pointer=e=>{const w=window.innerWidth||1,h=window.innerHeight||1;move((e.clientX/w-.5)*30,(e.clientY/h-.5)*24)};window.addEventListener('pointermove',pointer,{passive:true});window.addEventListener('touchmove',e=>{if(e.touches&&e.touches[0])pointer(e.touches[0])},{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden){tx=0;ty=0;if(!raf)raf=requestAnimationFrame(apply)}})})();</script></body>
   </html>
