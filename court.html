@@ -217,28 +217,18 @@
             let lastSaveRequestAt = 0;
         let saveDebounceTimer = null;
 
-async function saveGameToServer() {
-        if (!token) return;
-        
-        const forceSave = arguments[0] === true;
-        const elapsed = Date.now() - lastSaveRequestAt;
-        if (!forceSave && elapsed < 2500) {
-            clearTimeout(saveDebounceTimer);
-            saveDebounceTimer = setTimeout(() => saveGameToServer(false), 2500 - elapsed);
-            return;
-        }
-        lastSaveRequestAt = Date.now();try {
-            await fetch(`${API_URL}/game/${GAME_ID}/save`, {
-                method: 'POST',
-                headers: { 
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({ coins: coins })
-            });
-        } catch (error) {}
+async function saveGameToServer(verdict) {
+      if (!['innocent','guilty','space'].includes(verdict)) return;
+      try {
+        const res = await fetch(`${API_URL}/game/${GAME_ID}/action`, {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+          body:JSON.stringify({action:'verdict',verdict})
+        });
+        const data=await res.json();
+        if(!res.ok) throw new Error(data.error || 'Приговор отклонён');
+        coins=Number(data.state.coins)||0; updateCoinsUI();
+      } catch(error) { console.error('Суд:',error); alert(error.message); }
     }
-
     // --- ЛОГИКА ИГРЫ ---
     function updateCoinsUI() {
       document.getElementById('coin-display').innerText = `🪙 ${coins.toLocaleString('ru-RU')}`;
@@ -295,7 +285,7 @@ async function saveGameToServer() {
 if (type === 'space') {
     recordCourtSpace();
 }
-      saveGameToServer();
+      saveGameToServer(type);
       const coinEl = document.createElement('div');
       coinEl.className = 'floating-coin';
       coinEl.innerText = `+${reward} 🪙`;
