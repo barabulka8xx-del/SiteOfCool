@@ -244,7 +244,7 @@ async function saveGameToServer() { /* server actions persist progress */ }
         });
         const data=await res.json();
         if(!res.ok)throw new Error(data.error||'Действие отклонено');
-        if(data.state){shards=Number(data.state.shards)||0;totalClicks=Number(data.state.totalClicks)||totalClicks;people=Number(data.state.people);upgradeLevels=data.state.upgradeLevels||upgradeLevels;}
+        if(data.state){shards=Number(data.state.shards)||0;totalClicks=Number(data.state.totalClicks)||totalClicks;people=Number.isFinite(Number(data.state.people))?Number(data.state.people):people;upgradeLevels=data.state.upgradeLevels||upgradeLevels;}
         updateUI();renderShop();
       }catch(error){console.error('Апокалипсис:',error);}
     }
