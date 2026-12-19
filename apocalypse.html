@@ -162,6 +162,7 @@
     
     // Для ачивок
     let totalClicks = 0;
+    let pendingServerClicks = 0;
     let claimedFirstClick = false;
     let claimed10kClick = false;
     let lastManualSaveTs = 0;
@@ -234,37 +235,19 @@
             let lastSaveRequestAt = 0;
         let saveDebounceTimer = null;
 
-async function saveGameToServer(isManual = false) {
-        if (!token || !isGameLoaded) return;
-        
-        const forceSave = arguments[0] === true;
-        const elapsed = Date.now() - lastSaveRequestAt;
-        if (!forceSave && elapsed < 2500) {
-            clearTimeout(saveDebounceTimer);
-            saveDebounceTimer = setTimeout(() => saveGameToServer(false), 2500 - elapsed);
-            return;
-        }
-        lastSaveRequestAt = Date.now();try {
-            await fetchWithTimeout(`${API_URL}/game/${GAME_ID}/save`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ 
-                    people: people, 
-                    shards: shards, 
-                    upgradeLevels: upgradeLevels,
-                    totalClicks: totalClicks,
-                    claimedFirstClick: claimedFirstClick,
-                    claimed10kClick: claimed10kClick,
-                    lastManualSaveTs: isManual ? Date.now() : lastManualSaveTs
-                })
-            });
-            if (isManual) {
-                lastManualSaveTs = Date.now();
-                updateManualSaveBtn();
-            }
-        } catch (e) { console.error('Ошибка сохранения:', e); }
+async function saveGameToServer() { /* server actions persist progress */ }
+    async function sendApocalypseAction(action,payload={}) {
+      try {
+        const res=await fetchWithTimeout(`${API_URL}/game/${GAME_ID}/action`,{
+          method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+          body:JSON.stringify({action,...payload})
+        });
+        const data=await res.json();
+        if(!res.ok)throw new Error(data.error||'Действие отклонено');
+        if(data.state){shards=Number(data.state.shards)||0;totalClicks=Number(data.state.totalClicks)||totalClicks;upgradeLevels=data.state.upgradeLevels||upgradeLevels;}
+        updateUI();renderShop();
+      }catch(error){console.error('Апокалипсис:',error);}
     }
-
     function manualSave() {
         if (Date.now() - lastManualSaveTs < SAVE_CONFIG.MANUAL_COOLDOWN) {
             return; // Кнопка и так disabled, но на всякий
@@ -349,12 +332,14 @@ async function saveGameToServer(isManual = false) {
         if (people <= 0) return;
 
         const now = Date.now();
-        if (now - lastClickTime < 50) return; 
+        if (now - lastClickTime < 85) return; 
         lastClickTime = now;
 
         people -= clickPower;
         shards += 1;
         totalClicks++;
+        pendingServerClicks++;
+        sendApocalypseAction('click',{count:1});
         
         if (navigator.vibrate) navigator.vibrate(20);
         
@@ -407,20 +392,11 @@ async function saveGameToServer(isManual = false) {
         });
     }
 
-    function buyUpgrade(id) {
-        const up = UPGRADES.find(u => u.id === id);
-        const price = Math.floor(up.basePrice * Math.pow(up.priceMult, upgradeLevels[id]));
-
-        if (shards >= price) {
-            shards -= price;
-            upgradeLevels[id] += 1;
-            up.effect();
-            
-            // Обновляем отображение уровня
-            renderShop();
-            updateUI();
-            saveGameToServer();
-        }
+    async function buyUpgrade(id) {
+      if (!UPGRADES.some(up=>up.id===id)) return;
+      await sendApocalypseAction('upgrade',{upgradeId:id});
+      const up=UPGRADES.find(item=>item.id===id);
+      if(up && upgradeLevels[id] > 0) up.effect();
     }
 
     window.onload = loadGameFromServer;
