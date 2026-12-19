@@ -178,7 +178,6 @@
             if (res.ok) {
                 // Сохраняем токен и редиректим в меню
                 localStorage.setItem('auth_token', data.token);
-                localStorage.setItem('auth_username', data.username);
                 window.location.href = 'menu.html';
             } else {
                 err.innerText = data.error || "Ошибка входа";
