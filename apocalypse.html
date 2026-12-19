@@ -244,7 +244,7 @@ async function saveGameToServer() { /* server actions persist progress */ }
         });
         const data=await res.json();
         if(!res.ok)throw new Error(data.error||'Действие отклонено');
-        if(data.state){shards=Number(data.state.shards)||0;totalClicks=Number(data.state.totalClicks)||totalClicks;upgradeLevels=data.state.upgradeLevels||upgradeLevels;}
+        if(data.state){shards=Number(data.state.shards)||0;totalClicks=Number(data.state.totalClicks)||totalClicks;people=Number(data.state.people);upgradeLevels=data.state.upgradeLevels||upgradeLevels;}
         updateUI();renderShop();
       }catch(error){console.error('Апокалипсис:',error);}
     }
@@ -349,11 +349,7 @@ async function saveGameToServer() { /* server actions persist progress */ }
 
     function startAutoLoop() {
         setInterval(() => {
-            if (autoClickers > 0 && people > 0) {
-                people -= autoClickers;
-                shards += autoClickers;
-                updateUI();
-            }
+            if (autoClickers > 0 && people > 0) sendApocalypseAction('auto_tick');
         }, 1000);
 
         // Обновление кнопки ручного сейва раз в 5 секунд
