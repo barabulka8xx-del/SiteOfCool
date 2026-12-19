@@ -459,6 +459,7 @@
 
       <div id="main-dropdown-menu" style="display: none; position: absolute; top: 45px; right: 0; background: #1a2a33; border: 1px solid #4facfe; border-radius: 12px; flex-direction: column; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.8); min-width: 160px; overflow: hidden;">
           <div onclick="openShop(); toggleMainMenu()" class="dropdown-item">🛒 Магазин</div>
+          <div onclick="openExchange(); toggleMainMenu()" class="dropdown-item">🔄 Обмен валют</div>
           <div onclick="openFriendsScreen(); toggleMainMenu()" class="dropdown-item">👥 Друзья</div>
           <div onclick="toggleChatWindow(); toggleMainMenu()" class="dropdown-item">💬 Чат</div>
           <div onclick="openLeaderboard(); toggleMainMenu()" class="dropdown-item">🏆 Топ Игроков</div>
@@ -499,6 +500,20 @@
       <div class="game-card" onclick="openModal('excuse.html', 'Генератор Отмазок', '🗣️📜', 'Железобетонные причины, почему ты опоздал на работу, не сделал домашку или забил на встречу с друзьями.', '20.10.2026')"><div class="icon-box"><div class="game-icon">🗣️📜</div></div><div class="game-title">Отмазки</div><div class="game-desc">Железобетонные причины.</div></div>
     </div>
     
+    <div id="economy-exchange-panel" style="display:none;position:fixed;inset:0;z-index:10020;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:20px;">
+      <div style="width:min(360px,100%);background:#172832;border:1px solid #4facfe;border-radius:16px;padding:20px;color:#fff;box-shadow:0 12px 40px #000;">
+        <h3 style="margin:0 0 14px;color:#ffd700;">🔄 Обмен валют</h3>
+        <label for="exchange-game">Источник игровой валюты</label>
+        <select id="exchange-game" class="settings-input" style="width:100%;margin:8px 0;background:#203944;color:#fff;">
+          <option value="roblox">Роблокс-Биржа</option><option value="court">Мемный Суд</option><option value="apocalypse">Апокалипсис</option><option value="button">Кнопка</option><option value="gravity">Гравитация</option><option value="excuses">Отмазки</option><option value="drinks">Напиток</option>
+        </select>
+        <label for="exchange-amount">Сколько игровой валюты обменять</label>
+        <input id="exchange-amount" class="settings-input" type="number" min="1" step="1" placeholder="Введите сумму" style="width:100%;margin:8px 0;background:#203944;color:#fff;">
+        <div id="exchange-hint" style="font-size:12px;color:#aab8c0;margin:4px 0 12px;">Курс и дневной лимит проверяются сервером. До 100 Мемкоинов за операцию.</div>
+        <div id="exchange-result" style="min-height:20px;margin:8px 0;color:#ffd700;"></div>
+        <div style="display:flex;gap:10px;"><button onclick="convertGameCurrency()" class="btn-auth" style="flex:1;">Обменять</button><button onclick="closeExchange()" class="btn-switch" style="flex:1;">Закрыть</button></div>
+      </div>
+    </div>
     <div class="footer" onclick="openAbout()">
       <span class="arrow-anim arrow-left">↘</span>
       <span class="footer-text">Создано с любовью и котами 🐈</span>
@@ -928,6 +943,31 @@
     function logout() {
         localStorage.removeItem('auth_token');
         location.reload();
+    }
+
+    function openExchange() {
+      document.getElementById('exchange-result').textContent='';
+      document.getElementById('economy-exchange-panel').style.display='flex';
+    }
+    function closeExchange() { document.getElementById('economy-exchange-panel').style.display='none'; }
+    async function convertGameCurrency() {
+      const gameId=document.getElementById('exchange-game').value;
+      const amount=Number(document.getElementById('exchange-amount').value);
+      const result=document.getElementById('exchange-result');
+      if(!Number.isSafeInteger(amount)||amount<=0){result.textContent='Введите положительное целое число.';return;}
+      result.textContent='Обмениваем...';
+      try {
+        const response=await fetch(`${API_URL}/economy/convert`,{
+          method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+          body:JSON.stringify({gameId,amount})
+        });
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||'Обмен не выполнен');
+        userCoins=Number(data.balance ?? (userCoins+Number(data.coins)))||userCoins;
+        document.getElementById('global-coins-display').textContent=userCoins;
+        result.textContent=`Успешно: +${data.coins} Мемкоинов. Остаток игровой валюты: ${data.remaining}.`;
+        document.getElementById('exchange-amount').value='';
+      } catch(error) { result.textContent=error.message; }
     }
 
     // --- 3. ЗАГРУЗКА ПРОФИЛЯ ---
