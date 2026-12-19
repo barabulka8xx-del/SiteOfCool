@@ -318,24 +318,17 @@
         let saveDebounceTimer = null;
 
 async function saveGameToServer() {
-        if (!token) return;
-        
-        const forceSave = arguments[0] === true;
-        const elapsed = Date.now() - lastSaveRequestAt;
-        if (!forceSave && elapsed < 2500) {
-            clearTimeout(saveDebounceTimer);
-            saveDebounceTimer = setTimeout(() => saveGameToServer(false), 2500 - elapsed);
-            return;
-        }
-        lastSaveRequestAt = Date.now();try {
-            await fetch(`${API_URL}/game/${GAME_ID}/save`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ totalGenerated: totalGenerated })
-            });
-        } catch (e) {}
+      try {
+        const res=await fetch(`${API_URL}/game/${GAME_ID}/action`,{
+          method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+          body:JSON.stringify({action:'generate'})
+        });
+        const data=await res.json();
+        if(!res.ok)throw new Error(data.error||'Генерация не сохранена');
+        totalGenerated=Number(data.state.totalGenerated)||totalGenerated;
+        countDisplay.textContent=totalGenerated;
+      }catch(error){console.error('Генератор:',error);}
     }
-
     // --- ЛОГИКА ИГРЫ ---
     catBtns.forEach(btn => {
       btn.addEventListener('click', () => {
