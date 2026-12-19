@@ -262,6 +262,17 @@
     const FETCH_TIMEOUT = 8000;
 
     let token = localStorage.getItem('auth_token');
+    const siteFetch = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+        const response = await siteFetch(input, init);
+        const requestUrl = typeof input === 'string' ? input : (input && input.url) || '';
+        if (response.status === 401 && requestUrl.startsWith(API_URL)) {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('auth_username');
+            window.location.replace('login.html');
+        }
+        return response;
+    };
 
     // === СОСТОЯНИЕ ===
     let state = {
