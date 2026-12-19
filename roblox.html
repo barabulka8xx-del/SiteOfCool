@@ -350,6 +350,18 @@
 
 async function saveGameToServer() { /* market state is persisted by server actions */ }
 
+    async function performRobloxAction(action, gameId) {
+      try {
+        const response = await fetch(`${API_URL}/game/${GAME_ID}/action`, {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+          body:JSON.stringify({action,gameId})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Действие отклонено сервером');
+        state = data.state; updateUI(); if (currentGameId) updateModalData();
+      } catch (error) { console.error('Биржа:',error); alert(error.message); }
+    }
+
     // --- 3. ИГРОВАЯ ЛОГИКА ---
     function createGame() { performRobloxAction('create_game'); }
 
