@@ -337,7 +337,6 @@
             isGameLoaded = true;
             updateUI();
             startGameLoop();
-            startEventLoop();
         } catch (error) {
             console.error('Ошибка загрузки:', error);
             alert('Не удалось загрузить сохранение с сервера. Проверьте подключение и попробуйте снова. Игра не будет запускаться без серверного сохранения.');
@@ -452,30 +451,18 @@ async function saveGameToServer() { /* market state is persisted by server actio
 
     function startGameLoop() {
       if (gameLoopInterval) clearInterval(gameLoopInterval);
-      gameLoopInterval = setInterval(() => {
-        let totalIncome = 0;
-        state.gamesData.forEach(game => {
-          if (game.isCustom) {
-            const isFlying = Math.random() > 0.5;
-            if (isFlying) { const income = Math.floor(Math.random() * 20) + 5; game.online += income; totalIncome += income; } 
-            else { const loss = Math.floor(Math.random() * 15) + 5; game.online = Math.max(1, game.online - loss); totalIncome -= loss; }
-            if (game.online < 1) game.online = 1;
-          } else {
-            const change = Math.floor(Math.random() * 21) - 10;
-            game.online = Math.max(0, game.online + change);
+      gameLoopInterval=setInterval(async()=>{
+        try {
+          const response=await fetch(`${API_URL}/game/${GAME_ID}/state`,{headers:{'Authorization':`Bearer ${token}`}});
+          if(!response.ok)return;
+          const serverState=await response.json();
+          if(Array.isArray(serverState.gamesData)&&serverState.gamesData.length) {
+            state=serverState; updateUI();
+            if(currentGameId){updateModalData();const current=state.gamesData.find(g=>g.id===currentGameId);if(current)drawChart(current);}
           }
-        });
-        if (totalIncome !== 0) {
-          state.balance += totalIncome;
-          if (totalIncome > 0) showFloatIncome('+', totalIncome, '#00ff00', document.getElementById('balance-display'));
-          else showFloatIncome('', totalIncome, '#ff0055', document.getElementById('balance-display'));
-        }
-        updateUI();
-        if (currentGameId) { updateModalData(); const game = state.gamesData.find(g => g.id === currentGameId); if(game) drawChart(game); }
-        saveGameToServer(); 
-      }, 3000);
+        }catch(error){console.warn('Не удалось обновить котировки:',error);}
+      },5000);
     }
-
     function startEventLoop() {
       setInterval(() => { if (Math.random() < 0.3) { triggerEvent(); } }, 10000);
     }
