@@ -40,6 +40,32 @@
     .btn-auth:active { transform: scale(0.98); }
 
     #auth-error { color: #ff0055; font-size: 14px; margin-bottom: 15px; font-weight: bold; display: none; padding: 12px; border: 1px solid #ff0055; border-radius: 10px; background: rgba(255, 0, 85, 0.1); line-height: 1.3; text-align: center; }
+  
+    /* Premium frosted-glass layer */
+    body { background: #06060b !important; color: #f7f7ff; isolation: isolate; }
+    body::before, body::after { content: ""; position: fixed; width: 340px; height: 340px; border-radius: 50%; filter: blur(80px); opacity: .42; pointer-events: none; z-index: -1; animation: glassDrift 18s ease-in-out infinite alternate; }
+    body::before { top: -110px; left: -90px; background: radial-gradient(circle, rgba(80,95,255,.85), rgba(80,95,255,0) 68%); }
+    body::after { right: -120px; bottom: -130px; background: radial-gradient(circle, rgba(185,70,255,.72), rgba(185,70,255,0) 70%); animation-delay: -7s; }
+    @keyframes glassDrift { from { transform: translate3d(0,0,0) scale(.92); } to { transform: translate3d(55px,35px,0) scale(1.12); } }
+    .auth-box, #auth-container, .modal-content, .modal-box, .settings-panel, .settings-modal, .profile-modal, .shop-modal, #main-dropdown-menu {
+      background: rgba(20,22,36,.68) !important; border: 1px solid rgba(255,255,255,.14) !important;
+      backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: 0 18px 55px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    .auth-box, #auth-container { border-radius: 26px; }
+    .modal-overlay { background: rgba(3,4,12,.68) !important; backdrop-filter: blur(14px) saturate(130%); }
+    .banner, .game-card { backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255,255,255,.14); }
+    .banner-top { background: linear-gradient(135deg, rgba(191,149,63,.78), rgba(252,246,186,.42) 52%, rgba(179,135,40,.68)) !important; border-color: rgba(255,235,165,.55) !important; box-shadow: 0 14px 36px rgba(255,202,75,.16), inset 0 1px rgba(255,255,255,.35) !important; }
+    .banner-new { background: linear-gradient(135deg, rgba(30,60,114,.78), rgba(42,82,152,.48)) !important; border-color: rgba(100,174,255,.42) !important; box-shadow: 0 14px 36px rgba(79,172,254,.16), inset 0 1px rgba(255,255,255,.2) !important; }
+    .game-card { background: rgba(255,255,255,.055) !important; border-color: rgba(255,255,255,.12) !important; }
+    .game-card:hover { background: rgba(255,255,255,.095) !important; border-color: rgba(140,170,255,.5) !important; }
+    .banner, .game-card, button, .btn-auth, .btn-switch, .auth-tab { transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease; }
+    button:active, .btn-auth:active, .btn-switch:active, .game-card:active, .banner:active { transform: scale(.975); }
+    .alpha-badge, .banner-badge, .badge, .pill, .auth-tab { border-radius: 999px; }
+    #main-dropdown-menu { border-radius: 16px !important; overflow: hidden; }
+    .dropdown-item { border-color: rgba(255,255,255,.08) !important; }
+    @media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } *, *::before, *::after { transition-duration: .01ms !important; } }
+
   </style>
 </head>
 <body>
