@@ -280,7 +280,7 @@
         }
 
         try {
-            const response = await fetch(`${API_URL}/game/load/${GAME_ID}`, {
+            const response = await fetch(`${API_URL}/game/${GAME_ID}/state`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             
@@ -316,10 +316,21 @@
         }
     }
 
-    async function saveGameToServer() {
+            let lastSaveRequestAt = 0;
+        let saveDebounceTimer = null;
+
+async function saveGameToServer() {
         if (!isGameLoaded || !token) return;
-        try {
-            await fetch(`${API_URL}/game/save/${GAME_ID}`, {
+        
+        const forceSave = arguments[0] === true;
+        const elapsed = Date.now() - lastSaveRequestAt;
+        if (!forceSave && elapsed < 2500) {
+            clearTimeout(saveDebounceTimer);
+            saveDebounceTimer = setTimeout(() => saveGameToServer(false), 2500 - elapsed);
+            return;
+        }
+        lastSaveRequestAt = Date.now();try {
+            await fetch(`${API_URL}/game/${GAME_ID}/action`, {
                 method: 'POST',
                 headers: { 
                     'Content-Type': 'application/json',
