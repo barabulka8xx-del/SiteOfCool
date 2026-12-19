@@ -304,7 +304,7 @@ async function saveGameToServer(isManual = false) {
             return;
         }
         lastSaveRequestAt = Date.now();try {
-            await fetchWithTimeout(`${API_URL}/game/${GAME_ID}/action`, {
+            await fetchWithTimeout(`${API_URL}/game/${GAME_ID}/save`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                 body: JSON.stringify({ 
