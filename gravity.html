@@ -280,7 +280,7 @@ async function saveGameToServer() { /* merge actions persist score */ }
                     });
 
                     // Награда за слияние
-                    score += Math.floor(newRadius);
+                    score += 1;
                     recordGravityMerge();
                     document.getElementById('score-display').innerText = score;
                     createExplosion(newX, newY, 20, p1.color);
