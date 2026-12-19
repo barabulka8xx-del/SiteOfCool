@@ -365,6 +365,7 @@ body { position:relative !important; isolation:isolate !important; background-co
 <style id="sc-device-parallax-css">html{background:#070914!important}body{isolation:isolate!important;background-image:none!important;background-color:transparent!important}#sc-device-parallax{position:fixed;inset:-7%;z-index:-1;pointer-events:none;overflow:hidden;transform:translate3d(var(--sc-parallax-x,0px),var(--sc-parallax-y,0px),0) scale(1.08);will-change:transform;background-image:linear-gradient(180deg,rgba(4,7,18,.20),rgba(4,7,18,.43) 58%,rgba(4,7,18,.72)),url("./images/bg-gaming-room.jpg");background-size:cover;background-position:center;background-repeat:no-repeat;transition:transform .16s ease-out}@media(prefers-reduced-motion:reduce){#sc-device-parallax{transition:none;will-change:auto}}</style>
 <style id="sc-market-refresh">
 .header{background:rgba(8,13,29,.92)!important;border-bottom:1px solid rgba(91,167,255,.32)!important;box-shadow:0 8px 28px rgba(0,0,0,.28)!important}.balance-box{padding:8px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(22,42,74,.9),rgba(12,23,45,.85));border:1px solid rgba(112,175,255,.25)}.balance-val{font-size:clamp(18px,4vw,25px)!important;color:#7dffbd!important;text-shadow:0 0 16px rgba(60,255,170,.22)!important}.actions-bar{flex-wrap:wrap;justify-content:flex-end}.btn-action{min-height:38px;border-radius:11px!important;padding:9px 11px!important;font-size:11px!important}.btn-dividend{background:linear-gradient(135deg,#ffbd4a,#ff7a35)!important;color:#241000!important;border:1px solid rgba(255,225,153,.8)!important;box-shadow:0 5px 18px rgba(255,137,48,.2)!important}.games-grid{max-width:900px!important;grid-template-columns:repeat(auto-fill,minmax(155px,1fr))!important;gap:14px!important;padding:18px!important}.game-card{min-height:190px;padding:17px 12px!important;border-radius:20px!important;background:linear-gradient(150deg,rgba(22,39,68,.94),rgba(9,17,35,.92))!important;border:1px solid rgba(112,166,255,.26)!important}.game-card:active{transform:scale(.985)}.game-icon{font-size:43px!important}.game-name{font-size:14px!important;min-height:34px}.game-online{padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.2)}.game-price{font-size:14px!important;color:#ffd477!important;margin:5px 0 10px!important}.portfolio-info{background:rgba(0,0,0,.23)!important;border:1px solid rgba(145,174,255,.12)}.chart-container{height:145px!important;background:linear-gradient(180deg,#101e38,#0b1428)!important;border-color:rgba(110,165,255,.24)!important}.modal-content{background:linear-gradient(150deg,#182b4a,#0d172d)!important;border:1px solid rgba(119,177,255,.55)!important}.btn-trade{min-height:46px!important;border-radius:13px!important}@media(max-width:520px){.header{align-items:flex-start!important}.actions-bar{max-width:68%;gap:5px!important}.btn-action{padding:8px!important}.games-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:12px!important;gap:10px!important}.game-card{min-height:184px!important}.modal-content{padding:16px!important}}
+.game-card.top-game{background:linear-gradient(145deg,#fff0a8 0%,#e6b83f 42%,#9b6814 100%)!important;border:2px solid #ffe28a!important;box-shadow:0 0 0 1px rgba(255,231,153,.35),0 10px 30px rgba(230,174,47,.28),inset 0 1px 0 rgba(255,255,255,.55)!important;color:#382400!important}.top-game .game-name,.top-game .game-online,.top-game .game-price,.top-game .portfolio-info{color:#382400!important}.top-game .portfolio-info{background:rgba(255,255,255,.24)!important;border-color:rgba(95,61,0,.18)!important}.top-game .top-game-badge{font-size:10px;font-weight:900;letter-spacing:.5px;color:#4a3000;background:rgba(255,255,255,.48);border:1px solid rgba(105,68,0,.22);padding:4px 9px;border-radius:999px;margin-bottom:8px}.top-game .game-icon{filter:drop-shadow(0 3px 4px rgba(75,43,0,.25))}@media(prefers-reduced-motion:no-preference){.top-game{animation:sc-gold-pulse 2.8s ease-in-out infinite alternate!important}@keyframes sc-gold-pulse{from{box-shadow:0 0 0 1px rgba(255,231,153,.35),0 8px 22px rgba(230,174,47,.2)}to{box-shadow:0 0 0 1px rgba(255,231,153,.5),0 12px 32px rgba(230,174,47,.4)}}}
 </style>
 </head>
 <body><div id="sc-device-parallax" aria-hidden="true"></div>
@@ -596,48 +597,42 @@ async function saveGameToServer() { /* market state is persisted by server actio
       currentGameId = null;
     }
 
+    const chartHistory = Object.create(null);
     function drawChart(game) {
       const canvas = document.getElementById('game-chart');
-      if(!canvas) return;
+      if (!canvas || !game) return;
       const ctx = canvas.getContext('2d');
+      if (!ctx) return;
       const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = rect.width * 2;
-      canvas.height = rect.height * 2;
-      ctx.scale(2, 2);
-      const w = rect.width;
-      const h = rect.height;
-      const points = [];
-      let currentVal = game.online;
-      for (let i = 0; i < 30; i++) {
-        const noise = (Math.random() - 0.5) * (game.online * 0.05); 
-        points.push(currentVal + noise);
-        currentVal += noise;
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.round(rect.width * dpr), ch = Math.round(rect.height * dpr);
+      if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      const value = Number(game.online) || 1;
+      const history = chartHistory[game.id] || (chartHistory[game.id] = []);
+      if (!history.length || history[history.length - 1] !== value) {
+        history.push(value);
+        if (history.length > 36) history.shift();
       }
-      points[points.length - 1] = game.online;
-      const maxVal = Math.max(...points) * 1.05;
-      const minVal = Math.min(...points) * 0.95;
+      const points = history.length > 1 ? history : [value * .985, value, value * 1.015];
+      let minVal = Math.min(...points), maxVal = Math.max(...points);
+      const pad = Math.max((maxVal - minVal) * .18, value * .004, 1);
+      minVal -= pad; maxVal += pad;
       const range = maxVal - minVal || 1;
       ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = 'rgba(79, 172, 254, 0.1)';
-      ctx.lineWidth = 1;
-      for(let i=1; i<4; i++) { ctx.beginPath(); ctx.moveTo(0, h * i / 4); ctx.lineTo(w, h * i / 4); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(120,170,255,.13)'; ctx.lineWidth = 1;
+      for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(0, h * i / 4); ctx.lineTo(w, h * i / 4); ctx.stroke(); }
       ctx.beginPath();
-      ctx.strokeStyle = game.online >= game.baseOnline ? '#00ff00' : '#ff0055';
-      ctx.lineWidth = 3;
-      ctx.lineJoin = 'round';
-      points.forEach((val, i) => {
-        const x = (i / (points.length - 1)) * w;
-        const y = h - ((val - minVal) / range) * h;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
+      ctx.strokeStyle = points[points.length - 1] >= points[0] ? '#48f0a5' : '#ff6685';
+      ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      points.forEach((v, i) => { const x = points.length < 2 ? w : i / (points.length - 1) * w; const y = h - ((v - minVal) / range) * (h - 10) - 5; if (!i) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
       ctx.stroke();
       ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
       const gradient = ctx.createLinearGradient(0, 0, 0, h);
-      if (game.online >= game.baseOnline) {
-        gradient.addColorStop(0, 'rgba(0, 255, 0, 0.3)'); gradient.addColorStop(1, 'rgba(0, 255, 0, 0)');
-      } else {
-        gradient.addColorStop(0, 'rgba(255, 0, 85, 0.3)'); gradient.addColorStop(1, 'rgba(255, 0, 85, 0)');
-      }
+      gradient.addColorStop(0, points[points.length - 1] >= points[0] ? 'rgba(72,240,165,.24)' : 'rgba(255,102,133,.24)');
+      gradient.addColorStop(1, 'rgba(10,20,40,0)');
       ctx.fillStyle = gradient; ctx.fill();
     }
 
@@ -658,7 +653,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
             if(currentGameId){updateModalData();const current=state.gamesData.find(g=>g.id===currentGameId);if(current)drawChart(current);}
           }
         }catch(error){console.warn('Не удалось обновить котировки:',error);}
-      },5000);
+      },1500);
     }
     function startEventLoop() {
       setInterval(() => { if (Math.random() < 0.3) { triggerEvent(); } }, 10000);
@@ -702,7 +697,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
         grid.innerHTML = '';
         state.gamesData.forEach(game => {
           const card = document.createElement('div');
-          card.className = 'game-card' + (game.isCustom ? ' custom-game' : '');
+          card.className = 'game-card' + (game.isCustom ? ' custom-game' : '') + (game.id === topGame.id ? ' top-game' : '');
           card.id = 'card-' + game.id;
           card.onclick = () => openModal(game.id);
           grid.appendChild(card);
@@ -714,6 +709,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
         const shares = state.portfolio[game.id] ? state.portfolio[game.id].shares : 0;
         const isUp = game.online >= game.baseOnline;
         const marketPrice = Math.max(5, Math.floor(Math.sqrt(Number(game.online) || 1) * 0.5));
+        const topGame = state.gamesData.reduce((best, item) => (Number(item.online) || 0) > (Number(best.online) || 0) ? item : best, state.gamesData[0]);
         game.price = marketPrice; 
         let customHTML = '';
         if (game.isCustom) {
@@ -721,6 +717,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
           customHTML = `<button class="btn-upgrade" onclick="upgradeGame('${game.id}', event)" ${state.balance < upgradeCost ? 'disabled' : ''}>🚀 Обнова (${upgradeCost.toLocaleString('ru-RU')} 💵)</button>`;
         }
         card.innerHTML = `
+          ${game.id === topGame.id ? '<div class="top-game-badge">👑 ТОП ИГРА</div>' : ''}
           <div class="game-icon">${game.icon}</div>
           <div class="game-name">${game.name}</div>
           <div class="game-online ${isUp ? 'trend-up' : 'trend-down'}">${game.online.toLocaleString('ru-RU')} ${isUp ? '▲' : '▼'}</div>
