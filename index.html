@@ -514,7 +514,7 @@ body {
 }
 body::before, body::after { content:none !important; display:none !important; animation:none !important; filter:none !important; }
 .game-card,.banner,.modal-content,.modal-box,.settings-panel,.settings-modal,.profile-modal,.shop-modal,
-.auth-box,#auth-container,.game-exchange-widget {
+.auth-box,#auth-container {
  backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
  box-shadow:0 8px 24px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.07) !important;
 }
@@ -539,7 +539,10 @@ img { content-visibility:auto; }
  *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
 }
 
-</style>
+
+    .updates-link{display:inline-flex;align-items:center;justify-content:center;margin:0 0 16px;padding:10px 16px;border:1px solid rgba(125,155,255,.45);border-radius:12px;background:rgba(79,172,254,.10);color:#c9d8ff;text-decoration:none;font-size:13px;font-weight:750;transition:background .18s,border-color .18s}
+    .updates-link:hover{background:rgba(79,172,254,.18);border-color:#7da7ff}
+  </style>
 </head>
 <body>
 <!-- ЭКРАН ВХОДА -->
@@ -587,6 +590,8 @@ img { content-visibility:auto; }
 
   <div class="site-title">Site Of Cool</div>
   <div class="alpha-badge">🚧 Альфа-тест 🚧</div>
+  <a class="updates-link" href="updates.html">📋 Журнал обновлений</a>
+
 
   <div class="container">
     <div class="banner banner-top" onclick="openModal('roblox.html', 'Роблокс-Биржа', '📈', 'Покупай акции игр, следи за графиком онлайна и зарабатывай миллионы. Лови моменты Хайпа и Пика популярности!', '10.11.2026')">
