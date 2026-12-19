@@ -66,6 +66,62 @@
     .dropdown-item { border-color: rgba(255,255,255,.08) !important; }
     @media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } *, *::before, *::after { transition-duration: .01ms !important; } }
 
+  
+    /* Aurora / cinematic polish */
+    html { background:#070914; }
+    body {
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(65,91,255,.28), transparent 42%),
+        radial-gradient(ellipse at 82% 78%, rgba(190,65,255,.22), transparent 40%),
+        linear-gradient(180deg, rgba(5,7,18,.76), rgba(5,7,18,.94)),
+        url("https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2200&q=85") center/cover fixed !important;
+      background-color:#070914 !important;
+    }
+    body::before, body::after { mix-blend-mode:screen; opacity:.52; }
+    @keyframes auroraSweep { 0% { transform:translate3d(-8%,0,0) rotate(-8deg); opacity:.18; } 50% { opacity:.38; } 100% { transform:translate3d(8%,4%,0) rotate(8deg); opacity:.22; } }
+    .site-title, .logo-title { filter:drop-shadow(0 0 22px rgba(100,150,255,.32)); }
+    .container, #auth-container, .auth-box { animation:contentRise .85s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes contentRise { from { opacity:0; transform:translateY(22px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+    .game-card, .banner {
+      position:relative; isolation:isolate; overflow:hidden;
+      box-shadow:0 12px 34px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.12);
+      transform:translateZ(0);
+    }
+    .game-card::before, .banner::after {
+      content:""; position:absolute; inset:-1px; z-index:-1; pointer-events:none;
+      background:linear-gradient(115deg, transparent 12%, rgba(255,255,255,.13) 34%, transparent 54%);
+      transform:translateX(-130%); transition:transform .8s ease;
+    }
+    .game-card:hover::before, .banner:hover::after { transform:translateX(130%); }
+    .game-card:hover, .banner:hover {
+      transform:translateY(-5px) scale(1.015);
+      box-shadow:0 18px 42px rgba(36,112,255,.2), 0 0 0 1px rgba(151,184,255,.22), inset 0 1px 0 rgba(255,255,255,.18);
+    }
+    .icon-box, .banner-icon-box {
+      box-shadow:0 8px 24px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.18);
+      transition:transform .35s cubic-bezier(.2,.8,.2,1), filter .35s ease;
+    }
+    .game-card:hover .icon-box, .banner:hover .banner-icon-box { transform:translateY(-3px) rotate(-4deg) scale(1.07); filter:drop-shadow(0 0 13px rgba(100,160,255,.35)); }
+    .game-card:nth-child(4n+1) { animation:cardEnter .65s .06s both; }
+    .game-card:nth-child(4n+2) { animation:cardEnter .65s .12s both; }
+    .game-card:nth-child(4n+3) { animation:cardEnter .65s .18s both; }
+    .game-card:nth-child(4n) { animation:cardEnter .65s .24s both; }
+    @keyframes cardEnter { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+    .modal-content, .case-modal-content {
+      background:linear-gradient(145deg, rgba(28,31,52,.88), rgba(9,12,25,.88)) !important;
+      border-color:rgba(160,185,255,.25) !important;
+      box-shadow:0 28px 90px rgba(0,0,0,.55), 0 0 40px rgba(92,119,255,.12), inset 0 1px 0 rgba(255,255,255,.12) !important;
+    }
+    .btn-auth, .btn-play, .daily-btn, .btn-buy {
+      box-shadow:0 8px 25px rgba(70,145,255,.24), inset 0 1px 0 rgba(255,255,255,.28);
+    }
+    .btn-auth:hover, .btn-play:hover, .daily-btn:hover { filter:brightness(1.08); transform:translateY(-2px); }
+    .auth-input, .settings-input { background:rgba(5,9,22,.62) !important; border-color:rgba(170,190,255,.2) !important; }
+    .auth-input:focus { box-shadow:0 0 0 3px rgba(79,172,254,.12), 0 0 24px rgba(79,172,254,.18) !important; }
+    @media (prefers-reduced-motion:reduce) {
+      .container, #auth-container, .auth-box, .game-card, .game-card::before, .banner::after { animation:none !important; transition:none !important; }
+    }
+
   </style>
 </head>
 <body>
