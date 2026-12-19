@@ -339,6 +339,13 @@ body { position:relative !important; isolation:isolate !important; background-co
 @media (min-width:700px) {
   .sc-scroll-background { background-size:min(100%, 1600px) auto; background-position:center top; }
 }
+
+/* Single continuous artwork: never tile the wallpaper down the page. */
+.sc-scroll-background {
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+  background-position: center top !important;
+}
 </style>
 </head>
 <body>
