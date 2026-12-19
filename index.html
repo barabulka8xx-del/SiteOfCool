@@ -455,7 +455,7 @@
         radial-gradient(ellipse at 18% 12%, rgba(65,91,255,.28), transparent 42%),
         radial-gradient(ellipse at 82% 78%, rgba(190,65,255,.22), transparent 40%),
         linear-gradient(180deg, rgba(5,7,18,.76), rgba(5,7,18,.94)),
-        url("https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2200&q=85") center/cover fixed !important;
+        url("https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2200&q=85") center/cover scroll !important;
       background-color:#070914 !important;
     }
     body::before, body::after { mix-blend-mode:screen; opacity:.52; }
@@ -666,6 +666,10 @@ html{min-height:100%;background:#070914!important}
 body{background-color:#070914!important;background-image:linear-gradient(180deg,rgba(4,7,18,.18) 0%,rgba(4,7,18,.38) 55%,rgba(4,7,18,.68) 100%),radial-gradient(ellipse at 15% 15%,rgba(0,210,255,.12),transparent 42%),radial-gradient(ellipse at 85% 80%,rgba(190,55,255,.12),transparent 44%),url("images/bg-cyan-skyline.jpg")!important;background-position:center,center,center,center!important;background-size:cover,cover,cover,cover!important;background-repeat:no-repeat!important;background-attachment:scroll!important}
 @media(max-width:700px){body{background-attachment:scroll!important;background-position:center!important}}
 @media(prefers-reduced-motion:no-preference) and (min-width:701px){body{background-size:cover,cover,cover,cover!important}}
+
+/* Keep the page artwork in the document flow: it must move while scrolling. */
+html, body { background-attachment: scroll !important; }
+body { background-attachment: scroll !important; }
 </style>
 </head>
 <body>
