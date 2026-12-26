@@ -384,6 +384,11 @@ body { position:relative !important; isolation:isolate !important; background-co
   backdrop-filter:blur(14px) saturate(120%)!important;-webkit-backdrop-filter:blur(14px) saturate(120%)!important
  }
 }
+
+/* Gold belongs only to the leading stock card inside the exchange */
+.game-card.top-game{background:linear-gradient(145deg,rgba(91,66,20,.88),rgba(35,27,13,.84))!important;border:1.5px solid #e8b83f!important;box-shadow:0 0 0 1px rgba(255,214,105,.18),0 0 24px rgba(235,177,45,.24),inset 0 1px 0 rgba(255,238,180,.22)!important}
+.game-card.top-game .game-name,.game-card.top-game .game-price{color:#ffe29a!important}
+.top-game-badge{display:inline-block;color:#ffe29a!important;background:rgba(148,103,17,.32)!important;border:1px solid rgba(255,214,105,.55)!important;border-radius:999px;padding:4px 9px;margin-bottom:8px;font-weight:800}
 </style>
 </head>
 <body><div id="sc-device-parallax" aria-hidden="true"></div>
@@ -723,6 +728,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
           grid.appendChild(card);
         });
       }
+      const topGame = state.gamesData.reduce((best, item) => (Number(item.online) || 0) > (Number(best.online) || 0) ? item : best, state.gamesData[0]);
       state.gamesData.forEach(game => {
         const card = document.getElementById('card-' + game.id);
         if (!card) return;
@@ -730,7 +736,6 @@ async function saveGameToServer() { /* market state is persisted by server actio
         const shares = state.portfolio[game.id] ? state.portfolio[game.id].shares : 0;
         const isUp = game.online >= game.baseOnline;
         const marketPrice = Math.max(5, Math.floor(Math.sqrt(Number(game.online) || 1) * 0.5));
-        const topGame = state.gamesData.reduce((best, item) => (Number(item.online) || 0) > (Number(best.online) || 0) ? item : best, state.gamesData[0]);
         game.price = marketPrice; 
         let customHTML = '';
         if (game.isCustom) {
