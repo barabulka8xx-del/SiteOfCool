@@ -485,10 +485,11 @@ body { position:relative !important; isolation:isolate !important; background-co
         return response;
     };
 
-    let state = { balance: 1000, portfolio: {}, gamesData: [], nextGamePrice: 10000 };
+    let state = { balance: 1000, portfolio: {}, gamesData: [], nextGamePrice: 2500 };
     let gameLoopInterval = null;
     let isGameLoaded = false;
     let currentGameId = null;
+    let lastMarketEventId = 0;
 
     const BASE_GAMES = [
       { id: 'grow_a_garden', name: 'Grow a Garden', icon: '🌱', baseOnline: 1058604 },
@@ -623,6 +624,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
     }
 
     const chartHistory = Object.create(null);
+    const chartMotion = Object.create(null);
     function drawChart(game) {
       const canvas = document.getElementById('game-chart');
       if (!canvas || !game) return;
@@ -635,30 +637,59 @@ async function saveGameToServer() { /* market state is persisted by server actio
       if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const w = rect.width, h = rect.height;
-      const value = Number(game.online) || 1;
+      const value = Math.max(5, Math.floor(Math.sqrt(Number(game.online) || 1) * 0.5));
       const history = chartHistory[game.id] || (chartHistory[game.id] = []);
       if (!history.length || history[history.length - 1] !== value) {
         history.push(value);
-        if (history.length > 36) history.shift();
+        if (history.length > 60) history.shift();
       }
-      const points = history.length > 1 ? history : [value * .985, value, value * 1.015];
-      let minVal = Math.min(...points), maxVal = Math.max(...points);
-      const pad = Math.max((maxVal - minVal) * .18, value * .004, 1);
-      minVal -= pad; maxVal += pad;
-      const range = maxVal - minVal || 1;
-      ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = 'rgba(120,170,255,.13)'; ctx.lineWidth = 1;
-      for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(0, h * i / 4); ctx.lineTo(w, h * i / 4); ctx.stroke(); }
-      ctx.beginPath();
-      ctx.strokeStyle = points[points.length - 1] >= points[0] ? '#48f0a5' : '#ff6685';
-      ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-      points.forEach((v, i) => { const x = points.length < 2 ? w : i / (points.length - 1) * w; const y = h - ((v - minVal) / range) * (h - 10) - 5; if (!i) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
-      ctx.stroke();
-      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
-      const gradient = ctx.createLinearGradient(0, 0, 0, h);
-      gradient.addColorStop(0, points[points.length - 1] >= points[0] ? 'rgba(72,240,165,.24)' : 'rgba(255,102,133,.24)');
-      gradient.addColorStop(1, 'rgba(10,20,40,0)');
-      ctx.fillStyle = gradient; ctx.fill();
+      if (history.length === 1) history.unshift(Math.max(5, value * 0.99));
+      let motion = chartMotion[game.id];
+      const now = performance.now();
+      if (!motion) motion = chartMotion[game.id] = { value, from: value, target: value, start: now, frame: 0 };
+      motion.from = motion.value;
+      motion.target = value;
+      motion.start = now;
+      if (motion.frame) cancelAnimationFrame(motion.frame);
+      const render = () => {
+        const progress = Math.min(1, (performance.now() - motion.start) / 1350);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        motion.value = motion.from + (motion.target - motion.from) * eased;
+        const points = history.slice();
+        points[points.length - 1] = motion.value;
+        let minVal = Math.min(...points), maxVal = Math.max(...points);
+        const pad = Math.max((maxVal - minVal) * 0.22, motion.value * 0.012, 1);
+        minVal -= pad; maxVal += pad;
+        const range = maxVal - minVal || 1;
+        const xy = points.map((v, i) => ({
+          x: points.length < 2 ? w : i / (points.length - 1) * w,
+          y: h - ((v - minVal) / range) * (h - 12) - 6
+        }));
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(120,170,255,.13)'; ctx.lineWidth = 1;
+        for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(0, h * i / 4); ctx.lineTo(w, h * i / 4); ctx.stroke(); }
+        const rising = points[points.length - 1] >= points[0];
+        ctx.beginPath();
+        ctx.strokeStyle = rising ? '#48f0a5' : '#ff6685';
+        ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        ctx.moveTo(xy[0].x, xy[0].y);
+        for (let i = 1; i < xy.length; i++) {
+          const midX = (xy[i - 1].x + xy[i].x) / 2;
+          const midY = (xy[i - 1].y + xy[i].y) / 2;
+          ctx.quadraticCurveTo(xy[i - 1].x, xy[i - 1].y, midX, midY);
+        }
+        const last = xy[xy.length - 1];
+        ctx.lineTo(last.x, last.y);
+        ctx.stroke();
+        ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
+        const gradient = ctx.createLinearGradient(0, 0, 0, h);
+        gradient.addColorStop(0, rising ? 'rgba(72,240,165,.24)' : 'rgba(255,102,133,.24)');
+        gradient.addColorStop(1, 'rgba(10,20,40,0)');
+        ctx.fillStyle = gradient; ctx.fill();
+        if (progress < 1) motion.frame = requestAnimationFrame(render);
+        else motion.frame = 0;
+      };
+      render();
     }
 
     function buy(gameId) { performRobloxAction('buy', gameId); }
@@ -675,6 +706,13 @@ async function saveGameToServer() { /* market state is persisted by server actio
           const serverState=await response.json();
           if(Array.isArray(serverState.gamesData)&&serverState.gamesData.length) {
             state=serverState; updateUI();
+            if(serverState.marketEvent && Number(serverState.marketEvent.id)>lastMarketEventId){
+              const marketEvent=serverState.marketEvent; lastMarketEventId=Number(marketEvent.id);
+              const banner=document.getElementById('event-banner');
+              banner.innerText=marketEvent.type==='hype' ? '🔥 ХАЙП: '+String(marketEvent.gameName).toUpperCase()+'!' : '📉 ПРОСАДКА: '+String(marketEvent.gameName).toUpperCase()+'!';
+              banner.style.background=marketEvent.type==='hype'?'linear-gradient(135deg,#ffd700,#ff8c00)':'linear-gradient(135deg,#243b55,#141e30)';
+              banner.classList.add('show'); setTimeout(()=>banner.classList.remove('show'),4000);
+            }
             if(currentGameId){updateModalData();const current=state.gamesData.find(g=>g.id===currentGameId);if(current)drawChart(current);}
           }
         }catch(error){console.warn('Не удалось обновить котировки:',error);}
@@ -739,7 +777,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
         game.price = marketPrice; 
         let customHTML = '';
         if (game.isCustom) {
-          const upgradeCost = state.nextGamePrice;
+          const upgradeCost = Math.max(500, Math.floor(state.nextGamePrice * 0.35));
           customHTML = `<button class="btn-upgrade" onclick="upgradeGame('${game.id}', event)" ${state.balance < upgradeCost ? 'disabled' : ''}>🚀 Обнова (${upgradeCost.toLocaleString('ru-RU')} 💵)</button>`;
         }
         card.innerHTML = `
