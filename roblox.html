@@ -447,6 +447,20 @@ body { position:relative !important; isolation:isolate !important; background-co
   box-shadow:0 4px 14px rgba(0,0,0,.18)!important;
 }
 .game-card{transition:none!important;will-change:auto!important}
+/* Low-end mobile performance: keep the market readable without GPU-heavy blur/aurora effects. */
+@media (max-width: 900px) {
+  body::before { animation: none !important; }
+  body::after { display: none !important; }
+  .header,.balance-box,.btn-action,.game-card,.portfolio-info,.chart-container,.modal-content,.chart-modal,.market-panel {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .game-card,.game-card::before,.game-card::after {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -729,6 +743,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
       }
       if (history.length === 1) history.unshift(Math.max(5, value * 0.99));
       let motion = chartMotion[game.id];
+      if (motion && motion.target === value && motion.frame === 0) return;
       const now = performance.now();
       if (!motion) motion = chartMotion[game.id] = { value, from: value, target: value, start: now, frame: 0 };
       motion.from = motion.value;
