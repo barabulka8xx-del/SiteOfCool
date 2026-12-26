@@ -439,8 +439,17 @@ body { position:relative !important; isolation:isolate !important; background-co
  .quantity-controls strong{grid-column:1/5;justify-self:start}
 }
 </style>
+<style id="sc-market-performance">
+/* Keep the exchange responsive on mid-range phones: no per-card backdrop blur or parallax layer. */
+#sc-device-parallax{display:none!important}
+.header,.balance-box,.btn-action,.game-card,.portfolio-info,.chart-container,.modal-content,.chart-modal,.market-panel{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.18)!important;
+}
+.game-card{transition:none!important;will-change:auto!important}
+</style>
 </head>
-<body><div id="sc-device-parallax" aria-hidden="true"></div>
+<body>
 
 
   <div class="header">
@@ -554,6 +563,11 @@ body { position:relative !important; isolation:isolate !important; background-co
     let currentGameId = null;
     let lastMarketEventId = 0;
     let tradeQuantity = 1;
+
+    // One server-wide quote rule: every 1,000 players online adds 1 unit to the share price.
+    function getSharePrice(online) {
+      return Math.max(1, Math.round((Number(online) || 1) / 1000));
+    }
 
     const BASE_GAMES = [
       { id: 'grow_a_garden', name: 'Grow a Garden', icon: '🌱', baseOnline: 1058604 },
@@ -671,7 +685,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
       const quantityInput = document.getElementById('trade-quantity');
       if (quantityInput) quantityInput.value = tradeQuantity;
       document.getElementById('modal-online').innerText = game.online.toLocaleString('ru-RU');
-      const price = Math.max(5, Math.floor(Math.sqrt(Number(game.online) || 1) * 0.5));
+      const price = getSharePrice(game.online);
       game.price = price;
       document.getElementById('modal-price').innerText = price.toLocaleString('ru-RU') + ' 💵';
       document.getElementById('modal-shares').innerText = shares + ' шт.';
@@ -707,7 +721,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
       if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const w = rect.width, h = rect.height;
-      const value = Math.max(5, Math.floor(Math.sqrt(Number(game.online) || 1) * 0.5));
+      const value = getSharePrice(game.online);
       const history = chartHistory[game.id] || (chartHistory[game.id] = []);
       if (!history.length || history[history.length - 1] !== value) {
         history.push(value);
@@ -830,7 +844,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
       const createBtn = document.getElementById('btn-create');
       createBtn.innerText = `➕ Создать игру · ${state.nextGamePrice.toLocaleString('ru-RU')} 💵`;
       createBtn.disabled = state.balance < state.nextGamePrice;
-      const quotes = new Map(state.gamesData.map(game => [game.id, Math.max(5, Math.floor(Math.sqrt(Number(game.online) || 1) * 0.5))]));
+      const quotes = new Map(state.gamesData.map(game => [game.id, getSharePrice(game.online)]));
       const portfolioValue = Object.entries(state.portfolio || {}).reduce((sum, [id, holding]) => sum + (Number(holding?.shares) || 0) * (quotes.get(id) || 0), 0);
       document.getElementById('portfolio-value').innerText = Math.floor(portfolioValue).toLocaleString('ru-RU') + ' 💵';
       document.getElementById('dividend-rate').innerText = Number(state.dividendRatePerHour || portfolioValue * 0.001).toLocaleString('ru-RU', {maximumFractionDigits:2}) + ' 💵';
@@ -855,22 +869,45 @@ async function saveGameToServer() { /* market state is persisted by server actio
         card.classList.toggle('top-game', game.id === leaderGameId);
         const shares = state.portfolio[game.id] ? state.portfolio[game.id].shares : 0;
         const isUp = game.online >= game.baseOnline;
-        const marketPrice = Math.max(5, Math.floor(Math.sqrt(Number(game.online) || 1) * 0.5));
-        game.price = marketPrice; 
-        let customHTML = '';
-        if (game.isCustom) {
-          const upgradeCost = Math.max(500, Math.floor(state.nextGamePrice * 0.35));
-          customHTML = `<button class="btn-upgrade" onclick="upgradeGame('${game.id}', event)" ${state.balance < upgradeCost ? 'disabled' : ''}>🚀 Улучшить · ${upgradeCost.toLocaleString('ru-RU')} 💵</button>`;
+        const marketPrice = getSharePrice(game.online);
+        game.price = marketPrice;
+
+        // Build each card once. Updating text nodes avoids replacing 25 card trees every poll.
+        if (!card.dataset.initialized) {
+          card.innerHTML = '<div class="game-icon"></div><div class="game-name"></div><div class="game-online"></div><div class="game-price"></div><div class="portfolio-info">В портфеле: <b></b></div>';
+          card.dataset.initialized = '1';
         }
-        card.innerHTML = `
-          ${game.id === leaderGameId ? '<div class="top-game-badge">👑 ТОП ИГРА</div>' : ''}
-          <div class="game-icon">${game.icon}</div>
-          <div class="game-name">${game.name}</div>
-          <div class="game-online ${isUp ? 'trend-up' : 'trend-down'}">${game.online.toLocaleString('ru-RU')} ${isUp ? '▲' : '▼'}</div>
-          <div class="game-price">Цена акции: ${marketPrice.toLocaleString('ru-RU')} 💵</div>
-          <div class="portfolio-info">В портфеле: <b>${shares} шт.</b></div>
-          ${customHTML}
-        `;
+        let badge = card.querySelector('.top-game-badge');
+        if (game.id === leaderGameId && !badge) {
+          badge = document.createElement('div');
+          badge.className = 'top-game-badge';
+          badge.textContent = '👑 ТОП ИГРА';
+          card.prepend(badge);
+        } else if (game.id !== leaderGameId && badge) {
+          badge.remove();
+        }
+        card.querySelector('.game-icon').textContent = game.icon || '🎮';
+        card.querySelector('.game-name').textContent = game.name;
+        const onlineEl = card.querySelector('.game-online');
+        onlineEl.className = 'game-online ' + (isUp ? 'trend-up' : 'trend-down');
+        onlineEl.textContent = game.online.toLocaleString('ru-RU') + ' ' + (isUp ? '▲' : '▼');
+        card.querySelector('.game-price').textContent = 'Цена акции: ' + marketPrice.toLocaleString('ru-RU') + ' 💵';
+        card.querySelector('.portfolio-info b').textContent = shares + ' шт.';
+
+        let upgradeButton = card.querySelector('.btn-upgrade');
+        if (game.isCustom) {
+          if (!upgradeButton) {
+            upgradeButton = document.createElement('button');
+            upgradeButton.className = 'btn-upgrade';
+            upgradeButton.addEventListener('click', event => upgradeGame(game.id, event));
+            card.appendChild(upgradeButton);
+          }
+          const upgradeCost = Math.max(500, Math.floor(state.nextGamePrice * 0.35));
+          upgradeButton.textContent = '🚀 Улучшить · ' + upgradeCost.toLocaleString('ru-RU') + ' 💵';
+          upgradeButton.disabled = state.balance < upgradeCost;
+        } else if (upgradeButton) {
+          upgradeButton.remove();
+        }
       });
     }
 
@@ -895,8 +932,6 @@ async function saveGameToServer() { /* market state is persisted by server actio
 
     window.onload = loadGameFromServer;
   </script>
-<script id="sc-device-parallax-script">(()=>{const layer=document.getElementById('sc-device-parallax');if(!layer)return;let tx=0,ty=0,x=0,y=0,raf=0;const apply=()=>{raf=0;x+=(tx-x)*.16;y+=(ty-y)*.16;document.documentElement.style.setProperty('--sc-parallax-x',x.toFixed(2)+'px');document.documentElement.style.setProperty('--sc-parallax-y',y.toFixed(2)+'px');if(Math.abs(tx-x)>.12||Math.abs(ty-y)>.12)raf=requestAnimationFrame(apply)};const move=(a,b)=>{tx=Math.max(-22,Math.min(22,a));ty=Math.max(-18,Math.min(18,b));if(!raf)raf=requestAnimationFrame(apply)};const orientation=e=>{if(e.gamma==null||e.beta==null)return;move(e.gamma/45*22,e.beta/55*18)};if(window.DeviceOrientationEvent)window.addEventListener('deviceorientation',orientation,{passive:true});const pointer=e=>{const w=window.innerWidth||1,h=window.innerHeight||1;move((e.clientX/w-.5)*30,(e.clientY/h-.5)*24)};window.addEventListener('pointermove',pointer,{passive:true});window.addEventListener('touchmove',e=>{if(e.touches&&e.touches[0])pointer(e.touches[0])},{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden){tx=0;ty=0;if(!raf)raf=requestAnimationFrame(apply)}})})();</script><script id="sc-device-orientation-permission">
-(()=>{const D=window.DeviceOrientationEvent;if(!D||typeof D.requestPermission!=="function")return;let asked=false;const ask=()=>{if(asked)return;asked=true;D.requestPermission().then(state=>{if(state==="granted")window.dispatchEvent(new Event("sc-orientation-enabled"));}).catch(()=>{});};window.addEventListener("pointerdown",ask,{once:true,passive:true});})();
-</script>
+
 </body>
 </html>
