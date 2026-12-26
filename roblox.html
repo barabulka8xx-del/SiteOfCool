@@ -390,20 +390,76 @@ body { position:relative !important; isolation:isolate !important; background-co
 .game-card.top-game .game-name,.game-card.top-game .game-price{color:#ffe29a!important}
 .top-game-badge{display:inline-block;color:#ffe29a!important;background:rgba(148,103,17,.32)!important;border:1px solid rgba(255,214,105,.55)!important;border-radius:999px;padding:4px 9px;margin-bottom:8px;font-weight:800}
 </style>
+<style id="sc-shared-market-ui">
+.header{display:block!important;padding:14px 18px!important;background:rgba(8,13,25,.92)!important;border-bottom:1px solid rgba(135,170,220,.16)!important}
+.exchange-summary{display:grid;grid-template-columns:minmax(130px,1fr) minmax(280px,2fr) auto;align-items:center;gap:14px;max-width:1160px;margin:0 auto}
+.balance-box{min-width:0}
+.market-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.market-metric{min-width:0;padding:10px 12px;border:1px solid rgba(150,175,215,.14);border-radius:13px;background:rgba(255,255,255,.035)}
+.market-metric span{display:block;color:#9aa8bd;font-size:11px;margin-bottom:5px}
+.market-metric b{display:block;color:#f1f5fb;font-size:14px;white-space:nowrap}
+.market-metric:nth-child(2) b{color:#7de6b0}
+.market-metric:nth-child(3) b{color:#eac77b}
+.market-status{max-width:1160px;margin:10px auto 0;color:#93a4bb;font-size:11px}
+.market-live-dot{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#42d392;box-shadow:0 0 10px #42d392}
+.actions-bar{display:flex;flex-wrap:nowrap;gap:8px;justify-content:flex-end}
+.btn-action{white-space:nowrap;min-height:42px}
+.games-grid{max-width:1160px!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))!important;gap:11px!important;padding:16px!important}
+.game-card{display:grid!important;grid-template-columns:54px minmax(0,1fr);grid-template-rows:auto auto auto auto;align-items:center;column-gap:12px;row-gap:5px;min-height:126px!important;padding:14px!important;text-align:left!important;border-radius:15px!important;background:rgba(17,25,40,.76)!important;border:1px solid rgba(170,190,220,.13)!important}
+.game-card .game-icon{grid-column:1;grid-row:1/4;align-self:center;font-size:36px!important}
+.game-card .game-name{grid-column:2;grid-row:1;min-height:0!important;font-size:14px!important;font-weight:750}
+.game-card .game-online{grid-column:2;grid-row:2;justify-self:start}
+.game-card .game-price{grid-column:2;grid-row:3;margin:0!important;font-size:13px!important}
+.game-card .portfolio-info{grid-column:1/3;grid-row:4;margin-top:5px;padding:7px 9px!important;border-radius:9px}
+.game-card .btn-upgrade{grid-column:1/3;grid-row:5;width:100%;margin-top:3px}
+.top-game-badge{grid-column:1/3;grid-row:1;justify-self:start;margin:0 0 3px 0!important;font-size:9px}
+.top-game .game-icon{grid-row:2/4}
+.top-game .game-name{grid-row:2}
+.top-game .game-online{grid-row:3}
+.top-game .game-price{grid-row:4}
+.top-game .portfolio-info{grid-row:5}
+.top-game .btn-upgrade{grid-row:6}
+.quantity-controls{display:grid;grid-template-columns:auto 38px 68px 38px 1fr;align-items:center;gap:8px;margin:14px 0;padding:10px;border:1px solid rgba(160,185,220,.16);border-radius:13px;background:rgba(255,255,255,.035)}
+.quantity-controls span{font-size:12px;color:#9eacc0}
+.quantity-controls button{height:36px;border:1px solid rgba(160,185,220,.2);border-radius:9px;background:rgba(255,255,255,.06);color:#f4f7fc;font-size:20px}
+.quantity-controls input{width:100%;height:36px;min-width:0;border:1px solid rgba(160,185,220,.2);border-radius:9px;background:rgba(4,9,17,.65);color:#fff;text-align:center;font-weight:700}
+.quantity-controls strong{justify-self:end;font-size:12px;color:#f1d18b;white-space:nowrap}
+.trade-controls{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:720px){
+ .exchange-summary{grid-template-columns:1fr auto;gap:10px}
+ .exchange-summary .balance-box{grid-column:1;grid-row:1}
+ .exchange-summary .actions-bar{grid-column:2;grid-row:1;flex-wrap:wrap}
+ .market-metrics{grid-column:1/3;grid-row:2}
+ .market-metric{padding:8px}
+ .market-metric b{font-size:12px}
+ .market-status{font-size:10px}
+ .games-grid{grid-template-columns:1fr!important;padding:12px!important}
+ .quantity-controls{grid-template-columns:1fr 34px 54px 34px;gap:6px}
+ .quantity-controls span{grid-column:1/5}
+ .quantity-controls strong{grid-column:1/5;justify-self:start}
+}
+</style>
 </head>
 <body><div id="sc-device-parallax" aria-hidden="true"></div>
 
 
   <div class="header">
-    <div class="balance-box">
-      <div class="balance-label">Баланс</div>
-      <div class="balance-val" id="balance-display">0 💵</div>
+    <div class="exchange-summary">
+      <div class="balance-box">
+        <div class="balance-label">Доступно</div>
+        <div class="balance-val" id="balance-display">0 💵</div>
+      </div>
+      <div class="market-metrics">
+        <div class="market-metric"><span>Портфель</span><b id="portfolio-value">0 💵</b></div>
+        <div class="market-metric"><span>Доход в час</span><b id="dividend-rate">0 💵</b></div>
+        <div class="market-metric"><span>Накоплено</span><b id="dividend-pending">0 💵</b></div>
+      </div>
+      <div class="actions-bar">
+        <button class="btn-action btn-create" onclick="createGame()" id="btn-create">➕ Создать игру</button>
+        <button class="btn-action btn-reset" onclick="resetGame()">Сбросить</button>
+      </div>
     </div>
-    <div class="actions-bar">
-      <button class="btn-action btn-create" onclick="createGame()" id="btn-create">➕ Создать</button>
-      <button class="btn-action btn-dividend" onclick="collectDividend()" id="btn-dividend">💸 Дивиденды</button>
-      <button class="btn-action btn-reset" onclick="resetGame()">🔄 Сброс</button>
-    </div>
+    <div class="market-status" id="market-status"><span class="market-live-dot"></span> Единый рынок сервера · котировки одинаковы для всех</div>
   </div>
 
   <div class="event-banner" id="event-banner">СОБЫТИЕ!</div>
@@ -435,6 +491,13 @@ body { position:relative !important; isolation:isolate !important; background-co
         </div>
       </div>
 
+      <div class="quantity-controls">
+        <span>Количество</span>
+        <button type="button" onclick="changeTradeQuantity(-1)" aria-label="Уменьшить">−</button>
+        <input id="trade-quantity" type="number" inputmode="numeric" min="1" max="1000" value="1" onchange="setTradeQuantity(this.value)">
+        <button type="button" onclick="changeTradeQuantity(1)" aria-label="Увеличить">+</button>
+        <strong id="trade-total">Итого: 0 💵</strong>
+      </div>
       <div class="trade-controls">
         <button class="btn-trade btn-buy" id="modal-btn-buy">Купить</button>
         <button class="btn-trade btn-sell" id="modal-btn-sell">Продать</button>
@@ -485,11 +548,12 @@ body { position:relative !important; isolation:isolate !important; background-co
         return response;
     };
 
-    let state = { balance: 1000, portfolio: {}, gamesData: [], nextGamePrice: 2500 };
+    let state = { balance: 1000, portfolio: {}, gamesData: [], nextGamePrice: 2500, dividendRatePerHour: 0, dividendPending: 0 };
     let gameLoopInterval = null;
     let isGameLoaded = false;
     let currentGameId = null;
     let lastMarketEventId = 0;
+    let tradeQuantity = 1;
 
     const BASE_GAMES = [
       { id: 'grow_a_garden', name: 'Grow a Garden', icon: '🌱', baseOnline: 1058604 },
@@ -570,11 +634,11 @@ body { position:relative !important; isolation:isolate !important; background-co
 
 async function saveGameToServer() { /* market state is persisted by server actions */ }
 
-    async function performRobloxAction(action, gameId) {
+    async function performRobloxAction(action, gameId, quantity = 1) {
       try {
         const response = await fetch(`${API_URL}/game/${GAME_ID}/action`, {
           method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
-          body:JSON.stringify({action,gameId})
+          body:JSON.stringify({action,gameId,quantity})
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Действие отклонено сервером');
@@ -589,6 +653,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
 
     function openModal(gameId) {
       currentGameId = gameId;
+      tradeQuantity = 1;
       const game = state.gamesData.find(g => g.id === gameId);
       if (!game) return;
       document.getElementById('modal-icon').innerText = game.icon;
@@ -603,6 +668,8 @@ async function saveGameToServer() { /* market state is persisted by server actio
       const game = state.gamesData.find(g => g.id === currentGameId);
       if (!game) return;
       const shares = state.portfolio[game.id] ? state.portfolio[game.id].shares : 0;
+      const quantityInput = document.getElementById('trade-quantity');
+      if (quantityInput) quantityInput.value = tradeQuantity;
       document.getElementById('modal-online').innerText = game.online.toLocaleString('ru-RU');
       const price = Math.max(5, Math.floor(Math.sqrt(Number(game.online) || 1) * 0.5));
       game.price = price;
@@ -610,11 +677,14 @@ async function saveGameToServer() { /* market state is persisted by server actio
       document.getElementById('modal-shares').innerText = shares + ' шт.';
       const btnBuy = document.getElementById('modal-btn-buy');
       const btnSell = document.getElementById('modal-btn-sell');
-      btnBuy.innerText = `Купить (${price.toLocaleString('ru-RU')} 💵)`;
-      btnBuy.disabled = state.balance < price;
-      btnSell.disabled = shares === 0;
-      btnBuy.onclick = () => { buy(game.id); updateModalData(); };
-      btnSell.onclick = () => { sell(game.id); updateModalData(); };
+      const total = price * tradeQuantity;
+      document.getElementById('trade-total').innerText = 'Итого: ' + total.toLocaleString('ru-RU') + ' 💵';
+      btnBuy.innerText = 'Купить ×' + tradeQuantity;
+      btnBuy.disabled = state.balance < total;
+      btnSell.innerText = 'Продать ×' + tradeQuantity;
+      btnSell.disabled = shares < tradeQuantity;
+      btnBuy.onclick = () => performRobloxAction('buy', game.id, tradeQuantity);
+      btnSell.onclick = () => performRobloxAction('sell', game.id, tradeQuantity);
     }
 
     function closeModal(event) {
@@ -692,10 +762,15 @@ async function saveGameToServer() { /* market state is persisted by server actio
       render();
     }
 
-    function buy(gameId) { performRobloxAction('buy', gameId); }
-
-    function sell(gameId) { performRobloxAction('sell', gameId); }
-    function collectDividend() { performRobloxAction('collect_dividend'); }
+    function changeTradeQuantity(delta) {
+      tradeQuantity = Math.max(1, Math.min(1000, tradeQuantity + delta));
+      updateModalData();
+    }
+    function setTradeQuantity(value) {
+      const parsed = Math.floor(Number(value));
+      tradeQuantity = Number.isFinite(parsed) ? Math.max(1, Math.min(1000, parsed)) : 1;
+      updateModalData();
+    }
 
     function startGameLoop() {
       if (gameLoopInterval) clearInterval(gameLoopInterval);
@@ -716,7 +791,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
             if(currentGameId){updateModalData();const current=state.gamesData.find(g=>g.id===currentGameId);if(current)drawChart(current);}
           }
         }catch(error){console.warn('Не удалось обновить котировки:',error);}
-      },1500);
+      },3000);
     }
     function startEventLoop() {
       setInterval(() => { if (Math.random() < 0.3) { triggerEvent(); } }, 10000);
@@ -753,8 +828,15 @@ async function saveGameToServer() { /* market state is persisted by server actio
       balEl.innerText = state.balance.toLocaleString('ru-RU') + ' 💵';
       if (state.balance < 0) balEl.classList.add('negative'); else balEl.classList.remove('negative');
       const createBtn = document.getElementById('btn-create');
-      createBtn.innerText = `➕ Создать (${state.nextGamePrice.toLocaleString('ru-RU')} 💵)`;
+      createBtn.innerText = `➕ Создать игру · ${state.nextGamePrice.toLocaleString('ru-RU')} 💵`;
       createBtn.disabled = state.balance < state.nextGamePrice;
+      const quotes = new Map(state.gamesData.map(game => [game.id, Math.max(5, Math.floor(Math.sqrt(Number(game.online) || 1) * 0.5))]));
+      const portfolioValue = Object.entries(state.portfolio || {}).reduce((sum, [id, holding]) => sum + (Number(holding?.shares) || 0) * (quotes.get(id) || 0), 0);
+      document.getElementById('portfolio-value').innerText = Math.floor(portfolioValue).toLocaleString('ru-RU') + ' 💵';
+      document.getElementById('dividend-rate').innerText = Number(state.dividendRatePerHour || portfolioValue * 0.001).toLocaleString('ru-RU', {maximumFractionDigits:2}) + ' 💵';
+      document.getElementById('dividend-pending').innerText = Number(state.dividendPending || 0).toLocaleString('ru-RU', {maximumFractionDigits:2}) + ' 💵';
+      const marketStatus = document.getElementById('market-status');
+      if (marketStatus) marketStatus.innerHTML = '<span class="market-live-dot"></span> Единый рынок сервера · обновление каждые 3 сек' + (state.marketEvent ? ' · последнее событие: ' + (state.marketEvent.type === 'hype' ? 'рост' : 'падение') + ' — ' + state.marketEvent.gameName : '');
       const grid = document.getElementById('games-grid');
       if (grid.children.length !== state.gamesData.length) {
         grid.innerHTML = '';
@@ -778,7 +860,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
         let customHTML = '';
         if (game.isCustom) {
           const upgradeCost = Math.max(500, Math.floor(state.nextGamePrice * 0.35));
-          customHTML = `<button class="btn-upgrade" onclick="upgradeGame('${game.id}', event)" ${state.balance < upgradeCost ? 'disabled' : ''}>🚀 Обнова (${upgradeCost.toLocaleString('ru-RU')} 💵)</button>`;
+          customHTML = `<button class="btn-upgrade" onclick="upgradeGame('${game.id}', event)" ${state.balance < upgradeCost ? 'disabled' : ''}>🚀 Улучшить · ${upgradeCost.toLocaleString('ru-RU')} 💵</button>`;
         }
         card.innerHTML = `
           ${game.id === leaderGameId ? '<div class="top-game-badge">👑 ТОП ИГРА</div>' : ''}
@@ -786,7 +868,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
           <div class="game-name">${game.name}</div>
           <div class="game-online ${isUp ? 'trend-up' : 'trend-down'}">${game.online.toLocaleString('ru-RU')} ${isUp ? '▲' : '▼'}</div>
           <div class="game-price">Цена акции: ${marketPrice.toLocaleString('ru-RU')} 💵</div>
-          <div class="portfolio-info">Акции: ${shares} ${shares > 0 ? '✅' : '❌'}</div>
+          <div class="portfolio-info">В портфеле: <b>${shares} шт.</b></div>
           ${customHTML}
         `;
       });
@@ -806,12 +888,8 @@ async function saveGameToServer() { /* market state is persisted by server actio
     }
 
     function resetGame() {
-      if (confirm("Сбросить весь прогресс? Это действие необратимо!")) {
-        state.balance = 1000; state.portfolio = {}; state.nextGamePrice = 10000;
-        state.gamesData = JSON.parse(JSON.stringify(BASE_GAMES));
-        state.gamesData.forEach(g => g.online = g.baseOnline);
-        saveGameToServer();
-        location.reload();
+      if (confirm("Сбросить баланс, акции и созданные игры? Это действие необратимо.")) {
+        performRobloxAction('reset');
       }
     }
 
