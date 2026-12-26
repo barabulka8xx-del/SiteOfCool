@@ -1,0 +1,23 @@
+:root{color-scheme:dark;--sc-bg:#090d14;--sc-panel:rgba(15,21,31,.88);--sc-panel-2:rgba(22,30,43,.92);--sc-line:rgba(155,180,220,.16);--sc-text:#f2f6fc;--sc-muted:#9aa8bb;--sc-accent:#70d7ff;--sc-gold:#f3c969;--sc-radius:18px}
+*{box-sizing:border-box}
+body{color:var(--sc-text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit}
+button{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sc-accent);outline-offset:3px}
+.sc-game-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(100% - 24px,1180px);margin:10px auto 14px;padding:9px 12px;border:1px solid var(--sc-line);border-radius:14px;background:rgba(8,13,21,.76);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.sc-game-nav a{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 12px;border:1px solid rgba(112,215,255,.22);border-radius:10px;background:rgba(112,215,255,.09);color:#dff7ff;text-decoration:none;font-size:13px;font-weight:750}
+.sc-game-nav strong{font-size:12px;letter-spacing:.12em;color:#a9b8ca;text-transform:uppercase}
+.container,.main-container,.main-container .panel,#main-app,.panel,#menu,#game-container,.shop,.news-panel,.modal-content,.upgrade-item,.stat-item,.menu-stats,.stat-chip{border-color:var(--sc-line)}
+.container,.main-container .panel,#menu,.panel,.shop,.news-panel,.modal-content{border-radius:var(--sc-radius)}
+#menu,.panel,.shop,.news-panel,.modal-content,.upgrade-item,.stat-item,.stat-chip{background:var(--sc-panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 36px rgba(0,0,0,.2)}
+h1,h2,h3{color:var(--sc-text);text-wrap:balance}
+p,.subtitle,.upgrade-desc,.stat-label{color:var(--sc-muted)}
+button,.btn,.menu-btn,.world-btn,.restart-btn,.btn-buy,.btn-back{border-radius:12px;transition:transform .16s ease,border-color .16s ease,filter .16s ease,background .16s ease;min-height:42px}
+button:active,.btn:active,.menu-btn:active,.world-btn:active,.restart-btn:active,.btn-buy:active{transform:scale(.975)}
+button:disabled{opacity:.48;filter:saturate(.55);cursor:not-allowed}
+.stat-item,.stat-chip{border:1px solid var(--sc-line);border-radius:14px;padding:12px}
+input,select,textarea{max-width:100%;min-height:42px;border:1px solid var(--sc-line);border-radius:11px;background:rgba(5,10,17,.78);color:var(--sc-text);padding:9px 12px}
+#game-canvas{touch-action:pan-y}
+#animation-layer{contain:layout paint;pointer-events:none}
+@media(max-width:700px){.sc-game-nav{width:calc(100% - 18px);margin:8px auto 10px;padding:7px 9px}.sc-game-nav a{min-height:38px}.container,.main-container,#menu,#game-container{width:min(100% - 18px,100%)!important;max-width:100%!important}.stats,.modal-stats{gap:8px!important}.stat-item{min-width:0;padding:9px 7px}.stat-val{overflow-wrap:anywhere}.shop,.news-panel,.panel{padding:14px!important}.menu-btn,.world-btn,.btn,.restart-btn{min-height:46px}.upgrade-item{gap:9px!important}.upgrade-info{min-width:0}.upgrade-name,.upgrade-desc{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
