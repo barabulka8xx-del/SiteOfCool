@@ -564,9 +564,9 @@ body { position:relative !important; isolation:isolate !important; background-co
     let lastMarketEventId = 0;
     let tradeQuantity = 1;
 
-    // One server-wide quote rule: every 1,000 players online adds 1 unit to the share price.
+    // One player online equals one unit of share price, everywhere in the UI.
     function getSharePrice(online) {
-      return Math.max(1, Math.round((Number(online) || 1) / 1000));
+      return Math.max(1, Math.floor(Number(online) || 1));
     }
 
     const BASE_GAMES = [
@@ -807,35 +807,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
         }catch(error){console.warn('Не удалось обновить котировки:',error);}
       },3000);
     }
-    function startEventLoop() {
-      setInterval(() => { if (Math.random() < 0.3) { triggerEvent(); } }, 10000);
-    }
-
-    function triggerEvent() {
-      const validGames = state.gamesData.filter(g => !g.isCustom);
-      if (validGames.length === 0) return;
-      const game = validGames[Math.floor(Math.random() * validGames.length)];
-      const isPeak = Math.random() > 0.5;
-      const eventBanner = document.getElementById('event-banner');
-      const sound = document.getElementById('event-sound');
-      if (sound) { sound.currentTime = 0; sound.play().catch(e => {}); }
-      if (isPeak) {
-        const multiplier = 5 + Math.floor(Math.random() * 5);
-        game.online = Math.floor(game.online * multiplier);
-        eventBanner.innerText = `👑 ПИК: ${game.name.toUpperCase()}! 👑`;
-        eventBanner.style.background = 'linear-gradient(135deg, #f5af19, #f12711)';
-      } else {
-        const multiplier = 2 + Math.floor(Math.random() * 2);
-        game.online = Math.floor(game.online * multiplier);
-        eventBanner.innerText = `🔥 ХАЙП: ${game.name.toUpperCase()}! 🔥`;
-        eventBanner.style.background = 'linear-gradient(135deg, #ffd700, #ff8c00)';
-      }
-      eventBanner.classList.add('show');
-      updateUI();
-      if (currentGameId) { updateModalData(); const currentG = state.gamesData.find(g => g.id === currentGameId); if(currentG) drawChart(currentG); }
-      saveGameToServer();
-      setTimeout(() => { eventBanner.classList.remove('show'); }, 4000);
-    }
+    // Market events and online changes are server-authoritative; the client never invents quotes.
 
     function updateUI() {
       const balEl = document.getElementById('balance-display');
