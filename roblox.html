@@ -491,6 +491,48 @@ body { position:relative !important; isolation:isolate !important; background-co
 .catalog-empty{grid-column:1/-1;padding:34px 18px;text-align:center;border:1px dashed rgba(150,180,225,.25);border-radius:16px;color:#9baac1}
 @media(max-width:600px){.catalog-controls{grid-template-columns:1fr}.catalog-heading{align-items:flex-start}.games-grid{grid-template-columns:1fr!important}.market-toolbar{padding:0 12px}}
 </style>
+
+<style id="marketplace-250-refresh">
+html,body{min-height:100%;background:#070b18!important}
+body{
+ background-color:#070b18!important;
+ background-image:
+  linear-gradient(180deg,rgba(5,9,22,.58),rgba(5,9,22,.78)),
+  radial-gradient(ellipse at 12% 8%,rgba(40,130,255,.24),transparent 36%),
+  radial-gradient(ellipse at 88% 30%,rgba(160,65,255,.18),transparent 38%),
+  url("./images/bg-gaming-room.jpg")!important;
+ background-size:cover,cover,cover,cover!important;background-position:center top!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
+}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;display:block!important;opacity:.7;
+ background:radial-gradient(ellipse at 25% 35%,rgba(0,190,255,.15),transparent 34%),radial-gradient(ellipse at 75% 65%,rgba(155,70,255,.16),transparent 38%);
+ animation:marketGlow 18s ease-in-out infinite alternate!important}
+@keyframes marketGlow{from{transform:translate3d(-1%,0,0) scale(1)}to{transform:translate3d(1%,1%,0) scale(1.06)}}
+.market-toolbar{max-width:1240px;margin:22px auto 10px;padding:20px 22px;border:1px solid rgba(130,180,255,.24);border-radius:22px;background:linear-gradient(120deg,rgba(13,25,48,.9),rgba(20,20,48,.82));box-shadow:0 18px 50px rgba(0,0,0,.26)}
+.catalog-heading h2{font-size:clamp(22px,4vw,32px);letter-spacing:-.6px}
+.catalog-heading p{color:#b5c5e3}
+.catalog-count{border:1px solid rgba(115,178,255,.4);background:rgba(56,118,200,.2);padding:9px 13px;border-radius:13px;font-weight:800}
+.catalog-controls{display:flex;gap:10px;margin-top:16px}
+.catalog-controls input,.catalog-controls select{min-height:44px;border:1px solid rgba(140,177,255,.25);border-radius:12px;background:rgba(5,12,28,.8);color:#eef5ff;padding:0 14px}
+.catalog-controls input{flex:1;min-width:0}
+.games-grid{max-width:1280px!important;grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important;gap:14px!important;padding:16px 20px 42px!important}
+.game-card{min-height:210px;padding:16px 13px!important;border-radius:19px!important;background:linear-gradient(155deg,rgba(24,43,75,.94),rgba(9,17,35,.94))!important;border:1px solid rgba(126,173,255,.25)!important;box-shadow:0 12px 28px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)!important}
+.game-card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#43c6ff,#9a6bff,#49e3c1);opacity:.8}
+.game-icon{width:62px;height:62px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,rgba(75,145,220,.24),rgba(120,80,190,.18));border:1px solid rgba(160,195,255,.2);font-size:34px;margin-bottom:12px}
+.game-name{font-size:13px;line-height:1.25;min-height:34px;height:auto;margin-bottom:8px;color:#f2f6ff}
+.game-online{font-size:11px;padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.22)}
+.game-price{font-size:16px;letter-spacing:.1px;margin:8px 0 10px;color:#ffd978}
+.portfolio-info{border:1px solid rgba(130,165,220,.12);background:rgba(0,0,0,.24);padding:7px;border-radius:9px}
+@media(max-width:700px){
+ body{background-attachment:scroll!important}
+ .market-toolbar{margin:12px 12px 8px;padding:16px;border-radius:17px}
+ .catalog-controls{flex-direction:column}
+ .games-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:12px!important}
+ .game-card{min-height:196px;padding:13px 9px!important}
+ .game-icon{width:54px;height:54px;font-size:29px}
+ .game-price{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){body::before{animation:none!important}}
+</style>
 </head>
 <body>
 
@@ -517,7 +559,7 @@ body { position:relative !important; isolation:isolate !important; background-co
   <div class="event-banner" id="event-banner">СОБЫТИЕ!</div>
 
   <section class="market-toolbar" aria-label="Каталог игр">
-    <div class="catalog-heading"><div><span class="catalog-kicker">GAME MARKETPLACE</span><h2>Каталог игровых акций</h2><p>60 игровых компаний · единые котировки для всех</p></div><span class="catalog-count" id="catalog-count">60 активов</span></div>
+    <div class="catalog-heading"><div><span class="catalog-kicker">GAME MARKETPLACE</span><h2>Каталог игровых акций</h2><p>250 игровых компаний · единые котировки для всех</p></div><span class="catalog-count" id="catalog-count">250 активов</span></div>
     <div class="catalog-controls"><input id="game-search" type="search" placeholder="Найти игру..." autocomplete="off" aria-label="Поиск игры"><select id="game-sort" aria-label="Сортировка каталога"><option value="popular">Сначала популярные</option><option value="price_desc">Цена: дороже</option><option value="price_asc">Цена: дешевле</option><option value="online_desc">Онлайн: больше</option><option value="online_asc">Онлайн: меньше</option><option value="name">По названию</option></select></div>
   </section>
   <div class="games-grid" id="games-grid"></div>
@@ -678,6 +720,15 @@ body { position:relative !important; isolation:isolate !important; background-co
       { id: 'muscle_legend', name: "Muscle Legends", icon: '🏋️', baseOnline: 7000 },
       { id: 'clicker_simulator', name: "Clicker Simulator", icon: '🖱️', baseOnline: 5000 }
     ];
+    const EXTRA_GAME_NAMES = ["3008","Apeirophobia","The Intruder","Pressure","DOORS: Floor 2","Regretevator","The Strongest Battlegrounds","Jujutsu Shenanigans","Type Soul","Deepwoken","Arcane Odyssey","World Zero","Dungeon Quest","Vesteria","Fantastic Frontier","Starscape","Entry Point","Notoriety","Deadline","Bad Business","RIVALS","Counter Blox","Typical Colors 2","D-day","Blackhawk Rescue Mission 5","Those Who Remain","Decaying Winter","Project Lazarus","Zombie Attack","Zombie Uprising","Survive the Apocalypse","Natural Disaster Survival 2","Flood Escape Classic","Speed Run 3","Mega Fun Obby","Tower of Madness","The Floor Is Lava","Escape Room","Escape the Darkness","Break In","Break In 2","Camping","Camping 2","Camping 3","The Island","Isle","Framed!","The Wild West","Westbound","Anomic","Criminality","State of Anarchy","Apocalypse Rising","Apocalypse Rising 2","Dead Mist 2","Project Delta","Frontlines: Fuel of War","Rolling Thunder","Hellmet","Multicrew Tank Combat","Naval Warfare","D-Day 1944","Armored Patrol","Military Tycoon","War Tycoon","Oil Warfare Tycoon","Retail Tycoon 2","Restaurant Tycoon 2","Lumber Tycoon 2","Mining Simulator 2","Treasure Hunt Simulator","Bubble Gum Simulator","Bubble Gum Simulator INFINITY","Pet Simulator 99","Pet Rift","My Restaurant!","Restaurant Tycoon","Theme Park Tycoon","Airport Tycoon","Mega Mansion Tycoon","Hotel Tycoon","Mall Tycoon","Factory Simulator","Factory Town Tycoon","Gas Station Simulator","Supermarket Simulator","Car Dealership Tycoon","Taxi Boss","Driving Empire","Midnight Racing: Tokyo","Project Trackday","Pacifico 2","A Dusty Trip","The Ride","Sonic Speed Simulator","Ultimate Football","Football Fusion 2","Super League Soccer","TPS: Street Soccer","Hoopz","Basketball Legends","Basketball Stars 2","Untitled Boxing Game","Boxing Beta","Slap Battles","Ability Wars","Combat Arena","Heroes Battlegrounds","Anime Battle Arena","Anime Dimensions","Anime Adventures","Anime Defenders","Anime Last Stand","Anime Vanguards","Anime Champions Simulator","Anime Fighters Simulator","Anime Souls Simulator","Anime Mania","Allusions","Peroxide","Ro-Ghoul","Dragon Adventures","Creatures of Sonaria","Loomian Legacy","Doodle World","Monster Islands","Dragon Blade","Fantastic Beasts","Horse Life","Wild Horse Islands","Horse Valley","Warrior Cats: Ultimate Edition","Flicker","Outlaster","Total Roblox Drama","Survive the Night","Murder Party","Murderers VS Sheriffs","The Rake REMASTERED","A Wolf or Other","Identity Fraud","The Maze","Apeirophobia: Chapter 2","Short Creepy Stories","The Mirror","Judy","The Asylum","The Apartment","The Mimic: Reborn","Forgotten Memories","Nanny","Specter 2","Paranormica","3008: Survival","SCP Roleplay","Area 47","Site 76","Containment Breach","Emergency Response","Fireteam","Q-Clash","Project Remix","Super Bomb Survival","Epic Minigames 2","Party.exe","Funky Friday","RoBeats","Sound Space","Rate My Music","Guess the Drawing","Draw It","Build It","Make a Cake!","Cook Burgers","Work at a Hotel","Retail Tycoon","Restaurant Tycoon 3","Livetopia","Berry Avenue","RoCitizens","MeepCity","Club Roblox","Welcome to Farmtown","Farmstead","Islands","Skyblock","Fishing Simulator","Fishing Frenzy","Fisch","Arcane Lineage"];
+    const EXTRA_GAME_ICONS = ['🎮','⚔️','🏎️','👻','🏰','🌌','🧩','🐉','🚀','🏝️','🎯','🛠️'];
+    EXTRA_GAME_NAMES.forEach((name,index) => {
+      const exponent = ((index * 73) % EXTRA_GAME_NAMES.length) / (EXTRA_GAME_NAMES.length - 1);
+      const baseOnline = Math.max(1, Math.round(Math.pow(250000000, exponent)));
+      const id = 'catalog_' + name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+      BASE_GAMES.push({id,name,icon:EXTRA_GAME_ICONS[index % EXTRA_GAME_ICONS.length],baseOnline});
+    });
+
 
     // --- 2. ФУНКЦИИ РАБОТЫ С СЕРВЕРОМ ---
     async function loadGameFromServer() {
