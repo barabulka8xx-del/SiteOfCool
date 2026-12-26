@@ -216,6 +216,8 @@ body { position:relative !important; isolation:isolate !important; background-co
 }
 </style>
 <style id="sc-device-parallax-css">html{background:#070914!important}body{isolation:isolate!important;background-image:none!important;background-color:transparent!important}#sc-device-parallax{position:fixed;inset:-7%;z-index:-1;pointer-events:none;overflow:hidden;transform:translate3d(var(--sc-parallax-x,0px),var(--sc-parallax-y,0px),0) scale(1.08);will-change:transform;background-image:linear-gradient(180deg,rgba(4,7,18,.20),rgba(4,7,18,.43) 58%,rgba(4,7,18,.72)),url("./images/bg-nebula.jpg");background-size:cover;background-position:center;background-repeat:no-repeat;transition:transform .16s ease-out}@media(prefers-reduced-motion:reduce){#sc-device-parallax{transition:none;will-change:auto}}</style>
+  <link rel="stylesheet" href="game-refresh.css">
+  <script defer src="game-refresh.js"></script>
 </head>
 <body><div id="sc-device-parallax" aria-hidden="true"></div>
 
@@ -342,17 +344,32 @@ body { position:relative !important; isolation:isolate !important; background-co
         let saveDebounceTimer = null;
 
 async function saveGameToServer() { /* merge actions persist score */ }
+    let pendingGravityMerges = 0;
+    let gravityMergeTimer = null;
+    let gravityMergeSending = false;
     async function recordGravityMerge() {
+      pendingGravityMerges++;
+      if (gravityMergeTimer || gravityMergeSending) return;
+      gravityMergeTimer = setTimeout(flushGravityMerges, 250);
+    }
+    async function flushGravityMerges() {
+      gravityMergeTimer = null;
+      if (gravityMergeSending || pendingGravityMerges < 1) return;
+      gravityMergeSending = true;
+      const count = Math.min(5, pendingGravityMerges);
       try {
         const res=await fetch(`${API_URL}/game/${GAME_ID}/action`,{
           method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
-          body:JSON.stringify({action:'merge',count:1})
+          body:JSON.stringify({action:'merge',count})
         });
         const data=await res.json();
         if(!res.ok)throw new Error(data.error||'Слияние отклонено');
+        pendingGravityMerges=Math.max(0,pendingGravityMerges-count);
         score=Number(data.state.score)||score;
         document.getElementById('score-display').innerText=score;
       }catch(error){console.error('Гравитация:',error);}
+      gravityMergeSending=false;
+      if(pendingGravityMerges>0)gravityMergeTimer=setTimeout(flushGravityMerges,350);
     }
     function startAutoSave() {
         setInterval(() => {
@@ -362,14 +379,19 @@ async function saveGameToServer() { /* merge actions persist score */ }
 
     // --- ЛОГИКА ИГРЫ ---
     function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         width = window.innerWidth;
         height = window.innerHeight;
-        canvas.width = width;
-        canvas.height = height;
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     function handleTap(e) {
         e.preventDefault();
+        if (planets.length >= 120) { window.SCGameUI?.toast('Слишком много объектов. Дай планетам слиться.', 'warning'); return; }
         const rect = canvas.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
@@ -390,7 +412,8 @@ async function saveGameToServer() { /* merge actions persist score */ }
     }
 
     function createExplosion(x, y, count, color) {
-        for (let i = 0; i < count; i++) {
+        if (particles.length > 220) particles.splice(0, particles.length - 220);
+        for (let i = 0; i < Math.min(count, 36); i++) {
             particles.push({
                 x, y,
                 vx: (Math.random() - 0.5) * 8,
@@ -403,16 +426,16 @@ async function saveGameToServer() { /* merge actions persist score */ }
     }
 
     function gameLoop(timestamp) {
-        const deltaTime = timestamp - lastTime;
+        const deltaTime = lastTime ? Math.min(2.2, Math.max(0.25, (timestamp - lastTime) / 16.667)) : 1;
         lastTime = timestamp;
-
-        update();
-        draw();
-
+        if (!document.hidden) {
+            update(deltaTime);
+            draw();
+        }
         animFrame = requestAnimationFrame(gameLoop);
     }
 
-    function update() {
+    function update(deltaTime = 1) {
         // Обновляем планеты
         for (let i = 0; i < planets.length; i++) {
             let p = planets[i];
@@ -423,14 +446,14 @@ async function saveGameToServer() { /* merge actions persist score */ }
             const dist = Math.sqrt(dx * dx + dy * dy);
             
             if (dist > 10) {
-                p.vx += (dx / dist) * GRAVITY;
-                p.vy += (dy / dist) * GRAVITY;
+                p.vx += (dx / dist) * GRAVITY * deltaTime;
+                p.vy += (dy / dist) * GRAVITY * deltaTime;
             }
 
-            p.vx *= FRICTION;
-            p.vy *= FRICTION;
-            p.x += p.vx;
-            p.y += p.vy;
+            p.vx *= Math.pow(FRICTION, deltaTime);
+            p.vy *= Math.pow(FRICTION, deltaTime);
+            p.x += p.vx * deltaTime;
+            p.y += p.vy * deltaTime;
 
             // Границы
             if (p.x - p.radius < 0) { p.x = p.radius; p.vx *= -BOUNCE; }
@@ -484,11 +507,11 @@ async function saveGameToServer() { /* merge actions persist score */ }
         // Обновление частиц
         for (let i = particles.length - 1; i >= 0; i--) {
             let pt = particles[i];
-            pt.x += pt.vx;
-            pt.y += pt.vy;
-            pt.vx *= 0.95;
-            pt.vy *= 0.95;
-            pt.life -= 0.02;
+            pt.x += pt.vx * deltaTime;
+            pt.y += pt.vy * deltaTime;
+            pt.vx *= Math.pow(0.95, deltaTime);
+            pt.vy *= Math.pow(0.95, deltaTime);
+            pt.life -= 0.02 * deltaTime;
             if (pt.life <= 0) particles.splice(i, 1);
         }
     }
