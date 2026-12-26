@@ -307,6 +307,8 @@ body { position:relative !important; isolation:isolate !important; background-co
 }
 </style>
 <style id="sc-device-parallax-css">html{background:#070914!important}body{isolation:isolate!important;background-image:none!important;background-color:transparent!important}#sc-device-parallax{position:fixed;inset:-7%;z-index:-1;pointer-events:none;overflow:hidden;transform:translate3d(var(--sc-parallax-x,0px),var(--sc-parallax-y,0px),0) scale(1.08);will-change:transform;background-image:linear-gradient(180deg,rgba(4,7,18,.20),rgba(4,7,18,.43) 58%,rgba(4,7,18,.72)),url("./images/bg-nebula.jpg");background-size:cover;background-position:center;background-repeat:no-repeat;transition:transform .16s ease-out}@media(prefers-reduced-motion:reduce){#sc-device-parallax{transition:none;will-change:auto}}</style>
+  <link rel="stylesheet" href="game-refresh.css">
+  <script defer src="game-refresh.js"></script>
 </head>
 <body class="sky-day" id="main-body"><div id="sc-device-parallax" aria-hidden="true"></div>
 
@@ -610,6 +612,7 @@ let lastServerToggles = {};
     // --- СПАВНЕРЫ ---
     function startCats() {
       intervals.cats = setInterval(() => {
+        if (layer.childElementCount >= 64) return;
         if (document.querySelectorAll('.modern-cat').length > 15) return;
         const cat = document.createElement('div'); cat.className = 'modern-cat'; cat.innerHTML = catHTML;
         if (!gravityToggle.checked) { 
@@ -628,6 +631,7 @@ let lastServerToggles = {};
 
     function startPizza() {
       intervals.pizza = setInterval(() => {
+        if (layer.childElementCount >= 64) return;
         if (document.querySelectorAll('.pizza-item').length > 30) return;
         const pizza = document.createElement('div'); pizza.className = 'flying-item pizza-item'; pizza.textContent = '🍕'; pizza.style.left = (Math.random() * 85 + 5) + 'vw';
         if (gravityToggle.checked) { 
@@ -643,6 +647,7 @@ let lastServerToggles = {};
 
     function startFish() {
       intervals.fish = setInterval(() => {
+        if (layer.childElementCount >= 64) return;
         if (document.querySelectorAll('.fish-item').length > 30) return;
         const fish = document.createElement('div'); fish.className = 'flying-item fish-item'; fish.textContent = '🐟'; fish.style.left = (Math.random() * 85 + 5) + 'vw';
         if (gravityToggle.checked) { 
@@ -658,6 +663,7 @@ let lastServerToggles = {};
 
     function startAliens() {
       intervals.aliens = setInterval(() => {
+        if (layer.childElementCount >= 64) return;
         if (document.querySelectorAll('.ufo-item').length > 10) return;
         const ufo = document.createElement('div'); ufo.className = 'flying-item ufo-item'; ufo.textContent = '🛸'; ufo.style.left = (Math.random() * 85 + 5) + 'vw';
         if (gravityToggle.checked) { 
@@ -672,6 +678,7 @@ let lastServerToggles = {};
 
     function startMeteors() {
       intervals.meteors = setInterval(() => {
+        if (layer.childElementCount >= 64) return;
         const meteor = document.createElement('div'); meteor.className = 'flying-item meteor-item'; meteor.textContent = '☄️'; meteor.style.left = (Math.random() * 85 + 5) + 'vw';
         meteor.style.top = '-60px'; meteor.style.animationDuration = (Math.random() * 0.5 + 0.8) + 's'; meteor.classList.add('meteor-fall');
         meteor.addEventListener('animationend', () => {
@@ -686,6 +693,7 @@ let lastServerToggles = {};
 
     function startBalloons() {
       intervals.balloons = setInterval(() => {
+        if (layer.childElementCount >= 64) return;
         const balloon = document.createElement('div'); balloon.className = 'flying-item balloon-item'; balloon.textContent = '🎈'; balloon.style.left = (Math.random() * 85 + 5) + 'vw';
         balloon.style.bottom = '-60px'; balloon.style.animationDuration = (Math.random() * 3 + 2) + 's'; balloon.classList.add('fly-up-anim');
         balloon.addEventListener('animationend', () => balloon.remove());
