@@ -825,7 +825,7 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
       { id: 'murder_mystery', name: 'Murder Mystery 2', icon: '🔪', baseOnline: 65000 },
       { id: 'pet_simulator', name: 'Pet Simulator X', icon: '🐾', baseOnline: 55000 },
       { id: 'bee_swarm', name: 'Bee Swarm Simulator', icon: '🐝', baseOnline: 45000 },
-      { id: 'tower_defense', name: 'Tower Defense', icon: '🏰', baseOnline: 35000 },
+      { id: 'tower_defense', name: 'Tower Defense Simulator', icon: '🏰', baseOnline: 35000 },
       { id: 'royale_high', name: 'Royale High', icon: '👑', baseOnline: 30000 },
       { id: 'da_hood', name: 'Da Hood', icon: '🏙️', baseOnline: 25000 },
       { id: 'bloxburg', name: 'Welcome to Bloxburg', icon: '🏘️', baseOnline: 20000 },
@@ -874,12 +874,21 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
       { id: 'clicker_simulator', name: "Clicker Simulator", icon: '🖱️', baseOnline: 5000 }
     ];
     const EXTRA_GAME_NAMES = ["3008","Apeirophobia","The Intruder","Pressure","DOORS: Floor 2","Regretevator","The Strongest Battlegrounds","Jujutsu Shenanigans","Type Soul","Deepwoken","Arcane Odyssey","World Zero","Dungeon Quest","Vesteria","Fantastic Frontier","Starscape","Entry Point","Notoriety","Deadline","Bad Business","RIVALS","Counter Blox","Typical Colors 2","D-day","Blackhawk Rescue Mission 5","Those Who Remain","Decaying Winter","Project Lazarus","Zombie Attack","Zombie Uprising","Survive the Apocalypse","Natural Disaster Survival 2","Flood Escape Classic","Speed Run 3","Mega Fun Obby","Tower of Madness","The Floor Is Lava","Escape Room","Escape the Darkness","Break In","Break In 2","Camping","Camping 2","Camping 3","The Island","Isle","Framed!","The Wild West","Westbound","Anomic","Criminality","State of Anarchy","Apocalypse Rising","Apocalypse Rising 2","Dead Mist 2","Project Delta","Frontlines: Fuel of War","Rolling Thunder","Hellmet","Multicrew Tank Combat","Naval Warfare","D-Day 1944","Armored Patrol","Military Tycoon","War Tycoon","Oil Warfare Tycoon","Retail Tycoon 2","Restaurant Tycoon 2","Lumber Tycoon 2","Mining Simulator 2","Treasure Hunt Simulator","Bubble Gum Simulator","Bubble Gum Simulator INFINITY","Pet Simulator 99","Pet Rift","My Restaurant!","Restaurant Tycoon","Theme Park Tycoon","Airport Tycoon","Mega Mansion Tycoon","Hotel Tycoon","Mall Tycoon","Factory Simulator","Factory Town Tycoon","Gas Station Simulator","Supermarket Simulator","Car Dealership Tycoon","Taxi Boss","Driving Empire","Midnight Racing: Tokyo","Project Trackday","Pacifico 2","A Dusty Trip","The Ride","Sonic Speed Simulator","Ultimate Football","Football Fusion 2","Super League Soccer","TPS: Street Soccer","Hoopz","Basketball Legends","Basketball Stars 2","Untitled Boxing Game","Boxing Beta","Slap Battles","Ability Wars","Combat Arena","Heroes Battlegrounds","Anime Battle Arena","Anime Dimensions","Anime Adventures","Anime Defenders","Anime Last Stand","Anime Vanguards","Anime Champions Simulator","Anime Fighters Simulator","Anime Souls Simulator","Anime Mania","Allusions","Peroxide","Ro-Ghoul","Dragon Adventures","Creatures of Sonaria","Loomian Legacy","Doodle World","Monster Islands","Dragon Blade","Fantastic Beasts","Horse Life","Wild Horse Islands","Horse Valley","Warrior Cats: Ultimate Edition","Flicker","Outlaster","Total Roblox Drama","Survive the Night","Murder Party","Murderers VS Sheriffs","The Rake REMASTERED","A Wolf or Other","Identity Fraud","The Maze","Apeirophobia: Chapter 2","Short Creepy Stories","The Mirror","Judy","The Asylum","The Apartment","The Mimic: Reborn","Forgotten Memories","Nanny","Specter 2","Paranormica","3008: Survival","SCP Roleplay","Area 47","Site 76","Containment Breach","Emergency Response","Fireteam","Q-Clash","Project Remix","Super Bomb Survival","Epic Minigames 2","Party.exe","Funky Friday","RoBeats","Sound Space","Rate My Music","Guess the Drawing","Draw It","Build It","Make a Cake!","Cook Burgers","Work at a Hotel","Retail Tycoon","Restaurant Tycoon 3","Livetopia","Berry Avenue","RoCitizens","MeepCity","Club Roblox","Welcome to Farmtown","Farmstead","Islands","Skyblock","Fishing Simulator","Fishing Frenzy","Fisch","Arcane Lineage"];
+    const EXTRA_GAME_DISPLAY_NAMES = {
+  "Natural Disaster Survival 2": "99 Nights in the Forest",
+  "Speed Run 3": "+1 Speed Keyboard Escape",
+  "Tower of Madness": "The Forge",
+  "Epic Minigames 2": "Volleyball Legends",
+  "The Mimic: Reborn": "Forsaken",
+  "3008: Survival": "Escape Tsunami for Brainrots!",
+  "Fantastic Beasts": "Steal An Egg"
+};
     const EXTRA_GAME_ICONS = ['🎮','⚔️','🏎️','👻','🏰','🌌','🧩','🐉','🚀','🏝️','🎯','🛠️'];
     EXTRA_GAME_NAMES.forEach((name,index) => {
       const exponent = ((index * 73) % EXTRA_GAME_NAMES.length) / (EXTRA_GAME_NAMES.length - 1);
       const baseOnline = Math.max(1, Math.round(Math.pow(250000000, exponent)));
       const id = 'catalog_' + name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
-      BASE_GAMES.push({id,name,icon:EXTRA_GAME_ICONS[index % EXTRA_GAME_ICONS.length],baseOnline});
+      BASE_GAMES.push({id,name:EXTRA_GAME_DISPLAY_NAMES[name] || name,icon:EXTRA_GAME_ICONS[index % EXTRA_GAME_ICONS.length],baseOnline});
     });
 
 
