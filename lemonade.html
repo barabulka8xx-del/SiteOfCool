@@ -205,6 +205,8 @@ body { position:relative !important; isolation:isolate !important; background-co
 .sc-scroll-background { background-repeat:no-repeat !important; background-size:cover !important; background-position:center top !important; }
 </style>
 <style id="sc-device-parallax-css">html{background:#070914!important}body{isolation:isolate!important;background-image:none!important;background-color:transparent!important}#sc-device-parallax{position:fixed;inset:-7%;z-index:-1;pointer-events:none;overflow:hidden;transform:translate3d(var(--sc-parallax-x,0px),var(--sc-parallax-y,0px),0) scale(1.08);will-change:transform;background-image:linear-gradient(180deg,rgba(4,7,18,.20),rgba(4,7,18,.43) 58%,rgba(4,7,18,.72)),url("./images/bg-neon-city.jpg");background-size:cover;background-position:center;background-repeat:no-repeat;transition:transform .16s ease-out}@media(prefers-reduced-motion:reduce){#sc-device-parallax{transition:none;will-change:auto}}</style>
+  <link rel="stylesheet" href="game-refresh.css">
+  <script defer src="game-refresh.js"></script>
 </head>
 <body><div id="sc-device-parallax" aria-hidden="true"></div>
 
@@ -295,6 +297,7 @@ body { position:relative !important; isolation:isolate !important; background-co
         return response;
     };
     let totalEarned = 0;
+    let isBrewing = false;
     let isGameLoaded = false;
     let claimedTrillion = false;
     let lastManualSaveTs = 0;
@@ -440,7 +443,7 @@ async function saveGameToServer() { /* progress is persisted by brew actions */ 
 
     // --- 5. ЛОГИКА ИГРЫ ---
     function rain() {
-      const count = 15;
+      const count = window.SCGameUI?.isMobile() ? 6 : 10;
       for (let i = 0; i < count; i++) {
         const el = document.createElement("span");
         el.className = "emoji";
@@ -455,6 +458,9 @@ async function saveGameToServer() { /* progress is persisted by brew actions */ 
     }
 
     async function makeCocktail() {
+      if (isBrewing) return;
+      isBrewing = true;
+      button.disabled = true;
       const name = pick(names);
       const base = pick(bases);
       const mixer = pick(mixers);
@@ -477,12 +483,10 @@ async function saveGameToServer() { /* progress is persisted by brew actions */ 
       } catch (error) {
         console.error('Бар:', error);
         priceEl.textContent = 'Сервер временно недоступен';
+      } finally {
+        isBrewing = false;
+        button.disabled = false;
       }
-      
-      if (Math.random() < 0.2) {
-          saveGameToServer(false);
-      }
-      
       rain();
     }
 
