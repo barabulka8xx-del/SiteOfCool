@@ -728,11 +728,11 @@ async function saveGameToServer() { /* market state is persisted by server actio
           grid.appendChild(card);
         });
       }
-      const topGame = state.gamesData.reduce((best, item) => (Number(item.online) || 0) > (Number(best.online) || 0) ? item : best, state.gamesData[0]);
+      const leaderGameId = state.gamesData.length ? state.gamesData.reduce((best, item) => (Number(item.online) || 0) > (Number(best.online) || 0) ? item : best, state.gamesData[0]).id : null;
       state.gamesData.forEach(game => {
         const card = document.getElementById('card-' + game.id);
         if (!card) return;
-        card.classList.toggle('top-game', game.id === topGame.id);
+        card.classList.toggle('top-game', game.id === leaderGameId);
         const shares = state.portfolio[game.id] ? state.portfolio[game.id].shares : 0;
         const isUp = game.online >= game.baseOnline;
         const marketPrice = Math.max(5, Math.floor(Math.sqrt(Number(game.online) || 1) * 0.5));
@@ -743,7 +743,7 @@ async function saveGameToServer() { /* market state is persisted by server actio
           customHTML = `<button class="btn-upgrade" onclick="upgradeGame('${game.id}', event)" ${state.balance < upgradeCost ? 'disabled' : ''}>🚀 Обнова (${upgradeCost.toLocaleString('ru-RU')} 💵)</button>`;
         }
         card.innerHTML = `
-          ${game.id === topGame.id ? '<div class="top-game-badge">👑 ТОП ИГРА</div>' : ''}
+          ${game.id === leaderGameId ? '<div class="top-game-badge">👑 ТОП ИГРА</div>' : ''}
           <div class="game-icon">${game.icon}</div>
           <div class="game-name">${game.name}</div>
           <div class="game-online ${isUp ? 'trend-up' : 'trend-down'}">${game.online.toLocaleString('ru-RU')} ${isUp ? '▲' : '▼'}</div>
