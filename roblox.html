@@ -346,7 +346,7 @@ body { position:relative !important; isolation:isolate !important; background-co
 .sc-scroll-background {
   position:absolute; top:0; right:0; bottom:0; left:0;
   z-index:-1; pointer-events:none;
-  background-image:linear-gradient(180deg,rgba(4,7,18,.30),rgba(4,7,18,.48) 55%,rgba(4,7,18,.72)),url("./images/bg-gaming-room.jpg");
+  background-image:linear-gradient(180deg,rgba(4,7,18,.30),rgba(4,7,18,.48) 55%,rgba(4,7,18,.72)),url("./images/bg-neon-city.jpg");
   background-position:center top;
   background-size:100% auto;
   background-repeat:repeat-y;
@@ -514,23 +514,29 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
 .catalog-controls{display:flex;gap:10px;margin-top:16px}
 .catalog-controls input,.catalog-controls select{min-height:44px;border:1px solid rgba(140,177,255,.25);border-radius:12px;background:rgba(5,12,28,.8);color:#eef5ff;padding:0 14px}
 .catalog-controls input{flex:1;min-width:0}
-.games-grid{max-width:1280px!important;grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important;gap:14px!important;padding:16px 20px 42px!important}
-.game-card{min-height:210px;padding:16px 13px!important;border-radius:19px!important;background:linear-gradient(155deg,rgba(24,43,75,.94),rgba(9,17,35,.94))!important;border:1px solid rgba(126,173,255,.25)!important;box-shadow:0 12px 28px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)!important}
-.game-card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#43c6ff,#9a6bff,#49e3c1);opacity:.8}
-.game-icon{width:62px;height:62px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,rgba(75,145,220,.24),rgba(120,80,190,.18));border:1px solid rgba(160,195,255,.2);font-size:34px;margin-bottom:12px}
-.game-name{font-size:13px;line-height:1.25;min-height:34px;height:auto;margin-bottom:8px;color:#f2f6ff}
-.game-online{font-size:11px;padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.22)}
-.game-price{font-size:16px;letter-spacing:.1px;margin:8px 0 10px;color:#ffd978}
-.portfolio-info{border:1px solid rgba(130,165,220,.12);background:rgba(0,0,0,.24);padding:7px;border-radius:9px}
+.games-grid{width:100%!important;max-width:1440px!important;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important;gap:9px!important;padding:12px 16px 34px!important;margin:0 auto!important}
+.game-card{min-width:0;min-height:150px;padding:10px 8px!important;border-radius:15px!important;background:linear-gradient(155deg,rgba(24,43,75,.88),rgba(9,17,35,.86))!important;border:1px solid rgba(126,173,255,.25)!important;box-shadow:0 7px 18px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.06)!important}
+.game-card::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,#43c6ff,#9a6bff,#49e3c1);opacity:.8}
+.game-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,rgba(75,145,220,.24),rgba(120,80,190,.18));border:1px solid rgba(160,195,255,.2);font-size:25px;margin-bottom:7px}
+.game-name{font-size:11px;line-height:1.2;min-height:27px;height:auto;margin-bottom:5px;color:#f2f6ff;text-align:center;overflow-wrap:anywhere}
+.game-online{font-size:9px;padding:4px 6px;border-radius:7px;background:rgba(0,0,0,.22)}
+.game-price{font-size:12px;letter-spacing:0;margin:6px 0;color:#ffd978;text-align:center}
+.portfolio-info{font-size:10px;border:1px solid rgba(130,165,220,.12);background:rgba(0,0,0,.24);padding:5px;border-radius:7px;text-align:center}
+.top-game-badge{font-size:8px!important;padding:3px 5px!important;top:5px!important;right:5px!important}
 @media(max-width:700px){
- body{background-attachment:scroll!important}
- .market-toolbar{margin:12px 12px 8px;padding:16px;border-radius:17px}
- .catalog-controls{flex-direction:column}
- .games-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:12px!important}
- .game-card{min-height:196px;padding:13px 9px!important}
- .game-icon{width:54px;height:54px;font-size:29px}
- .game-price{font-size:14px}
+ .market-toolbar{margin:10px 10px 6px;padding:13px;border-radius:15px}
+ .catalog-controls{grid-template-columns:1fr!important;gap:7px}
+ .catalog-controls input,.catalog-controls select{min-height:39px;font-size:13px}
+ .games-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;padding:9px!important}
+ .game-card{min-height:137px;padding:8px 5px!important;border-radius:12px!important}
+ .game-icon{width:36px;height:36px;font-size:21px;margin-bottom:5px}
+ .game-name{font-size:10px;min-height:25px}
+ .game-online{font-size:8px;padding:3px 4px}
+ .game-price{font-size:10px;margin:4px 0}
+ .portfolio-info{font-size:9px;padding:4px}
 }
+@media(min-width:701px) and (max-width:1050px){.games-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+
 @media(prefers-reduced-motion:reduce){body::before{animation:none!important}}
 </style>
 </head>
@@ -559,7 +565,7 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
   <div class="event-banner" id="event-banner">СОБЫТИЕ!</div>
 
   <section class="market-toolbar" aria-label="Каталог игр">
-    <div class="catalog-heading"><div><span class="catalog-kicker">GAME MARKETPLACE</span><h2>Каталог игровых акций</h2><p>250 игровых компаний · единые котировки для всех</p></div><span class="catalog-count" id="catalog-count">250 активов</span></div>
+    <div class="catalog-heading"><div><span class="catalog-kicker">GAME MARKETPLACE</span><h2>Каталог игровых акций</h2><p>250 игр · общий рынок для всех игроков</p></div><span class="catalog-count" id="catalog-count">250 игр</span></div>
     <div class="catalog-controls"><input id="game-search" type="search" placeholder="Найти игру..." autocomplete="off" aria-label="Поиск игры"><select id="game-sort" aria-label="Сортировка каталога"><option value="popular">Сначала популярные</option><option value="price_desc">Цена: дороже</option><option value="price_asc">Цена: дешевле</option><option value="online_desc">Онлайн: больше</option><option value="online_asc">Онлайн: меньше</option><option value="name">По названию</option></select></div>
   </section>
   <div class="games-grid" id="games-grid"></div>
@@ -759,12 +765,16 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
             state.portfolio = data.portfolio || {};
             state.nextGamePrice = data.nextGamePrice !== undefined ? data.nextGamePrice : 10000;
             
-            if (!data.gamesData || data.gamesData.length < BASE_GAMES.length) {
-                state.gamesData = JSON.parse(JSON.stringify(BASE_GAMES));
-                state.gamesData.forEach(g => g.online = g.baseOnline);
-            } else {
-                state.gamesData = data.gamesData;
-            }
+            const serverGames = Array.isArray(data.gamesData) ? data.gamesData : [];
+            const serverById = new Map(serverGames.map(game => [game.id, game]));
+            const catalogGames = BASE_GAMES.map(base => ({
+                ...base,
+                ...(serverById.get(base.id) || {}),
+                online: Number(serverById.get(base.id)?.online ?? serverById.get(base.id)?.baseOnline ?? base.baseOnline)
+            }));
+            const catalogIds = new Set(BASE_GAMES.map(game => game.id));
+            const customAndNewGames = serverGames.filter(game => game && !catalogIds.has(game.id));
+            state.gamesData = [...catalogGames, ...customAndNewGames];
             
             isGameLoaded = true;
             updateUI();
