@@ -665,6 +665,151 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
   .catalog-heading { flex-direction:column!important; }
 }
 </style>
+
+<style id="sc-steam-market-refresh">
+/* Steam-like compact market tiles: predictable geometry and no text collisions. */
+.games-grid {
+  width: min(100%, 1180px) !important;
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  padding: 14px clamp(10px, 2.4vw, 24px) 28px !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)) !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+}
+.game-card {
+  min-width: 0 !important;
+  min-height: 218px !important;
+  aspect-ratio: 0.88 / 1 !important;
+  padding: 14px 12px 12px !important;
+  display: grid !important;
+  grid-template-rows: 54px minmax(38px, auto) 25px minmax(42px, auto) 30px auto !important;
+  align-content: start !important;
+  justify-items: stretch !important;
+  gap: 5px !important;
+  border-radius: 13px !important;
+  background: linear-gradient(155deg, rgba(31,43,65,.97), rgba(15,23,39,.97)) !important;
+  border: 1px solid rgba(142,164,198,.22) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,.20) !important;
+  overflow: hidden !important;
+  animation: none !important;
+  transition: border-color .14s ease, background-color .14s ease !important;
+  transform: none !important;
+}
+.game-card:hover, .game-card:focus-within {
+  transform: none !important;
+  border-color: rgba(112,160,235,.62) !important;
+  box-shadow: 0 5px 14px rgba(0,0,0,.24) !important;
+}
+.game-card::before, .game-card::after { display:none !important; content:none !important; animation:none !important; }
+.game-icon {
+  width: 54px !important; height: 54px !important;
+  margin: 0 auto !important;
+  display: grid !important; place-items: center !important;
+  border-radius: 12px !important;
+  background: rgba(91,116,158,.17) !important;
+  border: 1px solid rgba(145,169,210,.13) !important;
+  font-size: 31px !important;
+  line-height: 1 !important;
+  filter: none !important;
+}
+.game-name {
+  width: 100% !important; min-width: 0 !important;
+  height: auto !important; min-height: 38px !important; max-height: 42px !important;
+  margin: 0 !important; padding: 0 2px !important;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow: hidden !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  white-space: normal !important;
+  text-overflow: ellipsis !important;
+  text-align: center !important;
+  align-self: center !important;
+  justify-self: stretch !important;
+  font-size: 12px !important; line-height: 1.35 !important;
+  font-weight: 650 !important;
+}
+.game-online {
+  min-width: 0 !important; width: max-content !important; max-width: 100% !important;
+  justify-self: center !important; align-self: center !important;
+  padding: 4px 9px !important; margin: 0 !important;
+  border-radius: 7px !important;
+  background: rgba(255,255,255,.055) !important;
+  font-size: 11px !important; line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+.trend-up { color: #54d69a !important; }
+.trend-down { color: #ff7587 !important; }
+.game-price {
+  width: 100% !important; min-width: 0 !important;
+  min-height: 42px !important; margin: 0 !important; padding: 5px 3px !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  text-align: center !important;
+  overflow-wrap: anywhere !important; word-break: normal !important;
+  white-space: normal !important;
+  font-size: clamp(11px, 2.8vw, 13px) !important;
+  line-height: 1.3 !important; font-weight: 750 !important;
+  color: #e8c66a !important;
+  background: rgba(0,0,0,.16) !important;
+  border-radius: 7px !important;
+}
+.portfolio-info {
+  width: 100% !important; min-width: 0 !important;
+  min-height: 30px !important; margin: 0 !important; padding: 6px 5px !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  gap: 4px !important; text-align: center !important;
+  font-size: 10px !important; line-height: 1.2 !important;
+  white-space: normal !important; overflow-wrap: anywhere !important;
+  border: 1px solid rgba(255,255,255,.055) !important;
+  background: rgba(0,0,0,.19) !important;
+}
+.portfolio-info b { color: #f1f4fa !important; }
+.btn-upgrade {
+  min-width: 0 !important; width: 100% !important;
+  margin: 2px 0 0 !important; padding: 7px 5px !important;
+  font-size: 10px !important; line-height: 1.25 !important;
+  white-space: normal !important; overflow-wrap: anywhere !important;
+  border-radius: 7px !important; box-shadow: none !important;
+}
+.top-game-badge {
+  position: absolute !important; top: 7px !important; left: 7px !important;
+  z-index: 2 !important; max-width: calc(100% - 14px) !important;
+  padding: 3px 6px !important; border-radius: 5px !important;
+  background: rgba(151,112,43,.92) !important;
+  color: #fff !important; font-size: 8px !important; line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+.game-card.top-game { border-color: rgba(216,177,91,.48) !important; }
+@media (max-width: 520px) {
+  .games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+    padding: 10px !important;
+  }
+  .game-card {
+    min-height: 208px !important;
+    aspect-ratio: .88 / 1 !important;
+    padding: 12px 9px 10px !important;
+    grid-template-rows: 50px minmax(38px, auto) 24px minmax(42px, auto) 29px auto !important;
+    gap: 4px !important;
+  }
+  .game-icon { width: 50px !important; height: 50px !important; font-size: 29px !important; }
+  .game-name { font-size: 11px !important; line-height: 1.3 !important; }
+  .game-price { font-size: 11px !important; }
+}
+@media (max-width: 350px) {
+  .games-grid { gap: 7px !important; padding: 8px !important; }
+  .game-card { padding-inline: 7px !important; }
+  .game-price { font-size: 10px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-card { animation: none !important; transition: none !important; }
+}
+</style>
+
 </head>
 <body>
 
@@ -1063,29 +1208,58 @@ async function saveGameToServer() { /* market state is persisted by server actio
       updateModalData();
     }
 
-    function startGameLoop() {
-      if (gameLoopInterval) clearInterval(gameLoopInterval);
-      gameLoopInterval=setInterval(async()=>{
-        try {
-          const response=await fetch(`${API_URL}/game/${GAME_ID}/state`,{headers:{'Authorization':`Bearer ${token}`}});
-          if(!response.ok)return;
-          const serverState=await response.json();
-          if(Array.isArray(serverState.gamesData)&&serverState.gamesData.length) {
-            state=serverState;
-            state.gamesData=mergeCatalogGames(serverState.gamesData);
-            updateUI();
-            if(serverState.marketEvent && Number(serverState.marketEvent.id)>lastMarketEventId){
-              const marketEvent=serverState.marketEvent; lastMarketEventId=Number(marketEvent.id);
-              const banner=document.getElementById('event-banner');
-              banner.innerText=marketEvent.type==='hype' ? '🔥 ХАЙП: '+String(marketEvent.gameName).toUpperCase()+'!' : '📉 ПРОСАДКА: '+String(marketEvent.gameName).toUpperCase()+'!';
-              banner.style.background=marketEvent.type==='hype'?'linear-gradient(135deg,#ffd700,#ff8c00)':'linear-gradient(135deg,#243b55,#141e30)';
-              banner.classList.add('show'); setTimeout(()=>banner.classList.remove('show'),4000);
-            }
-            if(currentGameId){updateModalData();const current=state.gamesData.find(g=>g.id===currentGameId);if(current)drawChart(current);}
-          }
-        }catch(error){console.warn('Не удалось обновить котировки:',error);}
-      },3000);
+    let marketPollInFlight = false;
+    let marketPollTimer = null;
+    async function pollMarketState() {
+      if (marketPollInFlight || document.hidden) return;
+      marketPollInFlight = true;
+      try {
+        const response = await fetch(`${API_URL}/game/${GAME_ID}/state`, {
+          headers: { 'Authorization': `Bearer ${token}` },
+          cache: 'no-store'
+        });
+        if (!response.ok) return;
+        const serverState = await response.json();
+        if (!Array.isArray(serverState.gamesData) || !serverState.gamesData.length) return;
+        state = serverState;
+        state.gamesData = mergeCatalogGames(serverState.gamesData);
+        updateUI();
+        if (serverState.marketEvent && Number(serverState.marketEvent.id) > lastMarketEventId) {
+          const marketEvent = serverState.marketEvent;
+          lastMarketEventId = Number(marketEvent.id);
+          const banner = document.getElementById('event-banner');
+          banner.innerText = marketEvent.type === 'hype'
+            ? '🔥 ХАЙП: ' + String(marketEvent.gameName).toUpperCase() + '!'
+            : '📉 ПРОСАДКА: ' + String(marketEvent.gameName).toUpperCase() + '!';
+          banner.style.background = marketEvent.type === 'hype'
+            ? 'linear-gradient(135deg,#ffd700,#ff8c00)'
+            : 'linear-gradient(135deg,#243b55,#141e30)';
+          banner.classList.add('show');
+          setTimeout(() => banner.classList.remove('show'), 4000);
+        }
+        if (currentGameId) {
+          updateModalData();
+          const current = state.gamesData.find(game => game.id === currentGameId);
+          if (current) drawChart(current);
+        }
+      } catch (error) {
+        console.warn('Не удалось обновить котировки:', error);
+      } finally {
+        marketPollInFlight = false;
+        clearTimeout(marketPollTimer);
+        marketPollTimer = setTimeout(pollMarketState, document.hidden ? 8000 : 4000);
+      }
     }
+    function startGameLoop() {
+      clearTimeout(marketPollTimer);
+      marketPollTimer = setTimeout(pollMarketState, 4000);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && isGameLoaded) {
+        clearTimeout(marketPollTimer);
+        marketPollTimer = setTimeout(pollMarketState, 150);
+      }
+    });
     // Market events and online changes are server-authoritative; the client never invents quotes.
 
     function updateUI() {
@@ -1137,13 +1311,22 @@ async function saveGameToServer() { /* market state is persisted by server actio
         } else if (game.id !== leaderGameId && badge) {
           badge.remove();
         }
-        card.querySelector('.game-icon').textContent = game.icon || '🎮';
-        card.querySelector('.game-name').textContent = game.name;
+        const iconEl = card.querySelector('.game-icon');
+        const nameEl = card.querySelector('.game-name');
         const onlineEl = card.querySelector('.game-online');
-        onlineEl.className = 'game-online ' + (isUp ? 'trend-up' : 'trend-down');
-        onlineEl.textContent = game.online.toLocaleString('ru-RU') + ' ' + (isUp ? '▲' : '▼');
-        card.querySelector('.game-price').textContent = 'Цена акции: ' + marketPrice.toLocaleString('ru-RU') + ' 💵';
-        card.querySelector('.portfolio-info b').textContent = shares + ' шт.';
+        const priceEl = card.querySelector('.game-price');
+        const sharesEl = card.querySelector('.portfolio-info b');
+        const iconText = game.icon || '🎮';
+        const onlineText = game.online.toLocaleString('ru-RU') + ' ' + (isUp ? '▲' : '▼');
+        const priceText = 'Цена акции: ' + marketPrice.toLocaleString('ru-RU') + ' 💵';
+        const sharesText = shares + ' шт.';
+        if (iconEl.textContent !== iconText) iconEl.textContent = iconText;
+        if (nameEl.textContent !== game.name) nameEl.textContent = game.name;
+        const onlineClass = 'game-online ' + (isUp ? 'trend-up' : 'trend-down');
+        if (onlineEl.className !== onlineClass) onlineEl.className = onlineClass;
+        if (onlineEl.textContent !== onlineText) onlineEl.textContent = onlineText;
+        if (priceEl.textContent !== priceText) priceEl.textContent = priceText;
+        if (sharesEl.textContent !== sharesText) sharesEl.textContent = sharesText;
 
         let upgradeButton = card.querySelector('.btn-upgrade');
         if (game.isCustom) {
