@@ -348,6 +348,8 @@ body { position:relative !important; isolation:isolate !important; background-co
 }
 </style>
 <style id="sc-device-parallax-css">html{background:#070914!important}body{isolation:isolate!important;background-image:none!important;background-color:transparent!important}#sc-device-parallax{position:fixed;inset:-7%;z-index:-1;pointer-events:none;overflow:hidden;transform:translate3d(var(--sc-parallax-x,0px),var(--sc-parallax-y,0px),0) scale(1.08);will-change:transform;background-image:linear-gradient(180deg,rgba(4,7,18,.20),rgba(4,7,18,.43) 58%,rgba(4,7,18,.72)),url("./images/bg-neon-city.jpg");background-size:cover;background-position:center;background-repeat:no-repeat;transition:transform .16s ease-out}@media(prefers-reduced-motion:reduce){#sc-device-parallax{transition:none;will-change:auto}}</style>
+  <link rel="stylesheet" href="game-refresh.css">
+  <script defer src="game-refresh.js"></script>
 </head>
 <body><div id="sc-device-parallax" aria-hidden="true"></div>
 
@@ -869,16 +871,25 @@ async function cardAction(action,result) {
             if (!bot.alive) { setTimeout(nextTurn, 2500); return; }
         }
 
-        let cardToPlay = null;
-        if (bot.hp < 20 && Math.random() < 0.6) cardToPlay = CARDS_LIB.find(c => c.id === 'pizza');
-        if (!cardToPlay) {
-            const attackCards = CARDS_LIB.filter(c => c.dmg > 0 || c.stun);
-            cardToPlay = attackCards[Math.floor(Math.random() * attackCards.length)];
-        }
-
         const validTargets = players.filter(p => p.id !== bot.id && p.alive);
-        const target = validTargets[Math.floor(Math.random() * validTargets.length)];
-        if (!target) { setTimeout(nextTurn, 2500); return; }
+        if (!validTargets.length) { setTimeout(nextTurn, 2500); return; }
+        const target = validTargets.slice().sort((a,b) => (a.hp + a.shield * 0.65) - (b.hp + b.shield * 0.65))[0];
+        const candidates = CARDS_LIB.filter(card => card.dmg > 0 || card.stun || card.heal || card.shield);
+        const ranked = candidates.map(card => {
+            let value = (Number(card.dmg)||0) * 1.15;
+            value += card.stun ? 16 : 0;
+            value += card.poison ? 9 : 0;
+            value += card.heal ? Math.min(Number(card.heal), bot.maxHp - bot.hp) * 1.25 : 0;
+            value += card.shield ? Math.min(Number(card.shield), Math.max(0, 28 - bot.shield)) * 0.65 : 0;
+            value -= (Number(card.selfDmg)||0) * 1.4;
+            if (card.id === 'skull' && target.shield > 0) value += 8;
+            if ((Number(card.dmg)||0) >= target.hp + (card.id === 'skull' ? 0 : target.shield)) value += 28;
+            if (card.id === 'pizza' && bot.hp > 38) value -= 18;
+            return {card,value};
+        }).sort((a,b)=>b.value-a.value);
+        const topChoices = ranked.slice(0,Math.min(3,ranked.length));
+        const cardToPlay = topChoices[Math.floor(Math.random()*topChoices.length)]?.card;
+        if (!cardToPlay) { setTimeout(nextTurn, 1500); return; }
 
         log(`${bot.name} играет ${cardToPlay.name} против ${target.name}!`);
         showPlayedCard(cardToPlay);
