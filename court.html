@@ -203,6 +203,8 @@ body{background-color:#070914!important;background-image:linear-gradient(180deg,
 @media(prefers-reduced-motion:no-preference) and (min-width:701px){body{background-size:cover,cover,cover,cover!important}}
 </style>
 <style id="sc-device-parallax-css">html{background:#070914!important}body{isolation:isolate!important;background-image:none!important;background-color:transparent!important}#sc-device-parallax{position:fixed;inset:-7%;z-index:-1;pointer-events:none;overflow:hidden;transform:translate3d(var(--sc-parallax-x,0px),var(--sc-parallax-y,0px),0) scale(1.08);will-change:transform;background-image:linear-gradient(180deg,rgba(4,7,18,.20),rgba(4,7,18,.43) 58%,rgba(4,7,18,.72)),url("./images/bg-cyber-river.jpg");background-size:cover;background-position:center;background-repeat:no-repeat;transition:transform .16s ease-out}@media(prefers-reduced-motion:reduce){#sc-device-parallax{transition:none;will-change:auto}}</style>
+  <link rel="stylesheet" href="game-refresh.css">
+  <script defer src="game-refresh.js"></script>
 </head>
 <body><div id="sc-device-parallax" aria-hidden="true"></div>
 
@@ -370,8 +372,8 @@ async function saveGameToServer(verdict) {
         });
         const data=await res.json();
         if(!res.ok) throw new Error(data.error || 'Приговор отклонён');
-        coins=Number(data.state.coins)||0; updateCoinsUI();
-      } catch(error) { console.error('Суд:',error); alert(error.message); }
+        coins=Number(data.state.coins)||0; updateCoinsUI(); return data.state;
+      } catch(error) { console.error('Суд:',error); alert(error.message); return null; }
     }
     // --- ЛОГИКА ИГРЫ ---
     function updateCoinsUI() {
@@ -406,9 +408,12 @@ async function saveGameToServer(verdict) {
       }, 300);
     }
 
-    function giveVerdict(type) {
+    async function giveVerdict(type) {
       if (!canVerdict) return; 
       canVerdict = false;
+      const accepted = await saveGameToServer(type);
+      if (!accepted) { canVerdict = true; return; }
+      if (type === 'space') recordCourtSpace();
 
       strikeGavel(() => {
         if (type === 'space') {
@@ -424,11 +429,7 @@ async function saveGameToServer(verdict) {
 
       let reward = type === 'innocent' ? 10 : type === 'guilty' ? 20 : 35;
       // The server applies the reward after validating the verdict.
-      // Логика для ачивки "Строгий судья"
-if (type === 'space') {
-    recordCourtSpace();
-}
-      saveGameToServer(type);
+      // Награда уже подтверждена сервером.
       const coinEl = document.createElement('div');
       coinEl.className = 'floating-coin';
       coinEl.innerText = `+${reward} 🪙`;
