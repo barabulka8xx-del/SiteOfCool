@@ -963,6 +963,31 @@ async function saveGameToServer() { /* market state is persisted by server actio
           upgradeButton.remove();
         }
       });
+
+      const search = String(document.getElementById('game-search')?.value || '').trim().toLocaleLowerCase('ru');
+      const sort = document.getElementById('game-sort')?.value || 'popular';
+      const visibleGames = state.gamesData.filter(game => !search || String(game.name || '').toLocaleLowerCase('ru').includes(search) || String(game.id || '').toLowerCase().includes(search));
+      visibleGames.sort((a,b) => {
+        if (sort === 'price_desc') return getSharePrice(b.online) - getSharePrice(a.online);
+        if (sort === 'price_asc') return getSharePrice(a.online) - getSharePrice(b.online);
+        if (sort === 'online_desc') return Number(b.online) - Number(a.online);
+        if (sort === 'online_asc') return Number(a.online) - Number(b.online);
+        if (sort === 'name') return String(a.name).localeCompare(String(b.name));
+        return Number(b.baseOnline || b.online) - Number(a.baseOnline || a.online);
+      });
+      const count = document.getElementById('catalog-count');
+      if (count) count.textContent = visibleGames.length + ' из ' + state.gamesData.length + ' активов';
+      let empty = document.getElementById('catalog-empty');
+      if (!visibleGames.length) {
+        if (!empty) { empty = document.createElement('div'); empty.id = 'catalog-empty'; empty.className = 'catalog-empty'; empty.textContent = 'Ничего не найдено. Попробуй другое название.'; grid.appendChild(empty); }
+      } else if (empty) empty.remove();
+      let orderChanged = false;
+      visibleGames.forEach((game,index) => { if (grid.children[index] !== document.getElementById('card-' + game.id)) orderChanged = true; });
+      if (orderChanged) visibleGames.forEach(game => { const card = document.getElementById('card-' + game.id); if (card) grid.appendChild(card); });
+      state.gamesData.forEach(game => {
+        const card = document.getElementById('card-' + game.id);
+        if (card) card.hidden = !visibleGames.includes(game);
+      });
     }
 
     function showFloatIncome(prefix, amount, color, targetEl, isModal = false) {
@@ -984,6 +1009,8 @@ async function saveGameToServer() { /* market state is persisted by server actio
       }
     }
 
+    document.getElementById('game-search')?.addEventListener('input', updateUI);
+    document.getElementById('game-sort')?.addEventListener('change', updateUI);
     window.onload = loadGameFromServer;
   </script>
 
