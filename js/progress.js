@@ -21,6 +21,15 @@ async function loadStats(){const d=await request('/progress/stats');$('pg-game-s
 async function claimSeason(id,btn){btn.disabled=true;try{const d=await request('/progress/season/claim',{method:'POST',body:JSON.stringify({rewardId:id})});toast('Получено '+d.coins+' 🪙');await loadOverview();await loadShop();}catch(e){toast(e.message);btn.disabled=false;}}
 $('pg-daily-claim').addEventListener('click',async()=>{const b=$('pg-daily-claim');b.disabled=true;try{const d=await request('/user/claim_daily',{method:'POST'});toast('Ежедневный бонус: +'+(d.newBalance!==undefined?10:10)+' 🪙');await loadOverview();await loadShop();}catch(e){toast(e.message);b.disabled=false;}});
 $('pg-more-rating').addEventListener('click',()=>loadLeaderboard(false));
-async function init(){try{await loadOverview();await Promise.all([loadShop(),loadLeaderboard(),loadActivity(),loadStats()]);}catch(e){toast(e.message);if(/401|авторизац/i.test(e.message))location.replace('index.html');}}
+async function init(){
+ const jobs=[loadOverview,loadShop,loadLeaderboard,loadActivity,loadStats];
+ const results=await Promise.allSettled(jobs.map(load=>load()));
+ const failed=results.filter(result=>result.status==='rejected');
+ if(failed.length){
+  const authError=failed.find(result=>/401|авторизац/i.test(result.reason?.message||''));
+  if(authError){location.replace('index.html');return;}
+  toast(failed.length===jobs.length?'Не удалось загрузить данные':'Часть разделов не загрузилась');
+ }
+}
 init();
 })();
