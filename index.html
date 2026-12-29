@@ -10,6 +10,7 @@
 
   <link rel="stylesheet" href="./css/pages/index.css" />
   <link rel="stylesheet" href="./css/dialogs.css" />
+  <script src="./js/api-config.js"></script>
   <script src="./js/dialogs.js"></script>
 </head>
 <body><div id="sc-device-parallax" aria-hidden="true"></div>
@@ -41,7 +42,7 @@
     
     <div class="wallet-area" style="position: relative;">
       <div class="wallet">
-        <img src="memcoin.png" alt="coin" onerror="this.style.display='none'">
+        <img src="memcoin.png" alt="coin" onerror="this.style.display='none'" decoding="async" loading="eager">
         <span id="global-coins-display">0</span>
       </div>
       
@@ -212,19 +213,19 @@
     </div>
     <div class="shop-item">
       <div class="shop-info"><span class="shop-title">🎲 Имя</span><span class="shop-desc">Случайный титул</span></div>
-      <button class="btn-buy" onclick="rollTitle('name', event)">35 <img src="memcoin.png" onerror="this.style.display='none'"></button>
+      <button class="btn-buy" onclick="rollTitle('name', event)">35 <img src="memcoin.png" onerror="this.style.display='none'" decoding="async" loading="lazy"></button>
     </div>
     <button class="chances-btn" onclick="toggleChances('name', event)">Показать шансы ▼</button>
     <div class="chances-list" id="chances-name"></div>
     <div class="shop-item">
       <div class="shop-info"><span class="shop-title">🎨 Цвет</span><span class="shop-desc">Краска для титула</span></div>
-      <button class="btn-buy" onclick="rollTitle('color', event)">35 <img src="memcoin.png" onerror="this.style.display='none'"></button>
+      <button class="btn-buy" onclick="rollTitle('color', event)">35 <img src="memcoin.png" onerror="this.style.display='none'" decoding="async" loading="lazy"></button>
     </div>
     <button class="chances-btn" onclick="toggleChances('color', event)">Показать шансы ▼</button>
     <div class="chances-list" id="chances-color"></div>
     <div class="shop-item">
       <div class="shop-info"><span class="shop-title">✨ Стиль</span><span class="shop-desc">Шрифт титула</span></div>
-      <button class="btn-buy" onclick="rollTitle('style', event)">35 <img src="memcoin.png" onerror="this.style.display='none'"></button>
+      <button class="btn-buy" onclick="rollTitle('style', event)">35 <img src="memcoin.png" onerror="this.style.display='none'" decoding="async" loading="lazy"></button>
     </div>
     <button class="chances-btn" onclick="toggleChances('style', event)">Показать шансы ▼</button>
     <div class="chances-list" id="chances-style"></div>
@@ -385,11 +386,8 @@
 
 <script>
     // --- 1. НАСТРОЙКИ СЕРВЕРА ---
-    const WORKER_URL = 'https://solitary-math-e969.potapivan1999.workers.dev';
-    const WAIFLY_SERVER = 'http://node.waifly.com:27490/api'; 
-    const API_URL = `${WORKER_URL}/?url=${WAIFLY_SERVER}`;
-
-    function decodeAuthToken(rawToken) {
+    const API_URL = window.SOC_API_URL;
+function decodeAuthToken(rawToken) {
         const encoded = rawToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
         return JSON.parse(atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, '=')));
     }
@@ -877,7 +875,7 @@
                 <div class="ach-icon">${ach.icon}</div>
                 <div class="ach-name">${ach.name}</div>
                 <div style="font-size:9px; color:#888; margin-top:3px;">${ach.desc}</div>
-                <div style="font-size:10px; color:#ffd700; font-weight:bold; margin-top:2px; display:flex; align-items:center; gap:2px;">+${ach.reward} <img src="memcoin.png" style="width:10px; height:10px;" onerror="this.style.display='none'"></div>
+                <div style="font-size:10px; color:#ffd700; font-weight:bold; margin-top:2px; display:flex; align-items:center; gap:2px;">+${ach.reward} <img src="memcoin.png" style="width:10px; height:10px;" onerror="this.style.display='none'" decoding="async" loading="lazy"></div>
             `;
             grid.appendChild(el);
         });
@@ -953,7 +951,7 @@
             const isUnlocked = userUnlockedAvatars.includes(emoji);
             const el = document.createElement('div');
             el.className = `avatar-option ${selectedAvatar === emoji ? 'selected' : ''} ${!isUnlocked ? 'locked' : ''}`;
-            el.innerHTML = `${emoji}<div class="avatar-price">20 <img src="memcoin.png" style="width:8px;height:8px;"></div>`;
+            el.innerHTML = `${emoji}<div class="avatar-price">20 <img src="memcoin.png" style="width:8px;height:8px;" decoding="async" loading="lazy"></div>`;
             el.onclick = () => selectAvatar(el, emoji, isUnlocked);
             grid.appendChild(el);
         });
@@ -1097,7 +1095,7 @@
                             </div>
                         </div>
                         <div style="font-weight: bold; color: #ffd700; display: flex; align-items: center; gap: 4px;">
-                            ${player.global_coins} <img src="memcoin.png" style="width: 14px; height: 14px;" onerror="this.style.display='none'">
+                            ${player.global_coins} <img src="memcoin.png" style="width: 14px; height: 14px;" onerror="this.style.display='none'" decoding="async" loading="lazy">
                         </div>
                     </div>
                 `;
