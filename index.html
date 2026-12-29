@@ -61,6 +61,7 @@
           <div onclick="openFriendsScreen(); toggleMainMenu()" class="dropdown-item">👥 Друзья</div>
           <div onclick="toggleChatWindow(); toggleMainMenu()" class="dropdown-item">💬 Чат</div>
           <div onclick="openLeaderboard(); toggleMainMenu()" class="dropdown-item">🏆 Топ Игроков</div>
+          <a href="progress.html" class="dropdown-item" style="color:#f5d27a;text-decoration:none;">⭐ Прогресс игрока</a>
           <a id="admin-menu-link" href="admin.html" class="dropdown-item" style="display:none; color:#4facfe; text-decoration:none;">🛡️ Админ-панель</a>
           <div onclick="logout()" class="dropdown-item" style="color: #ff0055;">🚪 Выйти</div>
       </div>
@@ -70,6 +71,13 @@
   <div class="site-title">Site Of Cool</div>
   <div class="alpha-badge">🚧 Альфа-тест 🚧</div>
   <a class="updates-link" href="updates.html">📋 Журнал обновлений</a>
+  <div class="sc-home-search-wrap">
+    <span aria-hidden="true">⌕</span>
+    <input id="sc-home-search" type="search" maxlength="60" placeholder="Найти игру..." autocomplete="off" aria-label="Поиск игр">
+    <button id="sc-home-search-clear" type="button" aria-label="Очистить поиск">×</button>
+  </div>
+  <div id="sc-home-search-empty" class="sc-home-search-empty" hidden>Ничего не найдено. Попробуй другое название.</div>
+
 
 
   <div class="container">
