@@ -24,3 +24,13 @@
 .sc-effects-off #main-app .game-card,.sc-effects-off #main-app .banner{box-shadow:none}
 @media(max-width:380px){.sc-mega-tool{font-size:11px;padding:8px 6px}.sc-mega-tools{padding:9px}}
 @media(prefers-reduced-motion:reduce){#main-app .game-card,#main-app .banner{will-change:auto}}
+
+/* Shared polish for every game screen */
+.sc-game-nav{border-color:rgba(85,220,255,.24);box-shadow:0 8px 28px rgba(0,0,0,.24),0 0 18px rgba(85,220,255,.07)}
+.sc-game-nav a{box-shadow:inset 0 0 12px rgba(85,220,255,.04)}
+.sc-game-nav a:active{box-shadow:0 0 18px rgba(85,220,255,.2)}
+button:not(:disabled){transition:transform .16s ease,filter .16s ease,box-shadow .16s ease,border-color .16s ease}
+button:not(:disabled):active{filter:brightness(1.15)}
+.op-hero{box-shadow:0 14px 38px rgba(0,0,0,.25),0 0 24px rgba(99,221,255,.08)}
+.op-choice{box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.op-choice:focus-visible{outline:2px solid var(--sc-mega-cyan);outline-offset:3px}
