@@ -30,4 +30,5 @@ jobs:
             console.log('OK ' + file + ' (' + scripts.length + ' inline scripts)');
           }
           for (const file of ['js/dialogs.js', 'js/api-config.js']) { new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file }); console.log('OK ' + file); }
+          for (const file of ['js/home-search.js', 'js/progress.js']) { new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file }); console.log('OK ' + file); }
           NODE
