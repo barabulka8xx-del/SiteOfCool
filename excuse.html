@@ -234,7 +234,14 @@ const GAME_ID = 'excuses';
     function showError(text) {
         document.getElementById('loader').style.display = 'none';
         document.getElementById('error-msg').style.display = 'block';
-        if (text) document.getElementById('error-msg').innerHTML += `<br><span style="font-size:12px; color:#666;">${text}</span>`;
+        if (text) {
+            const detail = document.createElement('span');
+            detail.style.fontSize = '12px';
+            detail.style.color = '#aaa';
+            detail.textContent = text;
+            const errorBox = document.getElementById('error-msg');
+            errorBox.append(document.createElement('br'), detail);
+        }
         document.getElementById('btn-back').style.display = 'inline-block';
     }
 
