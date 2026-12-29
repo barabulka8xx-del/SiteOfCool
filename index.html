@@ -574,7 +574,15 @@ function decodeAuthToken(rawToken) {
                 
                 const nameEl = document.getElementById('user-name-display');
                 nameEl.innerHTML = ''; 
-                nameEl.innerText = data.displayName || data.username; 
+                nameEl.innerText = data.displayName || data.username;
+                if (data.isVerified) {
+                    const verifiedMark = document.createElement('span');
+                    verifiedMark.className = 'soc-verified-mark';
+                    verifiedMark.textContent = ' ✓';
+                    verifiedMark.title = 'Официальный аккаунт SiteOfCool';
+                    verifiedMark.style.cssText = 'color:#55d9ff;font-weight:900;font-size:15px;margin-left:3px;text-shadow:0 0 8px rgba(85,217,255,.45)';
+                    nameEl.appendChild(verifiedMark);
+                } 
                 
                 if (data.title) {
                     const titleSpan = document.createElement('span');
