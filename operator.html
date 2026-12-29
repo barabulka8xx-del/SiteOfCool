@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090d18">
+<title>Ночной оператор | SiteOfCool</title>
+<link rel="stylesheet" href="game-refresh.css">
+<script defer src="game-refresh.js"></script>
+<style>
+:root{--night:#090d18;--panel:#141c2c;--line:rgba(123,156,207,.2);--cyan:#63ddff;--violet:#a98aff;--gold:#ffd36d;--red:#ff7188}
+body{min-height:100vh;margin:0;padding:0 0 28px;background:radial-gradient(ellipse at 50% -10%,#24345d 0%,#10182b 38%,#080c15 80%);color:#edf3ff}
+.op-wrap{width:min(100% - 24px,760px);margin:0 auto 30px}
+.op-hero{padding:20px 18px;border:1px solid rgba(99,221,255,.24);border-radius:20px;background:linear-gradient(135deg,rgba(28,43,72,.96),rgba(17,23,40,.96));box-shadow:0 14px 38px rgba(0,0,0,.25)}
+.op-kicker{color:var(--cyan);font-size:10px;font-weight:900;letter-spacing:.18em}
+.op-title{font-size:clamp(25px,7vw,38px);font-weight:950;margin:7px 0 5px}
+.op-sub{color:#aab8d0;font-size:13px;line-height:1.5}
+.op-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.op-stat{padding:10px 7px;border:1px solid var(--line);border-radius:13px;background:rgba(18,27,44,.88);text-align:center}
+.op-stat span{display:block;color:#9aa9c2;font-size:10px}
+.op-stat b{display:block;font-size:19px;margin-top:3px}
+.op-stat small{font-size:9px;color:#8d9bb3}
+.op-progress{height:7px;border-radius:9px;background:#202b40;overflow:hidden;margin:12px 0}
+.op-progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .25s}
+.op-card{padding:17px;border:1px solid var(--line);border-radius:18px;background:rgba(17,25,41,.94);box-shadow:0 14px 36px rgba(0,0,0,.22)}
+.op-event-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--cyan);font-size:11px;font-weight:850;letter-spacing:.1em}
+.op-event-icon{font-size:42px;margin:15px 0 5px;filter:drop-shadow(0 0 12px rgba(99,221,255,.18))}
+.op-event-title{font-size:21px;font-weight:900;margin:0 0 8px}
+.op-event-desc{font-size:14px;line-height:1.55;color:#b7c4d8;margin:0 0 16px}
+.op-options{display:grid;gap:9px}
+.op-choice{width:100%;text-align:left;padding:13px 14px;border:1px solid rgba(99,221,255,.2);border-radius:13px;background:linear-gradient(120deg,rgba(38,58,87,.7),rgba(22,31,50,.92));color:#f4f7ff;font-size:13px;font-weight:750}
+.op-choice:active{border-color:var(--cyan);box-shadow:0 0 16px rgba(99,221,255,.12)}
+.op-choice small{display:block;color:#9aabc5;font-weight:500;margin-top:4px}
+.op-log{margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:15px;background:rgba(10,16,28,.85)}
+.op-log h3{margin:0 0 8px;font-size:13px;color:var(--gold)}
+.op-log-item{padding:7px 0;border-top:1px solid rgba(255,255,255,.06);font-size:11px;color:#aab8cd;line-height:1.4}
+.op-log-item:first-of-type{border-top:0}
+.op-footer{display:flex;gap:8px;margin-top:12px}
+.op-secondary{flex:1;padding:11px;border:1px solid var(--line);border-radius:12px;background:#121b2c;color:#c9d6e9;font-weight:700;font-size:12px}
+.op-result{text-align:center;padding:20px 10px}
+.op-result strong{display:block;font-size:28px;margin:8px 0;color:var(--gold)}
+.op-result p{color:#b5c2d7;font-size:13px;line-height:1.5}
+@media(max-width:430px){.op-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.op-hero{padding:16px}.op-card{padding:14px}}
+@media(prefers-reduced-motion:reduce){.op-progress>i{transition:none}}
+</style>
+</head>
+<body>
+<main class="op-wrap">
+<section class="op-hero">
+<div class="op-kicker">SITE OF COOL · НОВАЯ ИГРА</div>
+<h1 class="op-title">🌃 Ночной оператор</h1>
+<p class="op-sub">Ты руководишь городской диспетчерской. Принимай решения, распределяй ресурсы и доведи город до конца недели без полного хаоса. Никаких тяжёлых локаций — только события, решения и последствия.</p>
+</section>
+<div class="op-stats" aria-live="polite">
+<div class="op-stat"><span>💳 Бюджет</span><b id="budget">60</b><small>единиц</small></div>
+<div class="op-stat"><span>🤝 Доверие</span><b id="trust">55</b><small>из 100</small></div>
+<div class="op-stat"><span>🏙 Порядок</span><b id="order">60</b><small>из 100</small></div>
+<div class="op-stat"><span>🧑‍🚒 Команда</span><b id="team">50</b><small>из 100</small></div>
+</div>
+<div class="op-event-top"><span id="day-label">СМЕНА 1 / 7</span><span id="event-count">СОБЫТИЕ 1 / 3</span></div>
+<div class="op-progress"><i id="progress"></i></div>
+<section class="op-card" id="event-card">
+<div class="op-event-icon" id="event-icon">📡</div>
+<h2 class="op-event-title" id="event-title">Диспетчерская открыта</h2>
+<p class="op-event-desc" id="event-desc">Город просыпается. На линии уже ждут первые сообщения.</p>
+<div class="op-options" id="options"></div>
+</section>
+<section class="op-log"><h3>📟 Журнал смены</h3><div id="log"><div class="op-log-item">Система запущена. Первая смена начинается.</div></div></section>
+<div class="op-footer"><button class="op-secondary" id="save-btn">💾 Сохранить</button><button class="op-secondary" id="reset-btn">↻ Новая неделя</button></div>
+</main>
+<script>
+(()=>{'use strict';
+const KEY='soc_night_operator_v1';
+const $=id=>document.getElementById(id);
+const events=[
+{icon:'🚦',title:'Светофор не работает',desc:'На центральном перекрёстке образовалась пробка. Жители ждут решения.',choices:[['Отправить ремонтную бригаду','Потратить 12 бюджета · порядок +15, доверие +7', {budget:-12,order:15,trust:7,team:-3}],['Включить временную схему движения','Потратить 5 бюджета · порядок +8, команда +2',{budget:-5,order:8,team:2}],['Попросить жителей подождать','Бесплатно · доверие -8, порядок -5',{trust:-8,order:-5}]]},
+{icon:'💧',title:'Утечка воды во дворе',desc:'Жители сообщают о большой луже возле жилого дома. Нужна городская служба.',choices:[['Вызвать аварийную службу','Потратить 10 бюджета · порядок +12, доверие +6',{budget:-10,order:12,trust:6}],['Оградить участок и назначить ремонт','Потратить 6 бюджета · порядок +7, команда +2',{budget:-6,order:7,team:2}],['Отложить до утра','Бесплатно · доверие -7, порядок -8',{trust:-7,order:-8}]]},
+{icon:'🐕',title:'Потерявшийся пёс',desc:'На горячую линию позвонил ребёнок: возле парка бегает потерявшаяся собака.',choices:[['Отправить городскую службу помощи','Потратить 4 бюджета · доверие +12',{budget:-4,trust:12,team:3}],['Разместить объявление в городском канале','Бесплатно · доверие +6',{trust:6}],['Передать обращение на завтра','Бесплатно · доверие -5',{trust:-5}]]},
+{icon:'🎪',title:'Городской фестиваль',desc:'Организаторы просят помощь с уборкой и безопасным проведением праздника.',choices:[['Выделить дополнительную команду','Потратить 9 бюджета · доверие +10, порядок +6, команда -4',{budget:-9,trust:10,order:6,team:-4}],['Помочь только с уборкой','Потратить 4 бюджета · порядок +7, доверие +4',{budget:-4,order:7,trust:4}],['Отказать организаторам','Бесплатно · доверие -8',{trust:-8}]]},
+{icon:'🔌',title:'Отключение электричества',desc:'Несколько кварталов остались без света. Энергетики уже готовы принять заявку.',choices:[['Согласовать приоритетный ремонт','Потратить 13 бюджета · порядок +16, доверие +7',{budget:-13,order:16,trust:7}],['Организовать информирование жителей','Потратить 3 бюджета · доверие +5',{budget:-3,trust:5}],['Не вмешиваться','Бесплатно · порядок -10, доверие -6',{order:-10,trust:-6}]]},
+{icon:'🚌',title:'Задержка автобусов',desc:'Из-за дорожных работ общественный транспорт выбился из расписания.',choices:[['Перестроить маршруты','Потратить 7 бюджета · порядок +10, доверие +5',{budget:-7,order:10,trust:5}],['Отправить уведомления пассажирам','Потратить 2 бюджета · доверие +5',{budget:-2,trust:5}],['Оставить всё как есть','Бесплатно · доверие -6, порядок -4',{trust:-6,order:-4}]]},
+{icon:'🌳',title:'Упавшее дерево',desc:'После сильного ветра дерево перекрыло пешеходную дорожку.',choices:[['Направить коммунальную бригаду','Потратить 8 бюджета · порядок +11',{budget:-8,order:11,team:-2}],['Оградить место до утра','Потратить 2 бюджета · порядок +4, доверие +2',{budget:-2,order:4,trust:2}],['Не реагировать','Бесплатно · порядок -8',{order:-8}]]},
+{icon:'📦',title:'Потерянная посылка',desc:'Жители жалуются на сбой в работе пункта выдачи. Нужна координация.',choices:[['Связаться с владельцем пункта','Бесплатно · доверие +7, порядок +3',{trust:7,order:3}],['Выделить временное окно выдачи','Потратить 5 бюджета · порядок +8',{budget:-5,order:8}],['Закрыть обращение без ответа','Бесплатно · доверие -7',{trust:-7}]]},
+{icon:'🏫',title:'Школе нужна помощь',desc:'В школе сломалось оборудование для отопления. Администрация просит ускорить заявку.',choices:[['Срочно выделить средства','Потратить 11 бюджета · доверие +12, порядок +5',{budget:-11,trust:12,order:5}],['Назначить плановый ремонт','Потратить 5 бюджета · доверие +5, порядок +3',{budget:-5,trust:5,order:3}],['Перенести заявку','Бесплатно · доверие -10',{trust:-10}]]},
+{icon:'🧹',title:'Город просит уборку',desc:'После выходных в нескольких общественных местах накопился мусор.',choices:[['Большая уборка','Потратить 8 бюджета · порядок +13, команда -3',{budget:-8,order:13,team:-3}],['Точечная уборка','Потратить 4 бюджета · порядок +7',{budget:-4,order:7}],['Перенести на следующую неделю','Бесплатно · порядок -6',{order:-6}]]}
+];
+let state;
+const initial=()=>({day:1,event:0,budget:60,trust:55,order:60,team:50,done:0,log:['Система запущена. Первая смена начинается.'],used:[]});
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));return v&&typeof v==='object'?{...initial(),...v}:initial()}catch(_){return initial()}}
+state=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}}
+function clamp(){['trust','order','team'].forEach(k=>state[k]=Math.max(0,Math.min(100,state[k])));state.budget=Math.max(0,Math.min(100,state.budget))}
+function render(){
+$('budget').textContent=state.budget;$('trust').textContent=state.trust;$('order').textContent=state.order;$('team').textContent=state.team;
+$('day-label').textContent='СМЕНА '+Math.min(state.day,7)+' / 7';$('event-count').textContent='СОБЫТИЕ '+(state.event+1)+' / 3';
+$('progress').style.width=(state.done/21*100)+'%';
+$('log').innerHTML=state.log.slice(-5).reverse().map(x=>'<div class="op-log-item">'+x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</div>').join('');
+if(state.day>7||state.trust<=0||state.order<=0||state.team<=0){finish();return}
+let available=events.map((_,i)=>i).filter(i=>!state.used.includes(i));if(!available.length){state.used=[];available=events.map((_,i)=>i)}
+const idx=available[Math.floor(Math.random()*available.length)];state.current=idx;
+const e=events[idx];$('event-icon').textContent=e.icon;$('event-title').textContent=e.title;$('event-desc').textContent=e.desc;
+$('options').innerHTML='';
+e.choices.forEach((choice,i)=>{const b=document.createElement('button');b.className='op-choice';b.innerHTML=choice[0]+'<small>'+choice[1]+'</small>';b.addEventListener('click',()=>choose(i));$('options').append(b)});
+}
+function choose(i){
+const e=events[state.current];if(!e)return;
+const choice=e.choices[i];Object.entries(choice[2]).forEach(([k,v])=>state[k]+=v);clamp();state.used.push(state.current);state.done++;state.event++;
+state.log.push(e.icon+' '+e.title+' — '+choice[0]+'.');
+if(state.event>=3){state.event=0;state.day++;state.budget=Math.min(100,state.budget+8);state.team=Math.min(100,state.team+4);state.log.push('Смена завершена: бюджет +8, команда +4.')}
+save();render();
+}
+function finish(){
+const score=Math.round((state.trust+state.order+state.team+state.budget)/4);
+const win=state.day>7&&state.trust>0&&state.order>0&&state.team>0;
+$('event-card').innerHTML='<div class="op-result"><div style="font-size:48px">'+(win?'🏆':'📉')+'</div><h2>'+(win?'Неделя завершена!':'Диспетчерская не справилась')+'</h2><strong>'+score+' / 100</strong><p>'+(win?'Ты удержал город в рабочем состоянии. Хорошая неделя!':'Один из показателей опустился до нуля. Попробуй другую стратегию.')+'</p><button class="op-choice" id="again">Начать новую неделю</button></div>';
+$('again').onclick=reset;save();
+}
+function reset(){state=initial();save();$('event-card').innerHTML='<div class="op-event-icon" id="event-icon">📡</div><h2 class="op-event-title" id="event-title">Диспетчерская открыта</h2><p class="op-event-desc" id="event-desc">Город просыпается. На линии уже ждут первые сообщения.</p><div class="op-options" id="options"></div>';render()}
+$('save-btn').onclick=()=>{save();if(window.SCGameUI)SCGameUI.toast('Прогресс сохранён на этом устройстве')};
+$('reset-btn').onclick=()=>{if(confirm('Начать новую неделю? Текущий прогресс будет сброшен.'))reset()};
+render();
+})();
+</script>
+</body>
+</html>
