@@ -26,9 +26,9 @@ function addAtmosphere(){
  function resize(){const d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=w*d;canvas.height=h*d;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:Math.min(110,Math.floor(w/5))},()=>({x:Math.random()*w,y:Math.random()*h,r:1+Math.random()*2.6,v:.45+Math.random()*1.25,drift:(Math.random()-.5)*.6,a:.25+Math.random()*.65}))}
  function draw(){ctx.clearRect(0,0,w,h);for(const p of flakes){p.y+=p.v;p.x+=p.drift+Math.sin(p.y*.012)*.25;if(p.y>h+5){p.y=-5;p.x=Math.random()*w}if(p.x>w+5)p.x=-5;if(p.x< -5)p.x=w+5;ctx.beginPath();ctx.fillStyle='rgba(238,249,255,'+p.a+')';ctx.shadowColor='rgba(175,225,255,.65)';ctx.shadowBlur=5;ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}ctx.shadowBlur=0;raf=requestAnimationFrame(draw)}
  if(motion){resize();draw();addEventListener('resize',resize,{passive:true})}
- const icons=[...document.querySelectorAll('.icon-box,.banner-icon-box')];
+ const icons=[...document.querySelectorAll('.game-card,.banner,.icon-box,.banner-icon-box')];
  icons.forEach((box,i)=>{box.classList.add('sc-snow-surface');box.style.setProperty('--snow-delay',(i*.6)+'s')});
- let depth=0;const snowTimer=setInterval(()=>{if(!document.body.contains(layer)){clearInterval(snowTimer);return}depth=Math.min(4,depth+1);icons.forEach((box,i)=>{box.style.setProperty('--snow-height',(Math.min(4,Math.max(0,depth-Math.floor(i/4)))*3)+'px')})},3500);
+ let depth=0;const snowTimer=setInterval(()=>{if(!document.body.contains(layer)){clearInterval(snowTimer);return}depth=Math.min(4,depth+1);icons.forEach((box,i)=>{box.style.setProperty('--snow-height',(Math.min(5,Math.max(0,depth-Math.floor(i/4)))*4)+'px')})},3500);
  return {layer,icons};
 }
 function makeFirework(x,y){if(!motion)return;const c=document.querySelector('.sc-winter-particle-canvas'),ctx=c&&c.getContext('2d');if(!ctx)return;const d=Math.min(devicePixelRatio||1,1.5),particles=Array.from({length:64},(_,i)=>({x,y,vx:Math.cos(i*Math.PI*2/64)*(1.3+Math.random()*3.3),vy:Math.sin(i*Math.PI*2/64)*(1.3+Math.random()*3.3),life:1,r:1+Math.random()*2,h:Math.floor(Math.random()*55+30)}));let frame=0;function tick(){frame++;particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.985;p.vy*=.985;p.life-=.018;if(p.life>0){ctx.beginPath();ctx.fillStyle='hsla('+p.h+',100%,70%,'+p.life+')';ctx.shadowColor='hsla('+p.h+',100%,70%,.9)';ctx.shadowBlur=12;ctx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);ctx.fill()}});if(frame<65)requestAnimationFrame(tick)}tick()}
@@ -46,11 +46,41 @@ if(home){const fx=addAtmosphere();scheduleFireworks();
  banner.querySelector('button').addEventListener('click',()=>roadmap.classList.add('open'));roadmap.querySelector('[data-close]').addEventListener('click',closeRoad);roadmap.addEventListener('click',e=>{if(e.target===roadmap)closeRoad()});detail.querySelector('.sc-winter-detail-close').addEventListener('click',closeDetail);detail.addEventListener('click',e=>{if(e.target===detail)closeDetail()});
  detail.querySelector('.sc-winter-detail-start').addEventListener('click',()=>{if(chosen)location.href=chosen.url+'?winter=1'});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();closeRoad()}});
- // Snowball: three snow layers collect naturally on game icons; throw a rendered CSS snowball with a particle trail.
- let snowCharge=0,throwing=false;const snowHud=document.createElement('button');snowHud.type='button';snowHud.className='sc-snowball-hud';snowHud.innerHTML='<span class="sc-snowball-preview"></span><span>Снежок <b>0%</b></span>';document.body.append(snowHud);
- const chargeTimer=setInterval(()=>{if(document.visibilityState!=='visible')return;snowCharge=Math.min(100,snowCharge+4);snowHud.querySelector('b').textContent=snowCharge+'%';snowHud.style.setProperty('--charge',snowCharge+'%');if(snowCharge>=100)snowHud.classList.add('ready')},1800);
- snowHud.addEventListener('click',()=>{if(snowCharge<100)return;throwing=true;document.body.classList.add('sc-aim-mode');snowHud.querySelector('span:last-child').innerHTML='Нажми на экран, чтобы бросить';});
- document.addEventListener('click',e=>{if(!throwing||e.target===snowHud||e.target.closest('.sc-winter-modal,.sc-winter-detail-modal'))return;throwing=false;document.body.classList.remove('sc-aim-mode');const ball=document.createElement('div');ball.className='sc-real-snowball';ball.style.left=(innerWidth*.5-19)+'px';ball.style.top=(innerHeight-105)+'px';document.body.append(ball);const dx=e.clientX-(innerWidth*.5),dy=e.clientY-(innerHeight-105);ball.animate([{transform:'translate(0,0) scale(.45)',opacity:1},{transform:'translate('+dx*.48+'px,'+dy*.48+'px) scale(1.15)',opacity:1,offset:.55},{transform:'translate('+dx+'px,'+dy+'px) scale(.15)',opacity:0}],{duration:650,easing:'cubic-bezier(.2,.65,.25,1)'});for(let i=0;i<18;i++){const p=document.createElement('i');p.className='sc-snow-particle';p.style.left=(innerWidth*.5)+'px';p.style.top=(innerHeight-105)+'px';p.style.setProperty('--tx',(dx*.6+(Math.random()-.5)*95)+'px');p.style.setProperty('--ty',(dy*.6+(Math.random()-.5)*95)+'px');document.body.append(p);setTimeout(()=>p.remove(),700)}setTimeout(()=>ball.remove(),700);snowCharge=0;snowHud.querySelector('b').textContent='0%';snowHud.classList.remove('ready');snowHud.querySelector('span:last-child').innerHTML='Снежок <b>0%</b>';if(motion)makeFirework(e.clientX,e.clientY)},true);
+ // Snow gathering: rub the snow caps on cards to build a real draggable snowball.
+ const snowball=document.createElement('div');snowball.className='sc-hand-snowball';snowball.setAttribute('aria-hidden','true');document.body.append(snowball);
+ let gathering=false,dragging=false,charge=0,lastX=0,lastY=0,originX=0,originY=0,ballX=0,ballY=0,trail=[];
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ function positionBall(x,y){ballX=x;ballY=y;snowball.style.left=x+'px';snowball.style.top=y+'px';snowball.style.setProperty('--ball-size',(24+charge*.42)+'px');snowball.classList.toggle('formed',charge>=100)}
+ function collectAt(x,y){const hit=document.elementFromPoint(x,y);const card=hit&&hit.closest('.sc-snow-surface');if(!card)return false;const r=card.getBoundingClientRect();if(y>r.top+54)return false;return true}
+ function pointerDown(e){
+   if(charge>=100&&Math.hypot(e.clientX-ballX,e.clientY-ballY)<58){dragging=true;originX=e.clientX;originY=e.clientY;lastX=e.clientX;lastY=e.clientY;snowball.classList.add('held');e.preventDefault();return}
+   if(!collectAt(e.clientX,e.clientY))return;
+   gathering=true;lastX=e.clientX;lastY=e.clientY;positionBall(e.clientX,e.clientY);snowball.classList.add('visible','gathering');e.preventDefault();
+ }
+ function pointerMove(e){
+   if(gathering){
+     const dx=e.clientX-lastX,dy=e.clientY-lastY,dist=Math.hypot(dx,dy);
+     if(collectAt(e.clientX,e.clientY)){charge=clamp(charge+dist*.9,0,100);positionBall(e.clientX,e.clientY);for(let i=0;i<Math.min(3,Math.ceil(dist/8));i++){const p=document.createElement('i');p.className='sc-snow-gather-particle';p.style.left=(e.clientX+(Math.random()-.5)*24)+'px';p.style.top=(e.clientY+(Math.random()-.5)*16)+'px';document.body.append(p);setTimeout(()=>p.remove(),450)}}
+     lastX=e.clientX;lastY=e.clientY;e.preventDefault();return;
+   }
+   if(dragging){positionBall(e.clientX,e.clientY);lastX=e.clientX;lastY=e.clientY;e.preventDefault()}
+ }
+ function pointerUp(e){
+   if(gathering){gathering=false;snowball.classList.remove('gathering');if(charge<100){snowball.classList.remove('visible');charge=0}else snowball.classList.add('formed');return}
+   if(!dragging)return;dragging=false;snowball.classList.remove('held');
+   const dx=e.clientX-originX,dy=e.clientY-originY;
+   if(Math.hypot(dx,dy)>18){
+     const ball=document.createElement('div');ball.className='sc-thrown-snowball';ball.style.left=(ballX-((24+charge*.42)/2))+'px';ball.style.top=(ballY-((24+charge*.42)/2))+'px';ball.style.width=ball.style.height=(24+charge*.42)+'px';document.body.append(ball);
+     const endX=clamp(e.clientX,0,innerWidth),endY=clamp(e.clientY,0,innerHeight);
+     ball.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+(endX-ballX)+'px,'+(endY-ballY)+'px) scale(.35)',opacity:.15}],{duration:520,easing:'cubic-bezier(.18,.72,.25,1)'});
+     for(let i=0;i<22;i++){const p=document.createElement('i');p.className='sc-snow-particle';p.style.left=endX+'px';p.style.top=endY+'px';p.style.setProperty('--tx',((Math.random()-.5)*100)+'px');p.style.setProperty('--ty',((Math.random()-.5)*100)+'px');document.body.append(p);setTimeout(()=>p.remove(),700)}
+     setTimeout(()=>ball.remove(),550);charge=0;snowball.classList.remove('visible','formed');
+   }
+ }
+ document.addEventListener('pointerdown',pointerDown,{passive:false});
+ document.addEventListener('pointermove',pointerMove,{passive:false});
+ document.addEventListener('pointerup',pointerUp,{passive:false});
+ document.addEventListener('pointercancel',pointerUp,{passive:false});
  return;
 }
 addAtmosphere();scheduleFireworks();
