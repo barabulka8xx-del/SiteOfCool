@@ -34,7 +34,7 @@ body:has(#main-app):before{content:"";position:fixed;inset:0;z-index:0;backgroun
 .sc-winter-atmosphere{position:fixed;inset:0;z-index:8990;pointer-events:none;overflow:hidden}
 .sc-winter-particle-canvas{width:100%;height:100%;display:block}
 .sc-winter-snow{display:none!important}
-.sc-snow-surface:after{content:"";position:absolute;left:7%;right:7%;bottom:-3px;height:var(--snow-height,0px);border-radius:60% 60% 8px 8px;background:linear-gradient(180deg,#fff 0%,#dff5ff 65%,rgba(151,204,231,.65));box-shadow:0 -2px 7px rgba(224,248,255,.7),0 2px 5px rgba(0,0,0,.2);opacity:.95;pointer-events:none;transition:height 2s ease}
+.sc-snow-surface{position:relative;overflow:visible}.sc-snow-surface:after{content:"";position:absolute;z-index:5;left:4%;right:4%;top:-2px;height:var(--snow-height,0px);bottom:auto;border-radius:0 0 55% 55%/0 0 100% 100%;background:linear-gradient(180deg,#fff 0%,#f4fcff 48%,#c9e7f7 100%);box-shadow:0 3px 8px rgba(210,242,255,.65),inset 0 -2px 3px rgba(130,181,211,.28);opacity:.98;pointer-events:none;transition:height 2s ease}
 .sc-winter-home{background:linear-gradient(110deg,rgba(12,37,60,.94),rgba(21,46,76,.94));border:1px solid rgba(191,230,255,.5)}
 .sc-winter-home-icon{font-size:30px;color:#dff7ff;text-shadow:0 0 16px #a5eaff}
 .sc-winter-modal{z-index:10010;background:rgba(1,7,17,.82);backdrop-filter:blur(12px)}
@@ -71,9 +71,6 @@ body:has(#main-app):before{content:"";position:fixed;inset:0;z-index:0;backgroun
 .sc-winter-detail-stages small{grid-column:1/-1;color:#a9c4d7;font-size:10px}
 .sc-winter-detail-reward{margin:12px 0;color:#ffe1a0;font-size:12px;font-weight:900}
 .sc-winter-detail-start,.sc-winter-play-start{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(110deg,#bcecff,#65bce7);color:#09233a;font-weight:1000;font-size:14px}
-.sc-snowball-hud{position:fixed;z-index:9999;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:9px 17px;border-radius:999px;border:1px solid rgba(208,241,255,.6);background:rgba(9,31,50,.95);color:#effaff;font-size:12px;font-weight:800;box-shadow:0 8px 28px rgba(0,0,0,.45);white-space:nowrap}
-.sc-snowball-preview{width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,#d9f3ff 48%,#80b9d8);box-shadow:0 0 12px rgba(177,232,255,.3);transform:scale(calc(.5 + var(--charge,0%)/200))}
-.sc-snowball-hud.ready{border-color:#fff;background:linear-gradient(120deg,#e9f9ff,#9bdaf4);color:#102b40;box-shadow:0 0 25px rgba(168,231,255,.55)}
 .sc-aim-mode{cursor:crosshair!important}
 .sc-real-snowball{position:fixed;z-index:10030;width:38px;height:38px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 25%,#fff 0 12%,#f0fbff 28%,#c6e7f7 68%,#7daecb 100%);box-shadow:inset -5px -6px 10px rgba(53,104,137,.22),0 3px 14px rgba(190,236,255,.65)}
 .sc-snow-particle{position:fixed;z-index:10029;width:5px;height:5px;border-radius:50%;background:#eafaff;pointer-events:none;animation:sc-snow-burst .65s ease-out forwards}
@@ -88,3 +85,10 @@ body:has(#main-app):before{content:"";position:fixed;inset:0;z-index:0;backgroun
 .sc-winter-arena{height:245px}
 @media(max-width:390px){.sc-winter-road-grid{gap:7px}.sc-winter-quest-card{min-height:116px;padding:9px}.sc-winter-quest-info b{font-size:10px}.sc-winter-quest-info small{font-size:8px}.sc-winter-detail-photo{height:155px}}
 @media(prefers-reduced-motion:reduce){.sc-winter-particle-canvas{display:none}.sc-real-snowball,.sc-snow-particle{animation:none!important}}
+
+/* Direct touch interaction: rub card-top snow, then pick up and throw the formed ball. */
+.sc-hand-snowball{position:fixed;z-index:10040;display:none;left:50%;top:50%;width:var(--ball-size,24px);height:var(--ball-size,24px);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle at 29% 23%,#fff 0 13%,#f4fcff 30%,#d7effb 61%,#91bed9 100%);box-shadow:inset -5px -6px 9px rgba(48,100,135,.2),0 3px 16px rgba(193,235,255,.65);transition:width .08s,height .08s}
+.sc-hand-snowball.visible{display:block}.sc-hand-snowball.gathering{filter:drop-shadow(0 0 8px rgba(209,244,255,.8))}.sc-hand-snowball.formed{outline:2px solid rgba(233,250,255,.65);outline-offset:5px}.sc-hand-snowball.held{filter:drop-shadow(0 0 13px #bcecff)}
+.sc-thrown-snowball{position:fixed;z-index:10041;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 29% 23%,#fff 0 13%,#f4fcff 30%,#d7effb 61%,#91bed9 100%);box-shadow:inset -5px -6px 9px rgba(48,100,135,.2),0 3px 16px rgba(193,235,255,.65)}
+.sc-snow-gather-particle{position:fixed;z-index:10039;width:5px;height:5px;border-radius:50%;background:#effaff;pointer-events:none;animation:sc-gather .45s ease-out forwards}
+@keyframes sc-gather{to{transform:translateY(-18px) scale(.1);opacity:0}}
