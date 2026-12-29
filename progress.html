@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d13">
+<title>Прогресс игрока — SiteOfCool</title>
+<link rel="stylesheet" href="./css/dialogs.css">
+<link rel="stylesheet" href="./css/pages/progress.css">
+<script src="./js/api-config.js"></script>
+</head>
+<body>
+<main class="pg-shell">
+<header class="pg-header"><a href="index.html" class="pg-back">← Главная</a><div><div class="pg-kicker">SITE OF COOL / PLAYER HUB</div><h1>Твой прогресс</h1><p>Играй, развивайся, открывай оформление и забирай сезонные награды.</p></div><div class="pg-coins" id="pg-coins">🪙 —</div></header>
+<section class="pg-hero">
+ <div class="pg-hero-top"><div><span class="pg-kicker">ТЕКУЩИЙ УРОВЕНЬ</span><div class="pg-level" id="pg-level">Уровень 1</div><div class="pg-xp" id="pg-xp">0 XP</div></div><div class="pg-level-mark">✦</div></div>
+ <div class="pg-progress-track"><div id="pg-progress-fill"></div></div><div class="pg-progress-meta"><span id="pg-progress-current">0 XP</span><span id="pg-progress-next">0 / 100 XP до уровня 2</span></div>
+ <div class="pg-stats-row"><div><b id="pg-games">0</b><span>Игр освоено</span></div><div><b id="pg-ach-count">0</b><span>Достижений</span></div><div><b id="pg-season-points">0</b><span>Очков сезона</span></div></div>
+</section>
+<nav class="pg-tabs" aria-label="Разделы прогресса">
+<button class="active" data-tab="overview">Обзор</button><button data-tab="shop">Оформление</button><button data-tab="rating">Рейтинг</button><button data-tab="season">Сезон</button><button data-tab="social">Друзья</button><button data-tab="stats">Статистика</button>
+</nav>
+<section class="pg-panel active" id="pg-overview">
+ <div class="pg-section-title"><div><span class="pg-kicker">YOUR JOURNEY</span><h2>Достижения</h2></div><span class="pg-muted">Открываются за реальную игру</span></div><div class="pg-ach-grid" id="pg-achievements"><div class="pg-loading">Загружаем достижения…</div></div>
+ <div class="pg-section-title pg-space"><div><span class="pg-kicker">DAILY REWARD</span><h2>Ежедневный бонус</h2></div></div>
+ <div class="pg-daily"><div><strong>🎁 Ежедневная награда</strong><p id="pg-daily-info">Проверяем доступность…</p></div><button id="pg-daily-claim" disabled>Загрузка</button></div>
+</section>
+<section class="pg-panel" id="pg-shop"><div class="pg-section-title"><div><span class="pg-kicker">PERSONAL STYLE</span><h2>Магазин оформления</h2></div><span class="pg-muted">Покупки за мемкоины</span></div><div class="pg-shop-grid" id="pg-shop-items"><div class="pg-loading">Загружаем каталог…</div></div></section>
+<section class="pg-panel" id="pg-rating"><div class="pg-section-title"><div><span class="pg-kicker">GLOBAL XP</span><h2>Рейтинг игроков</h2></div><span id="pg-my-place" class="pg-place">Твоё место: —</span></div><div class="pg-list" id="pg-leaderboard"></div><button class="pg-more" id="pg-more-rating">Показать ещё</button></section>
+<section class="pg-panel" id="pg-season"><div class="pg-season-card"><span class="pg-kicker">LIMITED SEASON</span><h2 id="pg-season-title">Сезон</h2><p id="pg-season-dates">Загружаем даты…</p><div class="pg-season-points"><b id="pg-season-value">0</b><span>сезонных очков</span></div><div class="pg-rewards" id="pg-season-rewards"></div></div></section>
+<section class="pg-panel" id="pg-social"><div class="pg-section-title"><div><span class="pg-kicker">FRIENDS FEED</span><h2>Активность друзей</h2></div></div><div class="pg-list" id="pg-activity"><div class="pg-loading">Загружаем активность…</div></div></section>
+<section class="pg-panel" id="pg-stats"><div class="pg-section-title"><div><span class="pg-kicker">REAL GAME DATA</span><h2>Личная статистика</h2></div></div><div class="pg-list" id="pg-game-stats"><div class="pg-loading">Загружаем статистику…</div></div></section>
+<div class="pg-toast" id="pg-toast" role="status" aria-live="polite"></div>
+</main>
+<script defer src="./js/progress.js?v=20261229a"></script>
+</body></html>
