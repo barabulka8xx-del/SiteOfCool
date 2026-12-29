@@ -141,7 +141,14 @@ const GAME_ID = 'button';
     function showError(textMsg) {
         document.getElementById('loader').style.display = 'none';
         document.getElementById('error-msg').style.display = 'block';
-        if (textMsg) document.getElementById('error-msg').innerHTML += `<br><span style="font-size:12px; color:#aaa;">${textMsg}</span>`;
+        if (textMsg) {
+            const detail = document.createElement('span');
+            detail.style.fontSize = '12px';
+            detail.style.color = '#aaa';
+            detail.textContent = textMsg;
+            const errorBox = document.getElementById('error-msg');
+            errorBox.append(document.createElement('br'), detail);
+        }
         document.getElementById('btn-back').style.display = 'inline-block';
     }
 
