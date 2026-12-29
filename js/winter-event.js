@@ -66,7 +66,7 @@ if(home){const fx=addAtmosphere();scheduleFireworks();
    if(dragging){positionBall(e.clientX,e.clientY);lastX=e.clientX;lastY=e.clientY;e.preventDefault()}
  }
  function pointerUp(e){
-   if(gathering){gathering=false;snowball.classList.remove('gathering');if(charge<100){snowball.classList.remove('visible');charge=0}else snowball.classList.add('formed');return}
+   if(gathering){gathering=false;snowball.classList.remove('gathering');if(charge>=100)snowball.classList.add('formed');return}
    if(!dragging)return;dragging=false;snowball.classList.remove('held');
    const dx=e.clientX-originX,dy=e.clientY-originY;
    if(Math.hypot(dx,dy)>18){
