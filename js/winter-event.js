@@ -28,7 +28,7 @@ function addAtmosphere(){
  if(motion){resize();draw();addEventListener('resize',resize,{passive:true})}
  const icons=[...document.querySelectorAll('.icon-box,.banner-icon-box')];
  icons.forEach((box,i)=>{box.classList.add('sc-snow-surface');box.style.setProperty('--snow-delay',(i*.6)+'s')});
- let depth=0;const snowTimer=setInterval(()=>{if(!document.body.contains(layer)){clearInterval(snowTimer);return}depth=Math.min(4,depth+1);icons.forEach((box,i)=>{box.style.setProperty('--snow-depth',Math.min(4,Math.max(0,depth-Math.floor(i/4)))+'')})},3500);
+ let depth=0;const snowTimer=setInterval(()=>{if(!document.body.contains(layer)){clearInterval(snowTimer);return}depth=Math.min(4,depth+1);icons.forEach((box,i)=>{box.style.setProperty('--snow-height',(Math.min(4,Math.max(0,depth-Math.floor(i/4)))*3)+'px')})},3500);
  return {layer,icons};
 }
 function makeFirework(x,y){if(!motion)return;const c=document.querySelector('.sc-winter-particle-canvas'),ctx=c&&c.getContext('2d');if(!ctx)return;const d=Math.min(devicePixelRatio||1,1.5),particles=Array.from({length:64},(_,i)=>({x,y,vx:Math.cos(i*Math.PI*2/64)*(1.3+Math.random()*3.3),vy:Math.sin(i*Math.PI*2/64)*(1.3+Math.random()*3.3),life:1,r:1+Math.random()*2,h:Math.floor(Math.random()*55+30)}));let frame=0;function tick(){frame++;particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.985;p.vy*=.985;p.life-=.018;if(p.life>0){ctx.beginPath();ctx.fillStyle='hsla('+p.h+',100%,70%,'+p.life+')';ctx.shadowColor='hsla('+p.h+',100%,70%,.9)';ctx.shadowBlur=12;ctx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);ctx.fill()}});if(frame<65)requestAnimationFrame(tick)}tick()}
