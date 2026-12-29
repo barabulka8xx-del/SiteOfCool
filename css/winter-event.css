@@ -34,7 +34,7 @@ body:has(#main-app):before{content:"";position:fixed;inset:0;z-index:0;backgroun
 .sc-winter-atmosphere{position:fixed;inset:0;z-index:8990;pointer-events:none;overflow:hidden}
 .sc-winter-particle-canvas{width:100%;height:100%;display:block}
 .sc-winter-snow{display:none!important}
-.sc-snow-surface{position:relative;overflow:visible}.sc-snow-surface:after{content:"";position:absolute;z-index:5;left:4%;right:4%;top:-2px;height:var(--snow-height,0px);bottom:auto;border-radius:0 0 55% 55%/0 0 100% 100%;background:linear-gradient(180deg,#fff 0%,#f4fcff 48%,#c9e7f7 100%);box-shadow:0 3px 8px rgba(210,242,255,.65),inset 0 -2px 3px rgba(130,181,211,.28);opacity:.98;pointer-events:none;transition:height 2s ease}
+.sc-snow-surface{position:relative;overflow:visible}.sc-snow-surface:after{content:"";position:absolute;z-index:5;left:2%;right:2%;top:0;height:var(--snow-height,0px);bottom:auto;border-radius:0 0 55% 55%/0 0 100% 100%;background:linear-gradient(180deg,#fff 0%,#f4fcff 48%,#c9e7f7 100%);box-shadow:0 3px 8px rgba(210,242,255,.65),inset 0 -2px 3px rgba(130,181,211,.28);opacity:.98;pointer-events:none;transition:height 2s ease}
 .sc-winter-home{background:linear-gradient(110deg,rgba(12,37,60,.94),rgba(21,46,76,.94));border:1px solid rgba(191,230,255,.5)}
 .sc-winter-home-icon{font-size:30px;color:#dff7ff;text-shadow:0 0 16px #a5eaff}
 .sc-winter-modal{z-index:10010;background:rgba(1,7,17,.82);backdrop-filter:blur(12px)}
