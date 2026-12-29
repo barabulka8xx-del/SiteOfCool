@@ -1,4 +1,4 @@
-/* Shared SiteOfCool API endpoint configuration. Keep the HTTPS Worker proxy here. */
+/* Shared SiteOfCool API endpoint configuration. */
 (function(){
   'use strict';
   const backendUrl='https://server-private.ethiodeploy.app/api';
@@ -60,7 +60,7 @@
 
   window.fetch=async function(input,init){
     const url=typeof input==='string'?input:(input&&input.url)||'';
-    const isApiRequest=url.includes(workerUrl)||url.includes('/api/');
+    const isApiRequest=url.includes('/api/');
     const isUserAction=isApiRequest&&Date.now()<userActionUntil;
     if(isUserAction){pendingUserRequests++;showLoading()}
     try{
