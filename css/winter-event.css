@@ -27,7 +27,7 @@
 
 /* Winter visual refresh: photographic backdrop, detailed quest cards and canvas snow */
 body:has(#main-app){background:#081321 url("https://images.unsplash.com/photo-1763393434891-2a0c38d4e5a1?auto=format&fit=crop&w=1800&q=88") center center/cover fixed no-repeat!important}
-body:has(#main-app):before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(4,12,25,.76),rgba(5,18,32,.88) 48%,rgba(3,10,22,.94))}
+body:has(#main-app):before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,rgba(4,12,25,.76),rgba(5,18,32,.88) 48%,rgba(3,10,22,.94))}
 #auth-screen{background:linear-gradient(rgba(3,10,22,.76),rgba(3,10,22,.86)),url("https://images.unsplash.com/photo-1772550609948-0a9aa2f8b04f?auto=format&fit=crop&w=1400&q=82") center/cover!important}
 #main-app{position:relative;z-index:1}
 .game-card,.banner{backdrop-filter:blur(7px);background-color:rgba(13,35,53,.82)}
