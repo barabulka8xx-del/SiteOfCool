@@ -10,6 +10,7 @@
 
   <link rel="stylesheet" href="./css/pages/login.css" />
   <link rel="stylesheet" href="./css/dialogs.css" />
+  <script src="./js/api-config.js"></script>
   <script src="./js/dialogs.js"></script>
 </head>
 <body><div id="sc-device-parallax" aria-hidden="true"></div>
@@ -45,11 +46,8 @@
   </div>
 
   <script>
-    const WORKER_URL = 'https://solitary-math-e969.potapivan1999.workers.dev';
-    const WAIFLY_SERVER = 'http://node.waifly.com:27490/api'; 
-    const API_URL = `${WORKER_URL}/?url=${WAIFLY_SERVER}`;
-
-    let isRegisterMode = false;
+    const API_URL = window.SOC_API_URL;
+let isRegisterMode = false;
 
     // 1. ПРОВЕРКА СЕРВЕРА
     async function checkServer() {
