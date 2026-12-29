@@ -1102,7 +1102,7 @@ function decodeAuthToken(rawToken) {
                             <span style="font-weight: bold; color: ${rankColor}; font-size: 16px; width: 20px;">#${index + 1}</span>
                             <span style="font-size: 20px;">${escapeHtml(player.avatar || '😎')}</span>
                             <div style="display: flex; flex-direction: column;">
-                                <span style="font-weight: bold; font-size: 14px;">${escapeHtml(player.display_name || 'Игрок')}</span>
+                                <span style="font-weight: bold; font-size: 14px;">${escapeHtml(player.display_name || 'Игрок')}${player.is_verified ? ' <span title="Официальный аккаунт" style="color:#55d9ff;font-weight:900">✓</span>' : ''}</span>
                                 ${titleHtml}
                             </div>
                         </div>
@@ -1251,7 +1251,7 @@ function decodeAuthToken(rawToken) {
                         </div>
                         <div class="friend-info">
                             <div class="friend-name-row">
-                                <span class="friend-name">${escapeHtml(f.displayName || f.username || 'Игрок')}</span>
+                                <span class="friend-name">${escapeHtml(f.displayName || f.username || 'Игрок')}${f.isVerified ? ' <span title="Официальный аккаунт" style="color:#55d9ff;font-weight:900">✓</span>' : ''}</span>
                                 <span class="friend-rank">${escapeHtml(f.rankText || '')}</span>
                             </div>
                             <div class="friend-stats">
@@ -1284,7 +1284,7 @@ function decodeAuthToken(rawToken) {
                         <div class="friend-card" style="border-left: 3px solid #ffd700;">
                             <div class="friend-avatar-box"><div class="friend-avatar-img">${escapeHtml(f.avatar || '😎')}</div></div>
                             <div class="friend-info">
-                                <div class="friend-name">${escapeHtml(f.displayName || f.username || 'Игрок')}</div>
+                                <div class="friend-name">${escapeHtml(f.displayName || f.username || 'Игрок')}${f.isVerified ? ' <span title="Официальный аккаунт" style="color:#55d9ff;font-weight:900">✓</span>' : ''}</div>
                                 <div style="font-size: 11px; color: #888;">@${escapeHtml(f.username || '')}</div>
                             </div>
                             <button class="btn-chat-friend" style="background: #00ff88;" onclick="acceptFriend(${f.id})">Принять</button>
@@ -1515,7 +1515,7 @@ function decodeAuthToken(rawToken) {
                         <div class="chat-dialog-online" style="background:${dotColor}"></div>
                     </div>
                     <div class="chat-dialog-info">
-                        <div class="chat-dialog-name">${escapeHtml(c.displayName)}</div>
+                        <div class="chat-dialog-name">${escapeHtml(c.displayName)}${c.isVerified ? ' <span title="Официальный аккаунт" style="color:#55d9ff;font-weight:900">✓</span>' : ''}</div>
                         <div class="chat-dialog-last">${escapeHtml(lastMsgPreview.substring(0, 60))}</div>
                     </div>
                 `;
@@ -1547,6 +1547,12 @@ function decodeAuthToken(rawToken) {
         document.getElementById('chat-report-btn').style.display = 'flex';
         document.getElementById('chat-user-avatar').innerText = currentFriendAvatar;
         document.getElementById('chat-user-name').innerText = friendName;
+        const chatVerified = document.createElement('span');
+        chatVerified.textContent = ' ✓';
+        chatVerified.title = 'Официальный аккаунт SiteOfCool';
+        chatVerified.style.cssText = 'color:#55d9ff;font-weight:900';
+        chatVerified.dataset.verifiedPlaceholder = 'true';
+        document.getElementById('chat-user-name').appendChild(chatVerified);
         
         document.getElementById('chat-user-info').onclick = () => {
             if (!isReportMode) openChatUserProfile();
