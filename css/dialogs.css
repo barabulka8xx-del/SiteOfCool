@@ -1,0 +1,13 @@
+/* SiteOfCool shared custom notifications and confirmation dialogs */
+#sc-toast-region{position:fixed;z-index:100000;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;width:min(380px,calc(100vw - 32px));pointer-events:none}
+.sc-toast{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:1px solid rgba(79,172,254,.35);border-radius:14px;background:rgba(12,20,34,.96);color:#f5f8ff;box-shadow:0 14px 40px rgba(0,0,0,.42);font:500 14px/1.45 system-ui,sans-serif;backdrop-filter:blur(14px);pointer-events:auto;animation:sc-toast-in .2s ease-out}
+.sc-toast[data-kind="error"]{border-color:rgba(255,75,105,.65)}.sc-toast[data-kind="success"]{border-color:rgba(44,211,133,.6)}
+.sc-toast-message{flex:1;overflow-wrap:anywhere}.sc-toast-close{border:0;background:transparent;color:#aebbd0;font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
+@keyframes sc-toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.sc-confirm-backdrop{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;padding:20px;background:rgba(2,6,16,.72);backdrop-filter:blur(8px)}
+.sc-confirm-card{width:min(420px,100%);padding:22px;border:1px solid rgba(79,172,254,.45);border-radius:20px;background:linear-gradient(145deg,#182638,#0b1422);color:#f5f8ff;box-shadow:0 24px 80px rgba(0,0,0,.55);font:500 15px/1.5 system-ui,sans-serif}
+.sc-confirm-title{margin:0 0 9px;font-size:18px;font-weight:800;color:#78c4ff}.sc-confirm-message{margin:0 0 22px;white-space:pre-wrap;overflow-wrap:anywhere;color:#dce6f5}
+.sc-confirm-actions{display:flex;justify-content:flex-end;gap:10px}.sc-confirm-button{min-width:94px;padding:10px 16px;border:1px solid rgba(255,255,255,.15);border-radius:10px;background:#24354b;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer}
+.sc-confirm-button.primary{border-color:#4facfe;background:linear-gradient(90deg,#00c6fb,#4facfe);color:#07111d}
+.sc-confirm-button:focus-visible,.sc-toast-close:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.sc-toast{animation:none}}
