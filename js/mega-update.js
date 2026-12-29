@@ -41,7 +41,7 @@ if(app){
    else{favorites.add(key);fav.classList.add('active');fav.textContent='★';fav.title='Убрать из избранного';fav.setAttribute('aria-label','Убрать из избранного')}
    safeWrite('soc_game_favorites',[...favorites]);apply();
    if(window.showToast)window.showToast(favorites.has(key)?'Добавлено в избранное ⭐':'Убрано из избранного');
-  });
+  },true);
   apply();
  }
 }
