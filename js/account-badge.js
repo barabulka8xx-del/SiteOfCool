@@ -12,7 +12,7 @@
     .then(profile => {
       if (!profile || !profile.isVerified) return;
       const badge = document.createElement('div');
-      badge.textContent = (profile.displayName || profile.username || 'Аккаунт') + ' ✓';
+      badge.textContent = profile.displayName || profile.username || 'Аккаунт';
       badge.title = 'Официальный аккаунт SiteOfCool';
       badge.setAttribute('aria-label', 'Официальный аккаунт SiteOfCool');
       badge.style.cssText = [
