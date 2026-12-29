@@ -1,0 +1,29 @@
+/* SiteOfCool global update: lightweight shared visual polish */
+:root{--sc-mega-cyan:#55dcff;--sc-mega-violet:#9b72ff}
+#main-app .site-title{filter:drop-shadow(0 0 10px rgba(85,220,255,.25)) drop-shadow(0 0 20px rgba(155,114,255,.14))}
+#main-app .game-card,#main-app .banner{isolation:isolate}
+#main-app .game-card{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(31,48,69,.98),rgba(18,28,45,.98));border-color:rgba(85,220,255,.2);box-shadow:0 8px 22px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035)}
+#main-app .game-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(85,220,255,.09),transparent 48%,rgba(155,114,255,.07));opacity:.65}
+#main-app .game-card:active{transform:scale(.985);border-color:var(--sc-mega-cyan)}
+#main-app .game-card .icon-box{box-shadow:inset 0 0 12px rgba(0,0,0,.4),0 0 14px rgba(85,220,255,.07);border-color:rgba(85,220,255,.18)}
+#main-app .banner{box-shadow:0 10px 26px rgba(0,0,0,.2),0 0 16px rgba(79,172,254,.07)}
+#main-app .wallet{box-shadow:0 0 12px rgba(255,215,0,.14)}
+.sc-mega-tools{width:100%;display:grid;gap:9px;margin:0 0 2px;padding:12px;border:1px solid rgba(85,220,255,.18);border-radius:16px;background:linear-gradient(145deg,rgba(10,22,34,.92),rgba(18,26,42,.88));box-shadow:0 10px 26px rgba(0,0,0,.16)}
+.sc-mega-search{width:100%;min-height:44px;padding:11px 14px;border:1px solid rgba(85,220,255,.28);border-radius:12px;background:rgba(3,10,18,.78);color:#fff;font-size:14px;outline:none}
+.sc-mega-search:focus{border-color:var(--sc-mega-cyan);box-shadow:0 0 0 3px rgba(85,220,255,.1)}
+.sc-mega-tool-row{display:flex;gap:8px;flex-wrap:wrap}
+.sc-mega-tool{flex:1;min-width:0;min-height:38px;padding:8px 10px;border:1px solid rgba(130,160,190,.2);border-radius:10px;background:rgba(255,255,255,.045);color:#cbd8e8;font-size:12px;font-weight:750}
+.sc-mega-tool.active{border-color:rgba(85,220,255,.55);background:rgba(85,220,255,.13);color:#8eeaff}
+#main-app .sc-fav-toggle{position:absolute;top:7px;right:7px;z-index:5;width:32px;height:32px;min-height:32px;padding:0;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(3,9,16,.78);color:#9aa8bb;font-size:19px;line-height:1}
+#main-app .sc-fav-toggle.active{color:#ffd76b;border-color:rgba(255,215,107,.45);text-shadow:0 0 10px rgba(255,215,107,.45)}
+#main-app .game-card[hidden]{display:none!important}
+.sc-mega-empty{grid-column:1/-1;padding:18px 10px;text-align:center;color:#9aa8bb;font-size:13px;border:1px dashed rgba(130,160,190,.25);border-radius:12px}
+.sc-effects-off *,html.sc-effects-off *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.sc-effects-off #main-app .game-card,.sc-effects-off #main-app .banner{box-shadow:none}
+.sc-mega-pressed{filter:brightness(1.12)}
+.sc-game-nav{border-color:rgba(85,220,255,.24);box-shadow:0 8px 28px rgba(0,0,0,.24),0 0 18px rgba(85,220,255,.07)}
+.sc-game-nav a:active{box-shadow:0 0 18px rgba(85,220,255,.18)}
+button:not(:disabled){transition:transform .16s ease,filter .16s ease,box-shadow .16s ease,border-color .16s ease}
+button:not(:disabled):active{filter:brightness(1.12)}
+@media(max-width:380px){.sc-mega-tool{font-size:11px;padding:8px 6px}.sc-mega-tools{padding:9px}}
+@media(prefers-reduced-motion:reduce){#main-app .game-card,#main-app .banner{will-change:auto}}
