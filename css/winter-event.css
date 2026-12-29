@@ -16,3 +16,10 @@
 .sc-winter-actions{display:flex;gap:8px;margin-top:13px}.sc-winter-actions button{flex:1;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);font-weight:900;background:#203b50;color:#fff}.sc-winter-actions .primary{background:linear-gradient(135deg,#f5c85f,#e89a52);color:#251b12;border:0}.sc-winter-result{min-height:20px;margin-top:10px;color:#ffe5a4;font-size:13px;font-weight:800}
 @media(max-width:380px){.sc-winter-home{padding:12px}.sc-winter-home-icon{font-size:27px}.sc-winter-btn{padding:9px 10px}.sc-winter-pill{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.sc-winter-flake{display:none!important}.sc-winter-modal *{animation:none!important;transition:none!important}}
+
+.sc-winter-decoy{position:absolute;left:20%;top:20%;width:54px;height:54px;border:1px solid rgba(255,255,255,.25);border-radius:18px;background:linear-gradient(145deg,#263747,#101b29);color:#e4f1fa;font-size:28px;box-shadow:0 5px 18px rgba(0,0,0,.35);touch-action:manipulation}
+.sc-winter-stage{margin:9px 0;padding:8px 10px;border:1px solid rgba(169,234,255,.2);border-radius:10px;background:rgba(169,234,255,.07);color:#ffe5a4;font-size:13px;font-weight:900}
+.sc-winter-auth{min-height:16px;color:#ffb6b6;font-size:12px}
+.sc-winter-arena{height:260px}
+.sc-winter-target,.sc-winter-decoy{position:absolute;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.sc-winter-target:active,.sc-winter-decoy:active{transform:scale(.92)}
