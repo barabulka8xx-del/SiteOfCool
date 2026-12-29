@@ -245,8 +245,8 @@ const GAME_ID = 'roblox';
     // --- 2. ФУНКЦИИ РАБОТЫ С СЕРВЕРОМ ---
     async function loadGameFromServer() {
         if (!token) {
-            alert('Вы не авторизованы! Пожалуйста, войдите в аккаунт в главном меню.');
-            window.location.href = 'menu.html';
+            window.scToast('Вы не авторизованы! Пожалуйста, войдите в аккаунт в главном меню.','error',5000);
+            window.setTimeout(() => { window.location.href = 'menu.html'; }, 1300);
             return;
         }
 
@@ -256,8 +256,8 @@ const GAME_ID = 'roblox';
             });
             
             if (response.status === 401 || response.status === 403) {
-                alert('Сессия истекла. Войдите заново.');
-                window.location.href = 'menu.html';
+                window.scToast('Сессия истекла. Войдите заново.','error',5000);
+                window.setTimeout(() => { window.location.href = 'menu.html'; }, 1300);
                 return;
             }
 
