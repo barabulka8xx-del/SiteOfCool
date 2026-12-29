@@ -20,6 +20,7 @@
   <script defer src="game-refresh.js"></script>
   <link rel="stylesheet" href="./css/pages/roblox.css" />
   <link rel="stylesheet" href="./css/dialogs.css" />
+  <script src="./js/api-config.js"></script>
   <script src="./js/dialogs.js"></script>
 </head>
 <body>
@@ -98,10 +99,8 @@
 
     <script>
     // --- 1. НАСТРОЙКИ ПОДКЛЮЧЕНИЯ К СЕРВЕРУ ---
-    const WORKER_URL = 'https://solitary-math-e969.potapivan1999.workers.dev';
-    const WAIFLY_SERVER = 'http://node.waifly.com:27490/api'; 
-    const API_URL = `${WORKER_URL}/?url=${WAIFLY_SERVER}`;
-    const GAME_ID = 'roblox';
+    const API_URL = window.SOC_API_URL;
+const GAME_ID = 'roblox';
 
     let token = localStorage.getItem('auth_token');
     const siteFetch = window.fetch.bind(window);
