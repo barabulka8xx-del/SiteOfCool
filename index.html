@@ -260,7 +260,7 @@
       <p style="text-align: center; color: #888;">Загрузка...</p>
     </div>
     <div style="margin-top: 15px; font-size: 12px; color: #888; text-align: center;">
-      Обновление через: <span id="leaderboard-timer" style="color: #4facfe; font-weight: bold;">15:00</span>
+      Обновление через: <span id="leaderboard-timer" style="color: #4facfe; font-weight: bold;">30:00</span>
     </div>
     <button class="btn-close-modal" onclick="closeLeaderboard(event)" style="margin-top: 15px;">Закрыть</button>
   </div>
@@ -525,6 +525,7 @@ function decodeAuthToken(rawToken) {
         document.getElementById('main-app').style.display = 'flex';
         loadProfile();
         loadCapital();
+        if (!leaderboardInterval) startLeaderboardTimer();
         
         if (!sessionStorage.getItem('alpha_seen')) {
             document.getElementById('alpha-modal').classList.add('active');
@@ -1055,12 +1056,12 @@ function decodeAuthToken(rawToken) {
     // --- 7. ОСТАЛЬНЫЕ МОДАЛКИ ---
     function openShop() { loadProfile(); document.getElementById('shop-modal').classList.add('active'); }
     function closeShop(event) { if (event) { if (event.target.id !== 'shop-modal' && !event.target.closest('.btn-close-modal')) return; } document.getElementById('shop-modal').classList.remove('active'); }
-    function openLeaderboard() { document.getElementById('leaderboard-modal').classList.add('active'); if (!leaderboardInterval) { loadLeaderboard(); startLeaderboardTimer(); } }
+    function openLeaderboard() { document.getElementById('leaderboard-modal').classList.add('active'); loadLeaderboard(); if (!leaderboardInterval) startLeaderboardTimer(); }
     function closeLeaderboard(event) { if (event) { if (event.target.id !== 'leaderboard-modal' && !event.target.closest('.btn-close-modal')) return; } document.getElementById('leaderboard-modal').classList.remove('active'); }
 
     async function loadLeaderboard() {
         try {
-            const res = await fetch(`${API_URL}/leaderboard`, { headers: { 'Authorization': `Bearer ${token}` } });
+            const res = await fetch(`${API_URL}/leaderboard`, { cache: 'no-store', headers: { 'Authorization': `Bearer ${token}` } });
             const data = await res.json();
             const list = document.getElementById('leaderboard-list');
             if (!res.ok || !data.leaderboard) { list.innerHTML = '<p style="text-align:center; color:#ff0055;">Ошибка загрузки</p>'; return; }
@@ -1107,20 +1108,23 @@ function decodeAuthToken(rawToken) {
     }
 
     function startLeaderboardTimer() {
-        let timeLeft = 900; 
+        let timeLeft = 1800;
         const timerEl = document.getElementById('leaderboard-timer');
-        if (timerInterval) clearInterval(timerInterval);
-        timerInterval = setInterval(() => {
-            timeLeft--;
+        const updateTimer = () => {
+            if (!timerEl) return;
             const mins = Math.floor(timeLeft / 60);
             const secs = timeLeft % 60;
             timerEl.innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        };
+        if (timerInterval) clearInterval(timerInterval);
+        updateTimer();
+        timerInterval = setInterval(() => {
+            timeLeft--;
             if (timeLeft <= 0) {
-                clearInterval(timerInterval);
-                timeLeft = 900;
+                timeLeft = 1800;
                 loadLeaderboard();
-                startLeaderboardTimer();
             }
+            updateTimer();
         }, 1000);
         leaderboardInterval = true;
     }
