@@ -53,6 +53,7 @@
           <div onclick="openFriendsScreen(); toggleMainMenu()" class="dropdown-item">👥 Друзья</div>
           <div onclick="toggleChatWindow(); toggleMainMenu()" class="dropdown-item">💬 Чат</div>
           <div onclick="openLeaderboard(); toggleMainMenu()" class="dropdown-item">🏆 Топ Игроков</div>
+          <a id="admin-menu-link" href="admin.html" class="dropdown-item" style="display:none; color:#4facfe; text-decoration:none;">🛡️ Админ-панель</a>
           <div onclick="logout()" class="dropdown-item" style="color: #ff0055;">🚪 Выйти</div>
       </div>
     </div>
@@ -553,6 +554,8 @@ function decodeAuthToken(rawToken) {
             if (res.ok) {
                 const data = await res.json();
                 userCoins = data.coins;
+                const adminLink = document.getElementById('admin-menu-link');
+                if (adminLink) adminLink.style.display = data.role === 'admin' ? 'block' : 'none';
                 userUnlockedAvatars = data.unlockedAvatars || ['😎'];
                 userAchievements = data.achievements || [];
                 selectedAvatar = data.avatar;
