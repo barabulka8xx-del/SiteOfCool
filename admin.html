@@ -5,45 +5,36 @@
 <title>SiteOfCool — Admin</title>
 <script src="js/api-config.js"></script>
 <style>
-:root{color-scheme:dark;font-family:Inter,system-ui,Arial;background:#080d18;color:#eef3ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172b49,#080d18 55%);min-height:100vh}.wrap{max-width:1100px;margin:auto;padding:28px 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:25px;font-weight:800}.verified{color:#55d9ff;font-size:17px}button,input,select{font:inherit;border:1px solid #2a3a55;border-radius:10px;padding:10px 12px;background:#111c2e;color:#eef3ff}button{cursor:pointer;background:#1b4770;border-color:#2d6a9f}button:hover{filter:brightness(1.2)}.muted{color:#91a4c1}.panel{margin-top:22px;padding:18px;border:1px solid #243550;border-radius:16px;background:#0d1728dd}.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.tools input{flex:1;min-width:180px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #223149}th{color:#8fa7c8;font-size:13px}td{font-size:14px}.status{font-size:12px;padding:4px 8px;border-radius:20px;background:#183c34;color:#7ef0c0}.banned{background:#51232a;color:#ff9a9f}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:12px}.danger{background:#762b36;border-color:#9a3e4b}.warn{background:#72511c;border-color:#98702b}.empty{padding:28px;text-align:center;color:#91a4c1}.message{margin-top:12px;color:#9de4ff}.small{font-size:12px;color:#91a4c1}
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial;background:#080d18;color:#eef3ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172b49,#080d18 60%);min-height:100vh}.wrap{max-width:1100px;margin:auto;padding:28px 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:25px;font-weight:800}.verified{color:#55d9ff;font-size:17px}button,input{font:inherit;border:1px solid #2a3a55;border-radius:10px;padding:11px 13px;background:#111c2e;color:#eef3ff}button{cursor:pointer;background:#1b4770;border-color:#2d6a9f}button:hover{filter:brightness(1.2)}.muted,.small{color:#91a4c1}.panel{margin:22px auto 0;padding:20px;border:1px solid #243550;border-radius:16px;background:#0d1728dd}.login{max-width:420px}.login h2{margin:0 0 8px}.login input{width:100%;margin-top:12px}.login button{width:100%;margin-top:14px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #223149}th{color:#8fa7c8;font-size:13px}td{font-size:14px}.status{font-size:12px;padding:4px 8px;border-radius:20px;background:#183c34;color:#7ef0c0}.banned{background:#51232a;color:#ff9a9f}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:12px}.danger{background:#762b36;border-color:#9a3e4b}.warn{background:#72511c;border-color:#98702b}.empty{padding:28px;text-align:center;color:#91a4c1}.message{margin-top:12px;color:#9de4ff;min-height:20px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.toolbar input{flex:1;min-width:180px}.hidden{display:none!important}
 </style></head>
 <body><main class="wrap">
-<header class="top"><div><div class="brand">SiteOfCool <span class="verified">✓</span></div><div class="muted">Панель управления игроками</div></div><button id="reload">Обновить список</button></header>
-<section class="panel"><div class="top"><div><b>Игроки</b><div class="small" id="count">Загрузка…</div></div><input id="search" placeholder="Поиск по нику или ID" style="max-width:280px"></div>
-<div class="tools"><span class="small">Бан — на минуты или навсегда. Предупреждение сохраняется в базе.</span></div>
-<div class="tablewrap"><table><thead><tr><th>Игрок</th><th>ID</th><th>Статус</th><th>Предупреждения</th><th>Управление</th></tr></thead><tbody id="players"><tr><td colspan="5" class="empty">Загрузка…</td></tr></tbody></table></div><div class="message" id="message" role="status"></div></section>
+<header class="top"><div><div class="brand">SiteOfCool <span class="verified">✓</span></div><div class="muted">Защищённая панель управления</div></div></header>
+<section class="panel login" id="login-panel">
+<h2>Вход администратора</h2><div class="small">Введите логин и пароль аккаунта администратора SiteOfCool.</div>
+<form id="login-form"><input id="admin-login" autocomplete="username" placeholder="Логин" required><input id="admin-password" type="password" autocomplete="current-password" placeholder="Пароль" required><button type="submit" id="admin-signin">Войти</button></form>
+<div class="message" id="login-message" role="status"></div>
+</section>
+<section class="panel hidden" id="dashboard">
+<div class="top"><div><b>Игроки</b><div class="small" id="count">Загрузка…</div></div><button id="logout">Выйти из админки</button></div>
+<div class="toolbar"><input id="search" placeholder="Поиск по нику или ID"><button id="reload">Обновить список</button></div>
+<div class="small">Бан — на минуты или навсегда. Предупреждение сохраняется в базе.</div>
+<div class="tablewrap"><table><thead><tr><th>Игрок</th><th>ID</th><th>Статус</th><th>Предупреждения</th><th>Управление</th></tr></thead><tbody id="players"><tr><td colspan="5" class="empty">Загрузка…</td></tr></tbody></table></div>
+<div class="message" id="message" role="status"></div>
+</section>
 </main>
 <script>
 (()=>{'use strict';
 const API=window.SOC_API_URL;
-let token=localStorage.getItem('auth_token');
-const body=document.getElementById('players'), msg=document.getElementById('message'), search=document.getElementById('search');
-let users=[],adminId=null;
-const loginBox=document.createElement('section');
-loginBox.className='panel';
-loginBox.innerHTML='<b>Вход администратора</b><div class="tools"><input id="admin-login" autocomplete="username" placeholder="Логин (не email)"><input id="admin-password" type="password" autocomplete="current-password" placeholder="Пароль"><button id="admin-signin">Войти</button></div><div class="small" id="login-message">Войдите под аккаунтом SiteOfCool.</div>';
-document.querySelector('main').insertBefore(loginBox,document.querySelectorAll('.panel')[0]);
-const loginMessage=loginBox.querySelector('#login-message');
-loginBox.querySelector('#admin-signin').addEventListener('click',async()=>{
- const username=loginBox.querySelector('#admin-login').value.trim();
- const password=loginBox.querySelector('#admin-password').value;
- if(!username||!password){loginMessage.textContent='Введите логин и пароль.';return}
- try{
-  const r=await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
-  const d=await r.json();
-  if(!r.ok)throw Error(d.error||'Не удалось войти');
-  localStorage.setItem('auth_token',d.token);token=d.token;
-  loginBox.querySelector('#admin-password').value='';
-  loginMessage.textContent='Вход выполнен. Проверяем права администратора…';
-  await load();
- }catch(e){loginMessage.textContent=e.message}
-});
+let token=null,users=[],adminId=null;
+const $=id=>document.getElementById(id);
+const loginPanel=$('login-panel'),dashboard=$('dashboard'),body=$('players'),msg=$('message'),search=$('search');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function call(path,options={}){const r=await fetch(API+path,{...options,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...options.headers}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||'Ошибка запроса');return d}
-function render(){const q=search.value.trim().toLowerCase();const list=users.filter(u=>(String(u.username).toLowerCase().includes(q)||String(u.id).includes(q)||String(u.display_name||'').toLowerCase().includes(q)));document.getElementById('count').textContent=list.length+' из '+users.length+' игроков';body.innerHTML=list.map(u=>{const banned=!!u.permanent_ban||(u.banned_until&&new Date(u.banned_until).getTime()>Date.now());return '<tr><td><b>'+esc(u.display_name||u.username)+'</b><div class="small">@'+esc(u.username)+'</div></td><td>'+esc(u.id)+'</td><td><span class="status '+(banned?'banned':'')+'">'+(banned?(u.permanent_ban?'Перманентный бан':'Временный бан'):'Активен')+'</span></td><td>'+esc(u.warning_count||0)+'</td><td><div class="actions">'+(banned?'<button data-act="unban" data-id="'+u.id+'">Разбанить</button>':'<button class="danger" data-act="ban" data-id="'+u.id+'">Бан</button>')+'<button class="warn" data-act="warn" data-id="'+u.id+'">Предупредить</button></div></td></tr>'}).join('')||'<tr><td colspan="5" class="empty">Игроки не найдены</td></tr>'}
-async function load(){try{const d=await call('/admin/users');users=d.users||[];adminId=d.adminId;render();msg.textContent=''}catch(e){msg.textContent=e.message;if(/прав|401|403/i.test(e.message))msg.textContent+=' — войдите в аккаунт администратора.';body.innerHTML='<tr><td colspan="5" class="empty">Нет доступа или сервер недоступен.</td></tr>'}}
+function render(){const q=search.value.trim().toLowerCase();const list=users.filter(u=>String(u.username||'').toLowerCase().includes(q)||String(u.id).includes(q)||String(u.display_name||'').toLowerCase().includes(q));$('count').textContent=list.length+' из '+users.length+' игроков';body.innerHTML=list.map(u=>{const banned=!!u.permanent_ban||(u.banned_until&&new Date(u.banned_until).getTime()>Date.now());return '<tr><td><b>'+esc(u.display_name||u.username)+'</b><div class="small">@'+esc(u.username)+'</div></td><td>'+esc(u.id)+'</td><td><span class="status '+(banned?'banned':'')+'">'+(banned?(u.permanent_ban?'Перманентный бан':'Временный бан'):'Активен')+'</span></td><td>'+esc(u.warning_count||0)+'</td><td><div class="actions">'+(banned?'<button data-act="unban" data-id="'+u.id+'">Разбанить</button>':'<button class="danger" data-act="ban" data-id="'+u.id+'">Бан</button>')+'<button class="warn" data-act="warn" data-id="'+u.id+'">Предупредить</button></div></td></tr>'}).join('')||'<tr><td colspan="5" class="empty">Игроки не найдены</td></tr>'}
+async function load(){try{const d=await call('/admin/users');users=d.users||[];adminId=d.adminId;render();msg.textContent=''}catch(e){msg.textContent=e.message;body.innerHTML='<tr><td colspan="5" class="empty">Нет доступа или сервер недоступен.</td></tr>'}}
+$('login-form').addEventListener('submit',async e=>{e.preventDefault();const username=$('admin-login').value.trim(),password=$('admin-password').value;if(!username||!password)return;$('admin-signin').disabled=true;$('login-message').textContent='Проверяем данные…';try{const r=await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});let d={};try{d=await r.json()}catch{}if(!r.ok||!d.token)throw Error(d.error||'Не удалось войти');token=d.token;const data=await call('/admin/users');users=data.users||[];adminId=data.adminId;render();$('admin-password').value='';loginPanel.classList.add('hidden');dashboard.classList.remove('hidden');}catch(err){token=null;$('login-message').textContent=err.message||'Ошибка входа';}finally{$('admin-signin').disabled=false}});
+$('logout').addEventListener('click',()=>{token=null;users=[];dashboard.classList.add('hidden');loginPanel.classList.remove('hidden');body.innerHTML='<tr><td colspan="5" class="empty">Войдите в аккаунт администратора.</td></tr>';});
+$('reload').addEventListener('click',load);search.addEventListener('input',render);
 body.addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const id=b.dataset.id,act=b.dataset.act;if(Number(id)===Number(adminId)){msg.textContent='Нельзя управлять собственным аккаунтом.';return}try{if(act==='unban'){if(!confirm('Снять блокировку с игрока #'+id+'?'))return;await call('/admin/users/'+id+'/unban',{method:'POST',body:'{}'})}else if(act==='ban'){const v=prompt('Введите длительность в минутах или permanent для бессрочного бана:','60');if(v===null)return;const reason=prompt('Причина бана:','Нарушение правил')||'Нарушение правил';const minutes=v.trim().toLowerCase()==='permanent'?'permanent':Number(v);if(minutes!=='permanent'&&(!Number.isInteger(minutes)||minutes<1||minutes>525600))throw Error('Введите число от 1 до 525600 или permanent');await call('/admin/users/'+id+'/ban',{method:'POST',body:JSON.stringify({minutes,reason})})}else{const reason=prompt('Причина предупреждения:');if(!reason?.trim())return;await call('/admin/users/'+id+'/warn',{method:'POST',body:JSON.stringify({reason})})}msg.textContent='Изменения сохранены';await load()}catch(err){msg.textContent=err.message}});
-document.getElementById('reload').addEventListener('click',load);search.addEventListener('input',render);
-if(!token){msg.textContent='Войдите под аккаунтом SiteOfCool.';body.innerHTML='<tr><td colspan="5" class="empty">Требуется вход.</td></tr>'}else load();
 })();
 </script></body></html>
