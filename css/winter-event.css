@@ -34,7 +34,7 @@ body:has(#main-app):before{content:"";position:fixed;inset:0;z-index:0;backgroun
 .sc-winter-atmosphere{position:fixed;inset:0;z-index:8990;pointer-events:none;overflow:hidden}
 .sc-winter-particle-canvas{width:100%;height:100%;display:block}
 .sc-winter-snow{display:none!important}
-.sc-snow-surface{position:relative;overflow:visible}.sc-snow-surface:after{content:"";position:absolute;z-index:5;left:2%;right:2%;top:0;height:var(--snow-height,0px);bottom:auto;border-radius:0 0 55% 55%/0 0 100% 100%;background:linear-gradient(180deg,#fff 0%,#f4fcff 48%,#c9e7f7 100%);box-shadow:0 3px 8px rgba(210,242,255,.65),inset 0 -2px 3px rgba(130,181,211,.28);opacity:.98;pointer-events:none;transition:height 2s ease}
+.sc-snow-surface{position:relative!important;overflow:visible!important;isolation:isolate}.sc-snow-surface:after{content:"";position:absolute;z-index:5;left:0;right:0;top:-2px;height:var(--snow-height,0px);bottom:auto;border-radius:0 0 55% 55%/0 0 100% 100%;background:linear-gradient(180deg,#fff 0%,#f4fcff 48%,#c9e7f7 100%);box-shadow:0 3px 8px rgba(210,242,255,.65),inset 0 -2px 3px rgba(130,181,211,.28);opacity:.98;pointer-events:none;transition:height 2s ease}
 .sc-winter-home{background:linear-gradient(110deg,rgba(12,37,60,.94),rgba(21,46,76,.94));border:1px solid rgba(191,230,255,.5)}
 .sc-winter-home-icon{font-size:30px;color:#dff7ff;text-shadow:0 0 16px #a5eaff}
 .sc-winter-modal{z-index:10010;background:rgba(1,7,17,.82);backdrop-filter:blur(12px)}
@@ -92,3 +92,7 @@ body:has(#main-app):before{content:"";position:fixed;inset:0;z-index:0;backgroun
 .sc-thrown-snowball{position:fixed;z-index:10041;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 29% 23%,#fff 0 13%,#f4fcff 30%,#d7effb 61%,#91bed9 100%);box-shadow:inset -5px -6px 9px rgba(48,100,135,.2),0 3px 16px rgba(193,235,255,.65)}
 .sc-snow-gather-particle{position:fixed;z-index:10039;width:5px;height:5px;border-radius:50%;background:#effaff;pointer-events:none;animation:sc-gather .45s ease-out forwards}
 @keyframes sc-gather{to{transform:translateY(-18px) scale(.1);opacity:0}}
+
+/* Never show the obsolete bottom HUD from cached or older event markup. */
+.sc-snowball-hud,.sc-snowball-status{display:none!important;}
+.game-card.sc-snow-surface,.banner.sc-snow-surface{touch-action:pan-y;}
