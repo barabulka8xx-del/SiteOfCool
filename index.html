@@ -1519,7 +1519,7 @@ function decodeAuthToken(rawToken) {
                         <div class="chat-dialog-last">${escapeHtml(lastMsgPreview.substring(0, 60))}</div>
                     </div>
                 `;
-                el.onclick = () => openChatWithFriend(c.id, c.displayName, c.avatar, c.username);
+                el.onclick = () => openChatWithFriend(c.id, c.displayName, c.avatar, c.username, c.isVerified);
                 container.appendChild(el);
             });
         } catch(e) {
@@ -1534,7 +1534,7 @@ function decodeAuthToken(rawToken) {
     }
 
     // ===== ОТКРЫТЬ ДИАЛОГ =====
-    async function openChatWithFriend(friendId, friendName, friendAvatar, friendUsername) {
+    async function openChatWithFriend(friendId, friendName, friendAvatar, friendUsername, friendVerified) {
         currentFriendId = friendId;
         currentFriendName = friendName;
         currentFriendAvatar = friendAvatar || '😎';
@@ -1547,12 +1547,13 @@ function decodeAuthToken(rawToken) {
         document.getElementById('chat-report-btn').style.display = 'flex';
         document.getElementById('chat-user-avatar').innerText = currentFriendAvatar;
         document.getElementById('chat-user-name').innerText = friendName;
-        const chatVerified = document.createElement('span');
-        chatVerified.textContent = ' ✓';
-        chatVerified.title = 'Официальный аккаунт SiteOfCool';
-        chatVerified.style.cssText = 'color:#55d9ff;font-weight:900';
-        chatVerified.dataset.verifiedPlaceholder = 'true';
-        document.getElementById('chat-user-name').appendChild(chatVerified);
+        if (friendVerified) {
+            const chatVerified = document.createElement('span');
+            chatVerified.textContent = ' ✓';
+            chatVerified.title = 'Официальный аккаунт SiteOfCool';
+            chatVerified.style.cssText = 'color:#55d9ff;font-weight:900';
+            document.getElementById('chat-user-name').appendChild(chatVerified);
+        }
         
         document.getElementById('chat-user-info').onclick = () => {
             if (!isReportMode) openChatUserProfile();
