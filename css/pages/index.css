@@ -717,3 +717,14 @@ body{background:#071321 linear-gradient(rgba(3,11,24,.68),rgba(4,15,28,.82) 50%,
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(3,11,24,.68),rgba(4,15,28,.82) 50%,rgba(3,9,20,.93))}
 #auth-screen{background:linear-gradient(rgba(3,10,22,.68),rgba(3,10,22,.82)),url("https://images.unsplash.com/photo-1772550609948-0a9aa2f8b04f?auto=format&fit=crop&w=1400&q=82") center/cover!important}
 .game-card{background:rgba(16,39,57,.84);backdrop-filter:blur(8px)}
+
+
+/* Search field pinned near the top of the home page */
+.sc-home-search-wrap{width:min(92%,480px);margin:14px auto 18px;display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid rgba(255,211,107,.34);border-radius:15px;background:linear-gradient(145deg,rgba(19,27,42,.94),rgba(10,15,25,.92));box-shadow:0 8px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.05);color:#f4d37c}
+.sc-home-search-wrap>span{font-size:25px;line-height:1}
+.sc-home-search-wrap input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:500 15px Arial,sans-serif}
+.sc-home-search-wrap input::placeholder{color:#8290a5}
+.sc-home-search-wrap button{border:0;background:transparent;color:#9aa7b8;font-size:24px;padding:0 4px}
+.sc-home-search-empty{text-align:center;color:#aab5c5;font-size:13px;padding:18px}
+.sc-home-search-hidden{display:none!important}
+@media(max-width:600px){.sc-home-search-wrap{width:calc(100% - 28px);margin:12px auto 16px;padding:10px 12px}}
