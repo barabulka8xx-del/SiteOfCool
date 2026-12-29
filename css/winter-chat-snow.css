@@ -1,0 +1,16 @@
+/* Winter chat controls: glossy clay buttons and canvas snow */
+.chat-new-btn,.chat-send-btn{position:relative!important;isolation:isolate;overflow:visible!important;border:1px solid rgba(255,255,255,.24)!important;color:#fff!important;font-weight:800!important;text-shadow:0 1px 2px rgba(90,0,0,.28);box-shadow:inset 0 2px 2px rgba(255,255,255,.48),inset 0 -4px 0 rgba(120,20,12,.18),0 7px 15px rgba(0,0,0,.28)!important;transition:transform .19s cubic-bezier(.2,.8,.2,1),filter .19s,box-shadow .19s!important;z-index:2}
+.chat-new-btn{border-radius:9999px!important;background:linear-gradient(110deg,#ff6b52,#e02219)!important;padding:11px 22px!important}
+.chat-send-btn{border-radius:9999px!important;background:linear-gradient(135deg,#ffd992,#f59238)!important;color:#71300d!important;min-width:43px;min-height:40px}
+.chat-new-btn:before,.chat-send-btn:before{content:"";position:absolute;inset:2px 8% auto;height:38%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.36),transparent);pointer-events:none;z-index:-1}
+.chat-new-btn:after{content:"☃";position:absolute;left:-12px;top:-17px;font-size:25px;filter:drop-shadow(0 3px 2px #681);pointer-events:none;transform:rotate(-5deg);animation:scSnowmanBob 4s ease-in-out infinite}
+.chat-send-btn:after{content:"🎄";position:absolute;left:-10px;top:-15px;font-size:19px;filter:drop-shadow(0 2px 2px #222);pointer-events:none;animation:scSnowmanBob 4.6s ease-in-out infinite}
+.chat-new-btn:focus-visible,.chat-send-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.chat-new-btn:hover,.chat-send-btn:hover{transform:translateY(-2px) scale(1.035);filter:brightness(1.07)}
+.chat-new-btn:active,.chat-send-btn:active{transform:translateY(2px) scale(.97);box-shadow:inset 0 3px 6px rgba(0,0,0,.2),0 2px 5px rgba(0,0,0,.2)!important}
+.sc-chat-snow-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:9997;pointer-events:none}
+.sc-chat-snow-toggle{position:fixed;right:10px;bottom:10px;z-index:9999;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 11px;background:rgba(19,39,55,.82);color:#fff;font:600 12px system-ui;box-shadow:0 4px 14px #0005;backdrop-filter:blur(8px)}
+.sc-chat-snowball{position:fixed;z-index:9998;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff 0 12%,#f8fdff 35%,#b8d9e9 100%);box-shadow:inset -3px -4px 7px #6c9db755,inset 2px 2px 5px #fff,0 4px 10px #001a2a66;transform:translate(-50%,-50%);display:none}
+.sc-chat-snowball.on{display:block}
+@keyframes scSnowmanBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-2px) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.chat-new-btn:after,.chat-send-btn:after{animation:none!important}.chat-new-btn,.chat-send-btn{transition:none!important}}
