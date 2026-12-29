@@ -3,7 +3,7 @@ if(window.__scWinterEventLoaded)return;window.__scWinterEventLoaded=true;
 const page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
 const events={
 'index.html':{home:true},
-'roblox.html':{id:'roblox',title:'Новогодний биржевой переполох',desc:'Отличай растущие акции от падающих котировок. Ошибка стоит жизни.',icon:'📈',target:'📈',decoy:'📉',goal:[8,9,10]},
+'roblox.html':{id:'roblox',title:'Новогодний биржевой переполох',desc:'Отличай растущие акции от падающих котировок. Ошибка стоит жизни.',icon:'📈',target:'📈',decoy:'📉',goal:[12,13,15]},
 'cards.html':{id:'cards',title:'Карточный переполох',desc:'Находи нужные карты среди ледяных подделок и ложных мастей.',icon:'🃏',target:'🃏',decoy:'🧊',goal:[8,9,10]},
 'court.html':{id:'court',title:'Дело о пропавших подарках',desc:'Ищи настоящие улики. Поддельные доказательства от Гринча отнимают жизни.',icon:'⚖️',target:'📜',decoy:'🗑️',goal:[8,9,10]},
 'gravity.html':{id:'gravity',title:'Гравитационный шторм',desc:'Лови звёзды на орбите и не касайся чёрных дыр.',icon:'🪐',target:'⭐',decoy:'🕳️',goal:[8,9,10]},
