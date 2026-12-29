@@ -1327,6 +1327,10 @@ function decodeAuthToken(rawToken) {
             document.getElementById('profile-avatar').innerText = data.avatar;
             document.getElementById('profile-name').innerText = data.displayName;
             document.getElementById('profile-username').innerText = '@' + data.username;
+            const verifiedBadge = document.createElement('span');
+            verifiedBadge.textContent = data.isVerified ? ' ✓' : '';
+            verifiedBadge.style.cssText = 'color:#55d9ff;font-weight:900;font-size:18px';
+            document.getElementById('profile-username').appendChild(verifiedBadge);
             document.getElementById('profile-coins').innerText = data.coins;
             document.getElementById('profile-achievements').innerText = data.achievementsCount;
             document.getElementById('profile-rank').innerText = data.rankText;
