@@ -11,7 +11,7 @@ const events={
 'apocalypse.html':{title:'Ледяной апокалипсис',desc:'Останови ледяную волну и спаси праздник.',icon:'🧊',target:'🔥',goal:10},
 'lemonade.html':{title:'Зимний лимонад',desc:'Собери ингредиенты для праздничного напитка.',icon:'🍹',target:'🍊',goal:10},
 'button.html':{title:'Новогодний звонок',desc:'Разбуди праздничный колокольчик.',icon:'🔔',target:'🔔',goal:10},
-'excuse.html':{title:'Дед Мороз опаздывает',desc:'Собери подарки, пока Дед Мороз ищет отмазку.',icon:'🎅',target:'🎁',goal:10}};
+'excuse.html':{title:'Дед Мороз опаздывает',desc:'Собери подарки, пока Дед Мороз ищет отмазку.',icon:'🎅',target:'🎁',goal:10},'updates.html':{title:'Ёлочный архив',desc:'Собери праздничные звёзды и открой зимний архив обновлений.',icon:'📋',target:'🌟',goal:8}};
 const cfg=events[page];if(!cfg)return;
 const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,saveData=!!(navigator.connection&&navigator.connection.saveData);
 if(!reduced&&!saveData){const snow=document.createElement('div');snow.className='sc-winter-snow';snow.setAttribute('aria-hidden','true');for(let i=0;i<13;i++){const f=document.createElement('span');f.className='sc-winter-flake';f.textContent=i%4===0?'❄':'·';f.style.setProperty('--x',Math.random()*100+'%');f.style.setProperty('--size',8+Math.random()*10+'px');f.style.setProperty('--opacity',.25+Math.random()*.5);f.style.setProperty('--duration',9+Math.random()*12+'s');f.style.setProperty('--delay',-Math.random()*18+'s');f.style.setProperty('--drift',Math.random()*90-45+'px');snow.append(f)}document.body.append(snow)}
