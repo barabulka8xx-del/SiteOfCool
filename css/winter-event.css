@@ -24,51 +24,67 @@
 .sc-winter-target,.sc-winter-decoy{position:absolute;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .sc-winter-target:active,.sc-winter-decoy:active{transform:scale(.92)}
 
-/* Winter roadmap, collectible snow and seasonal arcade details */
-.sc-winter-home{position:relative;overflow:hidden;cursor:pointer}
-.sc-winter-home:before{content:"✨ ❄️ ✨";position:absolute;right:9px;top:4px;font-size:16px;opacity:.65;pointer-events:none}
-.sc-winter-stickers{display:flex;gap:7px;flex-wrap:wrap;margin:-7px 0 4px}
-.sc-winter-stickers span,.sc-winter-meme-row span{padding:5px 8px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.07);font-size:10px;color:#dceeff;font-weight:800}
-.sc-winter-roadmap{width:min(100%,520px);padding:13px;max-height:92vh;text-align:left;background:radial-gradient(circle at 0 0,rgba(55,137,177,.3),transparent 35%),radial-gradient(circle at 100% 20%,rgba(155,88,190,.22),transparent 38%),linear-gradient(155deg,#102b42,#171a32 72%);border-color:rgba(163,225,255,.6)}
-.sc-winter-topline{display:flex;justify-content:space-between;align-items:center;color:#9ceaff;font-size:10px;font-weight:1000;letter-spacing:1.4px;margin-bottom:9px}
-.sc-winter-topline button{width:30px;height:30px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font-weight:900}
-.sc-winter-hero{padding:15px;border-radius:17px;background:linear-gradient(125deg,rgba(25,94,112,.9),rgba(49,39,91,.95));border:1px solid rgba(255,224,151,.3);box-shadow:inset 0 1px rgba(255,255,255,.08)}
-.sc-winter-kicker{font-size:9px;letter-spacing:2px;color:#a6eaff;font-weight:1000}
-.sc-winter-hero h2{font-size:23px;margin:5px 0;color:#ffe19a}
-.sc-winter-hero p{font-size:12px;margin:0;color:#e3edf8}
-.sc-winter-meme-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
-.sc-winter-meme-row span{font-size:9px;padding:5px 7px}
-.sc-winter-progress{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:13px 2px 8px;color:#fff;font-size:11px}
-.sc-winter-progress b{color:#ffe19a;letter-spacing:1px}
-.sc-winter-progress span{color:#9db6cb;font-size:9px;text-align:right}
-.sc-winter-road-list{display:grid;gap:7px;max-height:39vh;overflow:auto;padding:2px}
-.sc-winter-road-card{width:100%;display:grid;grid-template-columns:26px 36px minmax(0,1fr) 18px;align-items:center;gap:8px;text-align:left;padding:9px;border-radius:13px;border:1px solid rgba(157,209,238,.17);background:linear-gradient(110deg,rgba(27,49,69,.94),rgba(27,31,55,.94));color:#fff}
-.sc-winter-road-card.selected{border-color:#ffd978;background:linear-gradient(110deg,rgba(80,83,69,.65),rgba(36,45,73,.96));box-shadow:0 0 0 1px rgba(255,217,120,.18),0 0 16px rgba(255,217,120,.12)}
-.sc-winter-road-num{font-size:10px;color:#85b8d0;font-weight:1000}
-.sc-winter-road-icon{font-size:24px;text-align:center}
-.sc-winter-road-copy{min-width:0;display:grid;gap:2px}
-.sc-winter-road-copy b{font-size:11px;color:#f6e5b8}
-.sc-winter-road-copy small{font-size:9px;color:#b8c9d8;line-height:1.25}
-.sc-winter-road-copy em{font-size:9px;color:#86dff5;font-style:normal}
-.sc-winter-road-check{color:#ffe19a;font-size:17px;font-weight:1000}
-.sc-winter-road-footer{display:grid;gap:5px;margin:10px 2px 0;color:#cde6f4;font-size:10px}
-.sc-winter-road-action{margin-top:10px}
-.sc-winter-road-action button{width:100%;padding:13px;border:0;border-radius:13px;background:linear-gradient(110deg,#ffe18c,#f4a95e);color:#33200e;font-weight:1000;font-size:14px;box-shadow:0 5px 18px rgba(244,169,94,.18)}
-.sc-winter-play-modal .sc-winter-box{text-align:center}
-.sc-winter-stage-map{display:grid;gap:6px;margin:12px 0}
-.sc-winter-stage-map div{display:flex;justify-content:space-between;padding:9px 11px;border-radius:10px;background:rgba(150,220,245,.08);border:1px solid rgba(150,220,245,.17);color:#d8edfa;font-size:11px}
-.sc-winter-stage-map b{color:#ffe19a}
-.sc-winter-firework{position:fixed;z-index:10002;pointer-events:none;font-size:30px;animation:sc-winter-pop 1.4s ease-out forwards;filter:drop-shadow(0 0 12px #ffe18c)}
-@keyframes sc-winter-pop{0%{opacity:0;transform:scale(.1) rotate(0)}25%{opacity:1;transform:scale(1.5) rotate(25deg)}100%{opacity:0;transform:scale(2.5) translateY(-35px) rotate(65deg)}}
-.sc-icon-snow{position:absolute;z-index:3;left:50%;bottom:-5px;transform:translateX(-50%);pointer-events:none;color:#eafaff;text-shadow:0 0 7px #a9eaff;font-size:12px;white-space:nowrap}
-.sc-icon-snow[data-level="2"]{font-size:16px;bottom:-8px}
-.sc-icon-snow[data-level="3"]{font-size:19px;bottom:-10px}
-.icon-box,.banner-icon-box{position:relative;overflow:visible}
-.sc-snowball-maker{position:fixed;z-index:9999;bottom:17px;left:50%;transform:translateX(-50%);padding:11px 16px;border-radius:999px;border:1px solid rgba(195,239,255,.55);background:linear-gradient(130deg,#174b69,#292e58);color:#eafaff;font-weight:900;font-size:12px;box-shadow:0 7px 25px rgba(0,0,0,.4);white-space:nowrap}
-.sc-snowball-maker.ready{background:linear-gradient(130deg,#e7faff,#8bdafa);color:#15344a;box-shadow:0 0 20px rgba(151,225,255,.45)}
-.sc-throw-mode{cursor:crosshair!important}
-.sc-throw-mode *{cursor:crosshair!important}
-.sc-flying-snowball{position:fixed;z-index:10001;pointer-events:none;font-size:28px;animation:sc-snowball-throw .65s cubic-bezier(.2,.7,.3,1) forwards}
-@keyframes sc-snowball-throw{to{transform:translate(90px,-130px) scale(.35) rotate(540deg);opacity:0}}
-@media(max-width:380px){.sc-winter-roadmap{padding:10px}.sc-winter-road-card{gap:6px;padding:8px}.sc-winter-road-copy b{font-size:10px}.sc-winter-road-copy small,.sc-winter-road-copy em{font-size:8px}.sc-winter-progress span{font-size:8px}}
-@media(prefers-reduced-motion:reduce){.sc-winter-firework,.sc-flying-snowball{display:none!important}}
+
+/* Winter visual refresh: photographic backdrop, detailed quest cards and canvas snow */
+body:has(#main-app){background:#081321 url("https://images.unsplash.com/photo-1763393434891-2a0c38d4e5a1?auto=format&fit=crop&w=1800&q=88") center center/cover fixed no-repeat!important}
+body:has(#main-app):before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(4,12,25,.76),rgba(5,18,32,.88) 48%,rgba(3,10,22,.94))}
+#auth-screen{background:linear-gradient(rgba(3,10,22,.76),rgba(3,10,22,.86)),url("https://images.unsplash.com/photo-1772550609948-0a9aa2f8b04f?auto=format&fit=crop&w=1400&q=82") center/cover!important}
+#main-app{position:relative;z-index:1}
+.game-card,.banner{backdrop-filter:blur(7px);background-color:rgba(13,35,53,.82)}
+.sc-winter-atmosphere{position:fixed;inset:0;z-index:8990;pointer-events:none;overflow:hidden}
+.sc-winter-particle-canvas{width:100%;height:100%;display:block}
+.sc-winter-snow{display:none!important}
+.sc-snow-surface:after{content:"";position:absolute;left:7%;right:7%;bottom:-3px;height:calc(var(--snow-depth,0)*3px);border-radius:60% 60% 8px 8px;background:linear-gradient(180deg,#fff 0%,#dff5ff 65%,rgba(151,204,231,.65));box-shadow:0 -2px 7px rgba(224,248,255,.7),0 2px 5px rgba(0,0,0,.2);opacity:.95;pointer-events:none;transition:height 2s ease}
+.sc-winter-home{background:linear-gradient(110deg,rgba(12,37,60,.94),rgba(21,46,76,.94));border:1px solid rgba(191,230,255,.5)}
+.sc-winter-home-icon{font-size:30px;color:#dff7ff;text-shadow:0 0 16px #a5eaff}
+.sc-winter-modal{z-index:10010;background:rgba(1,7,17,.82);backdrop-filter:blur(12px)}
+.sc-winter-roadmap{width:min(100%,560px);padding:17px;background:linear-gradient(155deg,#0b2035,#10253b 58%,#161b34);border:1px solid rgba(171,226,255,.55)}
+.sc-winter-road-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+.sc-winter-road-head small,.sc-winter-detail-label{color:#91dcf5;font-size:10px;font-weight:900;letter-spacing:2px}
+.sc-winter-road-head h2{font-size:27px;color:#f2f8ff;margin:4px 0}
+.sc-winter-road-head p{font-size:12px;color:#bfd2e2;margin:0}
+.sc-winter-road-head button,.sc-winter-detail-close{border:1px solid #46637c;background:rgba(255,255,255,.08);color:white;border-radius:10px;padding:9px}
+.sc-winter-road-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:62vh;overflow:auto;padding:2px}
+.sc-winter-quest-card{position:relative;overflow:hidden;min-height:128px;border:1px solid rgba(174,223,246,.25);border-radius:14px;text-align:left;color:#fff;background:#102337;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;gap:5px}
+.sc-winter-quest-photo{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.5;transition:transform .5s,opacity .3s}
+.sc-winter-quest-card:active .sc-winter-quest-photo{transform:scale(1.08);opacity:.8}
+.sc-winter-quest-number,.sc-winter-quest-icon,.sc-winter-quest-info{position:relative;z-index:1}
+.sc-winter-quest-number{font-size:10px;color:#c4eaff;font-weight:900}
+.sc-winter-quest-icon{font-size:24px;line-height:1}
+.sc-winter-quest-info{display:grid;gap:4px}
+.sc-winter-quest-info b{font-size:12px;line-height:1.2;color:#fff}
+.sc-winter-quest-info small{font-size:9px;line-height:1.3;color:#d5e4ef;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sc-winter-quest-info em{font-size:9px;color:#a5eaff;font-style:normal;font-weight:800}
+.sc-winter-road-foot{font-size:10px;line-height:1.5;color:#c2d8e7;margin-top:12px}
+.sc-winter-road-foot b{color:#ffe2a1}
+.sc-winter-detail-modal{position:fixed;inset:0;z-index:10020;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(1,7,17,.88);backdrop-filter:blur(12px)}
+.sc-winter-detail-modal.open{display:flex}
+.sc-winter-detail{width:min(100%,430px);max-height:90vh;overflow:auto;position:relative;border-radius:22px;background:#10243a;border:1px solid rgba(174,223,246,.5);box-shadow:0 25px 90px #000}
+.sc-winter-detail-photo{height:190px;background-size:cover;background-position:center;position:relative}
+.sc-winter-detail-close{position:absolute;right:12px;top:12px;z-index:2;background:rgba(3,12,22,.7)}
+.sc-winter-detail-body{padding:18px}
+.sc-winter-detail-body h2{font-size:23px;color:#fff;margin:5px 0 8px}
+.sc-winter-detail-desc{font-size:13px;line-height:1.55;color:#d2e1ed}
+.sc-winter-detail-objective{margin-top:13px;padding:12px;border-radius:12px;background:rgba(110,198,233,.1);border:1px solid rgba(110,198,233,.25);color:#e5f7ff;font-size:12px;line-height:1.5}
+.sc-winter-detail-stages{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.sc-winter-detail-stages span{padding:9px 5px;text-align:center;background:rgba(255,255,255,.06);border-radius:9px;color:#c9e9f7;font-size:10px;font-weight:800}
+.sc-winter-detail-stages small{grid-column:1/-1;color:#a9c4d7;font-size:10px}
+.sc-winter-detail-reward{margin:12px 0;color:#ffe1a0;font-size:12px;font-weight:900}
+.sc-winter-detail-start,.sc-winter-play-start{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(110deg,#bcecff,#65bce7);color:#09233a;font-weight:1000;font-size:14px}
+.sc-snowball-hud{position:fixed;z-index:9999;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:9px 17px;border-radius:999px;border:1px solid rgba(208,241,255,.6);background:rgba(9,31,50,.95);color:#effaff;font-size:12px;font-weight:800;box-shadow:0 8px 28px rgba(0,0,0,.45);white-space:nowrap}
+.sc-snowball-preview{width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,#d9f3ff 48%,#80b9d8);box-shadow:0 0 12px rgba(177,232,255,.3);transform:scale(calc(.5 + var(--charge,0%)/200))}
+.sc-snowball-hud.ready{border-color:#fff;background:linear-gradient(120deg,#e9f9ff,#9bdaf4);color:#102b40;box-shadow:0 0 25px rgba(168,231,255,.55)}
+.sc-aim-mode{cursor:crosshair!important}
+.sc-real-snowball{position:fixed;z-index:10030;width:38px;height:38px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 25%,#fff 0 12%,#f0fbff 28%,#c6e7f7 68%,#7daecb 100%);box-shadow:inset -5px -6px 10px rgba(53,104,137,.22),0 3px 14px rgba(190,236,255,.65)}
+.sc-snow-particle{position:fixed;z-index:10029;width:5px;height:5px;border-radius:50%;background:#eafaff;pointer-events:none;animation:sc-snow-burst .65s ease-out forwards}
+@keyframes sc-snow-burst{to{transform:translate(var(--tx),var(--ty)) scale(.1);opacity:0}}
+.sc-winter-pill{background:rgba(8,26,43,.94);border-color:rgba(160,221,247,.4)}
+.sc-winter-play{width:min(100%,420px);text-align:left}
+.sc-winter-play-head{display:flex;justify-content:space-between;align-items:center;color:#a6eaff;font-size:11px}
+.sc-winter-play-head button{background:transparent;border:1px solid #45637b;border-radius:8px;color:white;padding:7px}
+.sc-winter-play h2{color:#fff;font-size:21px;margin-top:8px}
+.sc-winter-stage-track{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.sc-winter-stage-track span{padding:8px;text-align:center;border-radius:8px;background:rgba(155,218,245,.1);color:#c8eaff;font-size:10px}
+.sc-winter-arena{height:245px}
+@media(max-width:390px){.sc-winter-road-grid{gap:7px}.sc-winter-quest-card{min-height:116px;padding:9px}.sc-winter-quest-info b{font-size:10px}.sc-winter-quest-info small{font-size:8px}.sc-winter-detail-photo{height:155px}}
+@media(prefers-reduced-motion:reduce){.sc-winter-particle-canvas{display:none}.sc-real-snowball,.sc-snow-particle{animation:none!important}}
