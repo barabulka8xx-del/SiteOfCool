@@ -914,7 +914,7 @@ function decodeAuthToken(rawToken) {
             
             const el = document.createElement('div');
             el.className = `inv-item ${isEquipped ? 'equipped' : ''}`;
-            el.innerHTML = `<span class="${colorStyle}" style="color:${realColor}">${displayName}</span><span class="equip-check">✅</span>`;
+            el.innerHTML = `<span class="${colorStyle}" style="color:${escapeHtml(realColor)}">${escapeHtml(displayName)}</span><span class="equip-check">✅</span>`;
             el.onclick = () => equipSpecific('color', color);
             invColors.appendChild(el);
         });
@@ -938,7 +938,7 @@ function decodeAuthToken(rawToken) {
             
             const el = document.createElement('div');
             el.className = `inv-item ${isEquipped ? 'equipped' : ''}`;
-            el.innerHTML = `<span class="${styleClass}">${displayName}</span><span class="equip-check">✅</span>`;
+            el.innerHTML = `<span class="${styleClass}">${escapeHtml(displayName)}</span><span class="equip-check">✅</span>`;
             el.onclick = () => equipSpecific('style', style);
             invStyles.appendChild(el);
         });
