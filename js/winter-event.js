@@ -26,9 +26,9 @@ function addAtmosphere(){
  function resize(){const d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=w*d;canvas.height=h*d;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:Math.min(110,Math.floor(w/5))},()=>({x:Math.random()*w,y:Math.random()*h,r:1+Math.random()*2.6,v:.45+Math.random()*1.25,drift:(Math.random()-.5)*.6,a:.25+Math.random()*.65}))}
  function draw(){ctx.clearRect(0,0,w,h);for(const p of flakes){p.y+=p.v;p.x+=p.drift+Math.sin(p.y*.012)*.25;if(p.y>h+5){p.y=-5;p.x=Math.random()*w}if(p.x>w+5)p.x=-5;if(p.x< -5)p.x=w+5;ctx.beginPath();ctx.fillStyle='rgba(238,249,255,'+p.a+')';ctx.shadowColor='rgba(175,225,255,.65)';ctx.shadowBlur=5;ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}ctx.shadowBlur=0;raf=requestAnimationFrame(draw)}
  if(motion){resize();draw();addEventListener('resize',resize,{passive:true})}
- const icons=[...document.querySelectorAll('.game-card,.banner,.icon-box,.banner-icon-box')];
+ const icons=[...document.querySelectorAll('.game-card,.banner')];
  icons.forEach((box,i)=>{box.classList.add('sc-snow-surface');box.style.setProperty('--snow-delay',(i*.6)+'s')});
- let depth=0;const snowTimer=setInterval(()=>{if(!document.body.contains(layer)){clearInterval(snowTimer);return}depth=Math.min(4,depth+1);icons.forEach((box,i)=>{box.style.setProperty('--snow-height',(Math.min(5,Math.max(0,depth-Math.floor(i/4)))*4)+'px')})},3500);
+ let depth=0;const snowTimer=setInterval(()=>{if(!document.body.contains(layer)){clearInterval(snowTimer);return}depth=Math.min(5,depth+1);icons.forEach((box,i)=>{box.style.setProperty('--snow-height',(Math.min(5,Math.max(0,depth-Math.floor(i/4)))*5)+'px')})},2500);
  return {layer,icons};
 }
 function makeFirework(x,y){if(!motion)return;const c=document.querySelector('.sc-winter-particle-canvas'),ctx=c&&c.getContext('2d');if(!ctx)return;const d=Math.min(devicePixelRatio||1,1.5),particles=Array.from({length:64},(_,i)=>({x,y,vx:Math.cos(i*Math.PI*2/64)*(1.3+Math.random()*3.3),vy:Math.sin(i*Math.PI*2/64)*(1.3+Math.random()*3.3),life:1,r:1+Math.random()*2,h:Math.floor(Math.random()*55+30)}));let frame=0;function tick(){frame++;particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.985;p.vy*=.985;p.life-=.018;if(p.life>0){ctx.beginPath();ctx.fillStyle='hsla('+p.h+',100%,70%,'+p.life+')';ctx.shadowColor='hsla('+p.h+',100%,70%,.9)';ctx.shadowBlur=12;ctx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);ctx.fill()}});if(frame<65)requestAnimationFrame(tick)}tick()}
@@ -51,7 +51,7 @@ if(home){const fx=addAtmosphere();scheduleFireworks();
  let gathering=false,dragging=false,charge=0,lastX=0,lastY=0,originX=0,originY=0,ballX=0,ballY=0,trail=[];
  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
  function positionBall(x,y){ballX=x;ballY=y;snowball.style.left=x+'px';snowball.style.top=y+'px';snowball.style.setProperty('--ball-size',(24+charge*.42)+'px');snowball.classList.toggle('formed',charge>=100)}
- function collectAt(x,y){const hit=document.elementFromPoint(x,y);const card=hit&&hit.closest('.sc-snow-surface');if(!card)return false;const r=card.getBoundingClientRect();if(y>r.top+54)return false;return true}
+ function collectAt(x,y){const hit=document.elementFromPoint(x,y);const card=hit&&hit.closest('.game-card.sc-snow-surface,.banner.sc-snow-surface');if(!card)return false;const r=card.getBoundingClientRect();if(y>r.top+58)return false;return true}
  function pointerDown(e){
    if(charge>=100&&Math.hypot(e.clientX-ballX,e.clientY-ballY)<58){dragging=true;originX=e.clientX;originY=e.clientY;lastX=e.clientX;lastY=e.clientY;snowball.classList.add('held');e.preventDefault();return}
    if(!collectAt(e.clientX,e.clientY))return;
@@ -81,6 +81,7 @@ if(home){const fx=addAtmosphere();scheduleFireworks();
  document.addEventListener('pointermove',pointerMove,{passive:false});
  document.addEventListener('pointerup',pointerUp,{passive:false});
  document.addEventListener('pointercancel',pointerUp,{passive:false});
+ document.querySelectorAll('.sc-snowball-hud,.sc-snowball-status').forEach(el=>el.remove());
  return;
 }
 addAtmosphere();scheduleFireworks();
